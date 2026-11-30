@@ -34,7 +34,7 @@ final class TrainingPane {
     private TrainingPane() {}
 
     private static final String PICK = "Select…", BLANK = "–", NEW_COURSE = "+ New course…";
-    private static final float NAME_W = 16f, DUE_W = 11f, STATUS_W = 11f, ID_W = 12f, COURSE_W = 34f;
+    private static final float NAME_W = 25f, DUE_W = 13f, STATUS_W = 20f, ID_W = 12f, COURSE_W = 34f;
     /** Narrower screens slide the table sideways instead of squashing it. */
     private static final int AMBER = 0xFFA15C00, AMBER_BG = 0xFFFFF1D6, RED = 0xFFC9353A, RED_BG = 0xFFFDECEC;
 
@@ -146,7 +146,6 @@ final class TrainingPane {
         LinearLayout head = OvertimePane.row(a);
         head.addView(OvertimePane.cellLabel(a, "Name"), OvertimePane.weight(a, NAME_W));
         head.addView(OvertimePane.cellLabel(a, "Due date"), OvertimePane.weight(a, DUE_W));
-        head.addView(OvertimePane.cellLabel(a, "Status"), OvertimePane.weight(a, STATUS_W));
         head.addView(new View(a), OvertimePane.removeSize(a));
         // Same side gaps as the entries' boxes, so the headings sit over their columns.
         int side = Ui.dp(a, 6) + Ui.dp(a, 2.5f);
@@ -270,10 +269,6 @@ final class TrainingPane {
             refresh.run();
         }, false), OvertimePane.weight(a, NAME_W));
         top.addView(dueBox(a, store, r), OvertimePane.weight(a, DUE_W));
-        top.addView(statusBox(a, store, r, () -> {
-            block.setBackground(entryBox(a, r.status));
-            refresh.run();
-        }), OvertimePane.weight(a, STATUS_W));
         top.addView(OvertimePane.removeButton(a, () -> r.name, r::isEmpty, () -> {
             tr.rows.remove(r);
             table.removeView(block);
@@ -286,6 +281,16 @@ final class TrainingPane {
         EditText id = idBox(a, store, p, r);
         second.addView(id, OvertimePane.weight(a, ID_W));
         second.addView(courseBox(a, store, p, r, courses, id, redraw), OvertimePane.weight(a, COURSE_W));
+
+        // Third line: the status, under the course.
+        LinearLayout third = OvertimePane.row(a);
+        block.addView(third);
+        third.addView(OvertimePane.cellLabel(a, "Status"), OvertimePane.weight(a, ID_W));
+        third.addView(statusBox(a, store, r, () -> {
+            block.setBackground(entryBox(a, r.status));
+            refresh.run();
+        }), OvertimePane.weight(a, STATUS_W));
+        third.addView(new View(a), OvertimePane.weight(a, COURSE_W - STATUS_W));
         return block;
     }
 

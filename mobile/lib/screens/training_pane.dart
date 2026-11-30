@@ -224,10 +224,10 @@ class _TrainingPaneState extends State<TrainingPane> {
   static const _tableMinWidth = 300.0;
 
   /// Top line of a person's entry: Name, Due date, Status (and the ×).
-  Widget _row(Widget name, Widget due, Widget status, {Widget? end}) => Row(children: [
-        Expanded(flex: 16, child: Padding(padding: const EdgeInsets.only(right: 4), child: name)),
-        Expanded(flex: 11, child: Padding(padding: const EdgeInsets.only(right: 4), child: due)),
-        Expanded(flex: 11, child: Padding(padding: const EdgeInsets.only(right: 4), child: status)),
+  /// First line: Name (with room for the full name) and Due date (and the ×).
+  Widget _row(Widget name, Widget due, {Widget? end}) => Row(children: [
+        Expanded(flex: 25, child: Padding(padding: const EdgeInsets.only(right: 4), child: name)),
+        Expanded(flex: 13, child: Padding(padding: const EdgeInsets.only(right: 4), child: due)),
         end ?? const SizedBox(width: 32),
       ]);
 
@@ -404,7 +404,7 @@ class _TrainingPaneState extends State<TrainingPane> {
     );
   }
 
-  /// One person's entry: Name, Due date, Status on top; Course # and Course underneath.
+  /// One person's entry: Name and Due date on top; Course # and Course underneath; then the Status.
   Widget _line(TrainRow r, List<String> names, List<TrainCourse> courses) => KeyedSubtree(
         key: ObjectKey(r),
         child: Container(
@@ -434,7 +434,6 @@ class _TrainingPaneState extends State<TrainingPane> {
                 store.save();
               }, yesNo: false),
               _dueBox(r),
-              _statusBox(r),
               end: removeRowButton(() {
                 confirmRemoveRow(context, r.name, r.isEmpty, () {
                   tr.rows.remove(r);
@@ -443,6 +442,18 @@ class _TrainingPaneState extends State<TrainingPane> {
               }),
             ),
             _row2(_idBox(r), _courseBox(r, courses)),
+            // Third line: the status, under the course.
+            _row2(
+              Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                alignment: Alignment.center,
+                child: _label('Status'),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: 0.6, child: _statusBox(r)),
+              ),
+            ),
           ]),
         ),
       );
@@ -557,7 +568,7 @@ class _TrainingPaneState extends State<TrainingPane> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8.5),
                       child: Column(children: [
-                        _row(_label('Name'), _label('Due date'), _label('Status')),
+                        _row(_label('Name'), _label('Due date')),
                         _row2(_label('Course #'), Align(alignment: Alignment.centerLeft, child: _label('Course'))),
                       ]),
                     ),

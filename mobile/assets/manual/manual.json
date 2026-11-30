@@ -3360,10 +3360,10 @@
           "type": "steps",
           "items": [
             "Open the daily log and tap \"Training\" (under \"Overtime\" and \"Attendance\").",
-            "In each row, pick the person under \"Name\".",
+            "Each entry is three lines: the person's \"Name\" and \"Due date\" on top, the \"Course #\" and \"Course\" under them, and the \"Status\" at the bottom. Pick the person under \"Name\" (the whole name fits).",
             "Under \"Course\", pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
             "Tap \"Due date\" to pick the date on a calendar.",
-            "Under \"Status\", pick \"Completed\", \"In progress\" or \"Failed\", or leave it blank for not completed."
+            "On the bottom line, next to \"Status\", pick \"Completed\", \"In progress\" or \"Failed\", or leave it blank for not completed."
           ]
         },
         {
