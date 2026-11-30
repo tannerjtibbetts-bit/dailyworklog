@@ -15,10 +15,11 @@ void main() {
         [ProjectTab.checklists, ProjectTab.notify, ProjectTab.contacts, ProjectTab.notes]);
     expect(tabIds[ProjectTab.attendance], 'attendance');
     // Eight: four and four. Seven: four on top, three below. Six or fewer: rows of three.
-    expect(tabRows(ProjectTab.values).map((r) => r.length), [4, 4]);
+    expect(tabRows(ProjectTab.values.where((t) => t != ProjectTab.training).toList()).map((r) => r.length), [4, 4]);
+    expect(tabIds[ProjectTab.training], 'training');
     expect(tabRows(visibleTabs({})).map((r) => r.length), [3, 3]);
     expect(tabRows(visibleTabs({'links'})).map((r) => r.length), [3, 2]);
-    expect(tabRows([...ProjectTab.values, ProjectTab.notes]).map((r) => r.length), [3, 3, 3]);
+    expect(tabRows(ProjectTab.values).map((r) => r.length), [3, 3, 3]);
     expect(tabIds[ProjectTab.contacts], 'contacts');
     expect(visibleTabs(tabIds.values.toSet()), [ProjectTab.checklists]);
   });

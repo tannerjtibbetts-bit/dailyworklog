@@ -404,7 +404,7 @@ void main() {
     Widget app(Widget home) => MaterialApp(theme: appTheme(), home: home);
 
     testWidgets('checklist renders, sorts South first and filters', (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.physicalSize = const Size(1080, 3000);
       tester.view.devicePixelRatio = 2.6;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(app(LogScreen(projectId: p.id, logId: l.id)));

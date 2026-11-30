@@ -345,6 +345,9 @@ class DailyLog {
   Overtime? overtime;
   Attendance? attendance;
 
+  /// This day's training sheet (who has done which course), copied from the day before.
+  Training? training;
+
   Extra? findExtra(String refId) {
     for (final e in extras) {
       if (e.refId == refId) return e;
@@ -386,11 +389,13 @@ class DailyLog {
         'extras': [for (final e in extras) e.toJson()],
         if (overtime != null) 'overtime': overtime!.toJson(),
         if (attendance != null) 'attendance': attendance!.toJson(),
+        if (training != null) 'training': training!.toJson(),
       };
 
   static DailyLog fromJson(Map<String, dynamic> o) => DailyLog()
     ..overtime = o['overtime'] is Map ? Overtime.fromJson(o['overtime']) : null
     ..attendance = o['attendance'] is Map ? Attendance.fromJson(o['attendance']) : null
+    ..training = o['training'] is Map ? Training.fromJson(o['training']) : null
     ..id = _s(o, 'id', newId())
     ..date = _s(o, 'date')
     ..name = _s(o, 'name')
@@ -797,6 +802,124 @@ class Attendance {
   }
 }
 
+class TrainRow {
+  String name = '';
+
+  /// The course number, e.g. "68033", and its name, e.g. "GET ANNUAL REFRESHER - CBT".
+  String courseId = '';
+  String course = '';
+
+  /// When it's due, yyyy-MM-dd ('' if not set).
+  String due = '';
+
+  /// [Training.completed], [Training.inProgress], or '' (not completed).
+  String status = '';
+
+  bool get isEmpty => name.isEmpty && course.trim().isEmpty && courseId.trim().isEmpty && due.isEmpty && status.isEmpty;
+
+  /// Not completed and the due date has passed (on [today], yyyy-MM-dd).
+  bool overdue(String today) => status != Training.completed && due.isNotEmpty && due.compareTo(today) < 0;
+
+  /// Not completed and due within two weeks of [today] (not overdue yet).
+  bool dueSoon(String today) {
+    if (status == Training.completed || due.isEmpty || overdue(today)) return false;
+    final d = DateTime.tryParse(due), t = DateTime.tryParse(today);
+    return d != null && t != null && d.difference(t).inDays <= 14;
+  }
+
+  Map<String, dynamic> toJson() =>
+      {'name': name, 'courseId': courseId, 'course': course, 'due': due, 'status': status};
+
+  static TrainRow fromJson(Map<String, dynamic> o) => TrainRow()
+    ..name = _s(o, 'name')
+    ..courseId = _s(o, 'courseId')
+    ..course = _s(o, 'course')
+    ..due = _s(o, 'due')
+    ..status = Training.statuses.contains(o['status']) ? o['status'] as String : '';
+}
+
+/// A course offered in the Course drop-down: its number and name.
+class TrainCourse {
+  String id, name;
+
+  TrainCourse(this.id, this.name);
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+
+  static TrainCourse fromJson(Map<String, dynamic> o) => TrainCourse(_s(o, 'id'), _s(o, 'name'));
+}
+
+/// Training sheet: who has done which course, and whether it's completed or in progress.
+class Training {
+  static const completed = 'Completed', inProgress = 'In progress';
+  static const statuses = [completed, inProgress];
+
+  /// What a blank status means, as printed on reports.
+  static const notCompleted = 'Not completed';
+
+  bool include = false;
+  String notes = '';
+  List<TrainRow> rows = [];
+
+  /// Rows that have someone picked, in order.
+  List<TrainRow> filled() => rows.where((r) => r.name.isNotEmpty).toList();
+
+  int count(String status) => filled().where((r) => r.status == status).length;
+
+  /// "Completed 3 · In progress 2 · Not completed 1". Empty if nobody is on the sheet.
+  String summary() {
+    final f = filled();
+    if (f.isEmpty) return '';
+    final blank = f.where((r) => r.status.isEmpty).length;
+    return [
+      for (final s in statuses)
+        if (count(s) > 0) '$s ${count(s)}',
+      if (blank > 0) '$notCompleted $blank',
+    ].join(' · ');
+  }
+
+  /// Drops rows with no name, course or status.
+  void removeEmptyRows() => rows.removeWhere((r) => r.isEmpty);
+
+  /// A to Z by name, so one person's courses sit together (then by course). Rows with no name go last.
+  void sortByName() {
+    int cmp(TrainRow a, TrainRow b) {
+      if (a.name.isEmpty != b.name.isEmpty) return a.name.isEmpty ? 1 : -1;
+      final n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
+    }
+
+    // A stable sort: rows that tie keep their order.
+    final indexed = [for (var i = 0; i < rows.length; i++) (i, rows[i])];
+    indexed.sort((x, y) {
+      final c = cmp(x.$2, y.$2);
+      return c != 0 ? c : x.$1.compareTo(y.$1);
+    });
+    rows = [for (final e in indexed) e.$2];
+  }
+
+  /// Courses on this sheet (number and name), one per name.
+  List<TrainCourse> courses() => [
+        for (final r in rows)
+          if (r.course.trim().isNotEmpty) TrainCourse(r.courseId.trim(), r.course.trim()),
+      ];
+
+  Map<String, dynamic> toJson() => {
+        'include': include,
+        'notes': notes,
+        'rows': [for (final r in rows) r.toJson()],
+      };
+
+  static Training fromJson(dynamic m) {
+    if (m is! Map) return Training();
+    final o = Map<String, dynamic>.from(m);
+    return Training()
+      ..include = _b(o, 'include')
+      ..notes = _s(o, 'notes')
+      ..rows = _objects(o['rows'], TrainRow.fromJson);
+  }
+}
+
 /// One sea can on the Sea Can Movements tab: where it was (letter, row and level), where it is now,
 /// and its weight.
 class SeaCanMove {
@@ -893,6 +1016,46 @@ class Project {
   List<String> emails = [];
   Overtime overtime = Overtime();
   Attendance attendance = Attendance();
+
+  /// The training sheet a report prints (set by [forDay]; each day keeps its own, so it isn't saved here).
+  Training training = Training();
+
+  /// Courses typed or pasted on any training sheet in this project, offered in the Course drop-down.
+  List<TrainCourse> courses = [];
+
+  /// Every course known in this project, A to Z by name (one per name; the number kept with it).
+  List<TrainCourse> allCourses() {
+    final byName = <String, TrainCourse>{};
+    void add(TrainCourse c) {
+      final k = c.name.trim().toLowerCase();
+      if (k.isEmpty) return;
+      final had = byName[k];
+      if (had == null) {
+        byName[k] = TrainCourse(c.id.trim(), c.name.trim());
+      } else if (had.id.isEmpty && c.id.trim().isNotEmpty) {
+        had.id = c.id.trim();
+      }
+    }
+
+    courses.forEach(add);
+    for (final l in logs) {
+      l.training?.courses().forEach(add);
+    }
+    return byName.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  /// Adds [c] to the saved course list unless a course with that name is there (then fills in its number).
+  void rememberCourse(TrainCourse c) {
+    final name = c.name.trim();
+    if (name.isEmpty) return;
+    for (final x in courses) {
+      if (x.name.toLowerCase() == name.toLowerCase()) {
+        if (x.id.isEmpty) x.id = c.id.trim();
+        return;
+      }
+    }
+    courses.add(TrainCourse(c.id.trim(), name));
+  }
 
   /// Crew groups in order; never empty.
   List<CrewGroup> groups = defaultGroups();
@@ -999,6 +1162,11 @@ class Project {
         if (row.name == from) row.name = to;
       }
     }
+    for (final t in [for (final l in logs) ?l.training]) {
+      for (final row in t.rows) {
+        if (row.name == from) row.name = to;
+      }
+    }
   }
 
   // ----- each day's overtime and attendance -----
@@ -1023,15 +1191,18 @@ class Project {
     l.overtime = Overtime.fromJson((_sheetDay(l, (x) => x.overtime != null)?.overtime ?? overtime).toJson());
     l.attendance = Attendance.fromJson((_sheetDay(l, (x) => x.attendance != null)?.attendance ?? attendance).toJson())
       ..startDay(l.date);
+    // Training carries on as it was: courses take more than a day.
+    l.training = Training.fromJson((_sheetDay(l, (x) => x.training != null)?.training ?? Training()).toJson());
   }
 
   /// Makes sure [l] has its sheets (a day from before sheets moved into the day gets a fresh copy).
   void ensureSheets(DailyLog l) {
-    if (l.overtime != null && l.attendance != null) return;
-    final ot = l.overtime, att = l.attendance;
+    if (l.overtime != null && l.attendance != null && l.training != null) return;
+    final ot = l.overtime, att = l.attendance, tr = l.training;
     startSheets(l);
     if (ot != null) l.overtime = ot;
     if (att != null) l.attendance = att;
+    if (tr != null) l.training = tr;
   }
 
   /// What a day's report prints: this project with the day's own overtime and attendance (none for a
@@ -1044,6 +1215,7 @@ class Project {
     ..areaNames = areaNames
     ..overtime = l.overtime ?? Overtime()
     ..attendance = l.attendance ?? Attendance()
+    ..training = l.training ?? Training()
     ..notes = notes
     ..seaCans = seaCans
     ..seaCanInclude = seaCanInclude;
@@ -1204,6 +1376,7 @@ class Project {
         'bpNumbers': bpNumbers,
         'disnNumbers': disnNumbers,
         'areaNames': areaNames,
+        'courses': [for (final c in courses) c.toJson()],
         'assignTexts': assignTexts.toList(),
         'notes': [for (final n in notes) n.toJson()],
         'seaCans': [for (final m in seaCans) m.toJson()],
@@ -1232,6 +1405,7 @@ class Project {
     ..bpNumbers = (_stringMap(o['bpNumbers'])..removeWhere((k, v) => v.trim().isEmpty))
     ..disnNumbers = (_stringMap(o['disnNumbers'])..removeWhere((k, v) => v.trim().isEmpty))
     ..areaNames = (_stringMap(o['areaNames'])..removeWhere((k, v) => !Task.areas.contains(k) || v.trim().isEmpty))
+    ..courses = _objects(o['courses'], TrainCourse.fromJson).where((c) => c.name.trim().isNotEmpty).toList()
     ..assignTexts = _strings(o['assignTexts']).toSet()
     ..notes = _objects(o['notes'], Note.fromJson)
     ..notices = _objects(o['notices'], Notice.fromJson)

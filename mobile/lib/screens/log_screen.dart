@@ -631,10 +631,19 @@ class _LogScreenState extends State<LogScreen> {
     );
   }
 
-  /// This day's own Overtime and Attendance (each day keeps its own, copied from the day before).
+  /// This day's own Overtime, Attendance and Training (each day keeps its own, copied from the day before).
   Widget _sheetButtons(DailyLog l) {
     final showOt = daySheetShown(ProjectTab.overtime), showAtt = daySheetShown(ProjectTab.attendance);
-    if (!showOt && !showAtt) return const SizedBox.shrink();
+    final showTr = daySheetShown(ProjectTab.training);
+    if (!showOt && !showAtt && !showTr) return const SizedBox.shrink();
+    final tr = l.training;
+    final today = Fmt.todayIso();
+    final courses = tr?.filled().where((r) => r.course.trim().isNotEmpty).length ?? 0;
+    final late = tr?.filled().where((r) => r.overdue(today)).length ?? 0;
+    final trLine = tr == null
+        ? 'Tap to open'
+        : '${courses == 0 ? 'No courses yet' : Fmt.plural(courses, 'course', 'courses')}'
+            '${late > 0 ? ' · $late overdue' : ''}${tr.include ? ' · in report' : ''}';
     final ot = l.overtime, att = l.attendance;
     final otLine = ot == null
         ? 'Tap to open'
@@ -643,7 +652,7 @@ class _LogScreenState extends State<LogScreen> {
     final attLine = att == null
         ? 'Tap to open'
         : '${attSummary.isEmpty ? 'No answers yet' : attSummary}${att.include ? ' · in report' : ''}';
-    Widget button(String title, String line, IconData icon, bool overtime) => Expanded(
+    Widget button(String title, String line, IconData icon, bool overtime, {bool training = false}) => Expanded(
       child: Material(
         color: Colors.white,
         shape: RoundedRectangleBorder(
@@ -654,7 +663,8 @@ class _LogScreenState extends State<LogScreen> {
           borderRadius: BorderRadius.circular(18),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => DaySheetScreen(projectId: widget.projectId, logId: l.id, overtime: overtime),
+              builder: (_) =>
+                  DaySheetScreen(projectId: widget.projectId, logId: l.id, overtime: overtime, training: training),
             ),
           ),
           child: Padding(
@@ -681,12 +691,25 @@ class _LogScreenState extends State<LogScreen> {
         ),
       ),
     );
+    final buttons = [
+      if (showOt) button('Overtime', otLine, Icons.more_time, true),
+      if (showAtt) button('Attendance', attLine, Icons.how_to_reg_outlined, false),
+      if (showTr) button('Training', trLine, Icons.school_outlined, false, training: true),
+    ];
+    // Two side by side per row.
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (showOt) button('Overtime', otLine, Icons.more_time, true),
-        if (showOt && showAtt) const SizedBox(width: 10),
-        if (showAtt) button('Attendance', attLine, Icons.how_to_reg_outlined, false),
+      child: Column(children: [
+        for (var i = 0; i < buttons.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                buttons[i],
+                if (i + 1 < buttons.length) ...[const SizedBox(width: 10), buttons[i + 1]],
+              ]),
+            ),
+          ),
       ]),
     );
   }

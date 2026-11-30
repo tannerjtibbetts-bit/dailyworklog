@@ -20,6 +20,7 @@ import 'report_xlsx.dart';
 import 'report_docx.dart';
 import 'report_pdf.dart';
 import 'seacan_xlsx.dart';
+import 'training_xlsx.dart';
 
 class Export {
   Export._();
@@ -112,6 +113,30 @@ class Export {
 
   /// Opens the share sheet for a saved file (to open it in another app, send or save it).
   static Future<void> shareFile(BuildContext context, File f, String mime) => _share(context, f, mime);
+
+  /// Just the day's training sheet, as PDF or Excel.
+  static Future<void> training(BuildContext context, Project p, DailyLog log, {required bool excel}) async {
+    final project = p.forDay(log);
+    final store = Store.instance;
+    final by = store.me();
+    final at = nowMs();
+    final name =
+        Fmt.fileSafe('Training ${Fmt.logDate(log.date)}${project.name.isEmpty ? '' : ' ${project.name}'}') +
+        (excel ? '.xlsx' : '.pdf');
+    final f = await _build(
+      context,
+      excel ? 'Building Excel sheet…' : 'Building PDF…',
+      name,
+      'Couldn\'t build the file. Please try again.',
+      () => compute(_trainingJob, _OtJob(_slim(project), by, at, excel, day: log.date)),
+    );
+    if (f == null || !context.mounted) return;
+    final mime = excel ? xlsx : pdf;
+    await menu(context, '${_name(f)} is ready', [
+      SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
+      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+    ]);
+  }
 
   /// Just the attendance sheet, as PDF or Excel.
   static Future<void> attendance(BuildContext context, Project p, DailyLog log, {required bool excel}) async {
@@ -248,6 +273,7 @@ class Export {
     ..areaNames = p.areaNames
     ..overtime = p.overtime
     ..attendance = p.attendance
+    ..training = p.training
     ..notes = p.notes // Notes-tab notes in "Also today" keep their formatting
     ..seaCans = p.seaCans
     ..seaCanInclude = p.seaCanInclude;
@@ -387,7 +413,10 @@ class _OtJob {
   final int at;
   final bool excel;
 
-  _OtJob(this.project, this.by, this.at, this.excel);
+  /// The day the sheet is for (training).
+  final String day;
+
+  _OtJob(this.project, this.by, this.at, this.excel, {this.day = ''});
 }
 
 class _CanJob {
@@ -407,6 +436,10 @@ Future<Uint8List> _reportJob(_ReportJob j) async => switch (j.format) {
 
 Future<Uint8List> _overtimeJob(_OtJob j) async =>
     j.excel ? OvertimeXlsx.write(j.project, j.by, j.at) : await ReportPdf.writeOvertime(j.project, j.by, j.at);
+
+Future<Uint8List> _trainingJob(_OtJob j) async => j.excel
+    ? TrainingXlsx.write(j.project, j.day, j.by, j.at)
+    : await ReportPdf.writeTraining(j.project, j.day, j.by, j.at);
 
 Future<Uint8List> _attendanceJob(_OtJob j) async =>
     j.excel ? AttendanceXlsx.write(j.project, j.by, j.at) : await ReportPdf.writeAttendance(j.project, j.by, j.at);

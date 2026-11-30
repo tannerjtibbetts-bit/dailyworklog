@@ -129,6 +129,24 @@ class ReportXlsx {
       if (a.notes.trim().isNotEmpty) b.cells([_rich('Notes: ${a.notes.trim()}', const [], _normal)]);
     }
 
+    final tr = p.training;
+    if (tr.include && tr.filled().isNotEmpty) {
+      b.skip();
+      b.row(['Training'], _section);
+      b.row(const ['Name', 'Course #', 'Course', 'Due date', 'Status'], _head);
+      for (final r in tr.filled()) {
+        b.cells([
+          _c(r.name, _cell),
+          _c(r.courseId, _num),
+          _c(r.course, _cell),
+          _c(r.due, r.overdue(log.date) ? _red : _num),
+          _c(r.status.isEmpty ? Training.notCompleted : r.status, r.status == Training.completed ? _green : _num),
+        ]);
+      }
+      if (tr.summary().isNotEmpty) b.row([tr.summary()], _bold);
+      if (tr.notes.trim().isNotEmpty) b.cells([_rich('Notes: ${tr.notes.trim()}', const [], _normal)]);
+    }
+
     final cans = p.filledSeaCans();
     if (p.seaCanInclude && cans.isNotEmpty) {
       b.skip();

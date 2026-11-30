@@ -10,14 +10,26 @@ import '../ui/theme.dart';
 import 'attendance_pane.dart';
 import 'note_screen.dart' show SmallTopBar;
 import 'overtime_pane.dart';
+import 'training_pane.dart';
 
 class DaySheetScreen extends StatefulWidget {
   final String projectId, logId;
 
-  /// true: Overtime; false: Attendance.
+  /// true: Overtime; false: Attendance (unless [training]).
   final bool overtime;
 
-  const DaySheetScreen({super.key, required this.projectId, required this.logId, required this.overtime});
+  /// The Training sheet instead.
+  final bool training;
+
+  const DaySheetScreen({
+    super.key,
+    required this.projectId,
+    required this.logId,
+    this.overtime = false,
+    this.training = false,
+  });
+
+  String get _title => training ? 'Training' : overtime ? 'Overtime' : 'Attendance';
 
   @override
   State<DaySheetScreen> createState() => _DaySheetScreenState();
@@ -31,7 +43,7 @@ class _DaySheetScreenState extends State<DaySheetScreen> {
     super.initState();
     final p = store.project(widget.projectId);
     final l = p?.logs.where((x) => x.id == widget.logId).firstOrNull;
-    if (p != null && l != null && (l.overtime == null || l.attendance == null)) {
+    if (p != null && l != null && (l.overtime == null || l.attendance == null || l.training == null)) {
       p.ensureSheets(l);
       // Saved after this frame: saving tells every screen to redraw, which can't happen mid-build.
       WidgetsBinding.instance.addPostFrameCallback((_) => store.save());
@@ -39,8 +51,10 @@ class _DaySheetScreenState extends State<DaySheetScreen> {
   }
 
   void _export(Project p, DailyLog l) {
-    final what = widget.overtime ? 'overtime' : 'attendance';
-    Future<void> go(bool excel) => widget.overtime
+    final what = widget._title.toLowerCase();
+    Future<void> go(bool excel) => widget.training
+        ? Export.training(context, p, l, excel: excel)
+        : widget.overtime
         ? Export.overtime(context, p, l, excel: excel)
         : Export.attendance(context, p, l, excel: excel);
     menu(context, "Send just this day's $what sheet. The day's report still includes it when ticked.", [
@@ -55,14 +69,18 @@ class _DaySheetScreenState extends State<DaySheetScreen> {
     builder: (context, _) {
       final p = store.project(widget.projectId);
       final l = p?.logs.where((x) => x.id == widget.logId).firstOrNull;
-      if (p == null || l == null || l.overtime == null || l.attendance == null) return const Scaffold();
+      if (p == null || l == null || l.overtime == null || l.attendance == null || l.training == null) {
+        return const Scaffold();
+      }
       return Scaffold(
         backgroundColor: C.bg,
         body: SafeArea(
           child: Column(children: [
-            SmallTopBar(l.displayTitle(), widget.overtime ? 'Overtime' : 'Attendance'),
+            SmallTopBar(l.displayTitle(), widget._title),
             Expanded(
-              child: widget.overtime
+              child: widget.training
+                  ? TrainingPane(project: p, sheet: l.training!, onExport: () => _export(p, l))
+                  : widget.overtime
                   ? OvertimePane(project: p, sheet: l.overtime!, onExport: () => _export(p, l))
                   : AttendancePane(project: p, sheet: l.attendance!, day: l.date, onExport: () => _export(p, l)),
             ),

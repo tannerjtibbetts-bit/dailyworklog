@@ -52,6 +52,8 @@ class ReportPdf {
   static const _otBold = _Style(9.5, 0xFF14233A, bold: true);
   static const _otYes = _Style(9.5, 0xFF148A3A, bold: true);
   static const _otNo = _Style(9.5, 0xFFC9353A, bold: true);
+  static const _otAmber = _Style(9.5, 0xFFA15C00, bold: true);
+  static const _cell = _Style(9, 0xFF1B2533);
 
   static final _line = PdfColor.fromInt(0xFFE2E6EB);
   static final _green = PdfColor.fromInt(0xFF1DB04B);
@@ -110,6 +112,24 @@ class ReportPdf {
       r._text('No one has signed up yet.', _body, _m, w, 4);
     } else {
       r._drawOvertime(p, true);
+    }
+    r._finishPage();
+    return r._doc.save();
+  }
+
+  /// Just the day's Training sheet as its own PDF, to send on its own.
+  static Future<Uint8List> writeTraining(Project p, String day, String generatedBy, int generatedAt) {
+    final r = ReportPdf._('Training${p.name.isEmpty ? '' : ' - ${p.name}'}', '');
+    final t = p.training;
+    r._newPage();
+    const w = _w - 2 * _m;
+    r._text('Training', _title, _m, w, 6);
+    r._text('${p.name.isEmpty ? '' : '${p.name} · '}${Fmt.longDay(day)}', _meta, _m, w, 2);
+    r._text('Generated ${Fmt.longStamp(generatedAt)} by $generatedBy', _meta, _m, w, 10);
+    if (t.filled().isEmpty && t.notes.trim().isEmpty) {
+      r._text('Nobody on the sheet yet.', _body, _m, w, 4);
+    } else {
+      r._drawTraining(p, day, true);
     }
     r._finishPage();
     return r._doc.save();
@@ -191,6 +211,7 @@ class ReportPdf {
     _drawExtras(log);
     _drawOvertime(p, false);
     _drawAttendance(p, false);
+    _drawTraining(p, log.date, false);
     _drawSeaCans(p, false);
     _finishPage();
   }
@@ -295,6 +316,63 @@ class ReportPdf {
       }
       _hLine(_m, _m + w, _y);
       final sum = a.summary();
+      if (sum.isNotEmpty) {
+        _y += 6;
+        _text(sum, _otBold, _m, w, 4);
+      }
+      _y += 10;
+    }
+    _drawOvertimeNotes(notes, w);
+  }
+
+  /// Training table: Name, Course #, Course, Due date, Status. In the daily report only when ticked;
+  /// force draws it regardless. Overdue dates (not completed) are red.
+  void _drawTraining(Project p, String day, bool force) {
+    final t = p.training;
+    final rows = t.filled();
+    final notes = t.notes.trim();
+    if (force ? rows.isEmpty && notes.isEmpty : !t.include || rows.isEmpty) return;
+    const w = _w - 2 * _m, rowH = 20.0;
+    final cols = [w * 0.20, w * 0.10, w * 0.40, w * 0.14, w * 0.16];
+    double x(int i) => _m + cols.take(i).fold(0.0, (a, b) => a + b);
+    const heads = ['Name', 'Course #', 'Course', 'Due date', 'Status'];
+    _ensure(70 + rowH * 2);
+    _y += 6;
+    if (!force) _text('Training', _heading, _m, w, 8);
+    if (rows.isNotEmpty) {
+      _fillRect(_m, _y, w, rowH, _barTrack);
+      for (var i = 0; i < heads.length; i++) {
+        _drawString(heads[i], _otBold, x(i) + 6, _y + 13.5);
+      }
+      _y += rowH;
+      for (final r in rows) {
+        // Long course names wrap onto more lines; the row grows to fit.
+        final course = r.course.trim();
+        final lines = course.isEmpty ? const <(int, int)>[] : _richWrap(course, _charStyles(course, const []), _cell, cols[2] - 10);
+        final h = math.max(rowH, lines.length * _cell.lineH + 8);
+        _ensure(h);
+        _hLine(_m, _m + w, _y);
+        _drawString(_ellipsize(r.name, _cell, cols[0] - 10), _cell, x(0) + 6, _y + 13.5);
+        _drawString(_ellipsize(r.courseId, _cell, cols[1] - 10), _cell, x(1) + 6, _y + 13.5);
+        for (var i = 0; i < lines.length; i++) {
+          final (a, b) = lines[i];
+          _drawString(course.substring(a, b).trim(), _cell, x(2) + 6, _y + 13.5 + i * _cell.lineH);
+        }
+        final d = DateTime.tryParse(r.due);
+        if (d != null) {
+          _drawString(DateFormat('MMM d, yyyy', 'en_US').format(d), r.overdue(day) ? _otNo : _cell, x(3) + 6, _y + 13.5);
+        }
+        final st = r.status.isEmpty ? Training.notCompleted : r.status;
+        final sp = r.status == Training.completed
+            ? _otYes
+            : r.status == Training.inProgress
+            ? _otAmber
+            : _small;
+        _drawString(st, sp, x(4) + 6, _y + 13.5);
+        _y += h;
+      }
+      _hLine(_m, _m + w, _y);
+      final sum = t.summary();
       if (sum.isNotEmpty) {
         _y += 6;
         _text(sum, _otBold, _m, w, 4);

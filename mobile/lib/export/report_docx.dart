@@ -93,6 +93,7 @@ class ReportDocx {
 
     _renderOvertime(p);
     _renderAttendance(p);
+    _renderTraining(p);
     _renderSeaCans(p);
 
     final extras = log.includedExtras();
@@ -189,6 +190,42 @@ class ReportDocx {
     _overtimeNotes(a.notes.trim());
   }
 
+  /// Training table (Name, Course #, Course, Due date, Status), only when ticked and someone is on it.
+  void _renderTraining(Project p) {
+    final t = p.training;
+    final rows = t.filled();
+    if (!t.include || rows.isEmpty) return;
+    _body.write('<w:p><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="100"/></w:pPr>');
+    _run('Training', true, 13, _navy);
+    _body.write('</w:p>');
+    const b =
+        '<w:top w:val="single" w:sz="4" w:color="D5D9DE"/><w:left w:val="single" w:sz="4" w:color="D5D9DE"/>'
+        '<w:bottom w:val="single" w:sz="4" w:color="D5D9DE"/><w:right w:val="single" w:sz="4" w:color="D5D9DE"/>'
+        '<w:insideH w:val="single" w:sz="4" w:color="D5D9DE"/><w:insideV w:val="single" w:sz="4" w:color="D5D9DE"/>';
+    const widths = [2100, 1100, 3980, 1400, 1500];
+    _body.write(
+      '<w:tbl><w:tblPr><w:tblW w:w="10080" w:type="dxa"/><w:tblBorders>$b'
+      '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'
+      '${widths.map((x) => '<w:gridCol w:w="$x"/>').join()}</w:tblGrid>',
+    );
+    _otRow(const ['Name', 'Course #', 'Course', 'Due date', 'Status'], true, 'E4E7EC', true, widths: widths);
+    for (var i = 0; i < rows.length; i++) {
+      final r = rows[i];
+      final d = DateTime.tryParse(r.due);
+      _otRow([
+        r.name,
+        _dash(r.courseId),
+        _dash(r.course),
+        d == null ? '–' : Fmt.shortDate(d),
+        r.status.isEmpty ? Training.notCompleted : r.status,
+      ], false, null, i < rows.length - 1, widths: widths);
+    }
+    _body.write('</w:tbl>');
+    final sum = t.summary();
+    if (sum.isNotEmpty) _para(sum, true, 10, _navy, 120, false);
+    _overtimeNotes(t.notes.trim());
+  }
+
   void _renderSeaCans(Project p) {
     final cans = p.filledSeaCans();
     if (!p.seaCanInclude || cans.isEmpty) return;
@@ -267,7 +304,7 @@ class ReportDocx {
       final v = cells[i];
       final red = !plain && (v == Overtime.no || v == 'AWOL');
       final yesNo = i > 0 && !plain && (v == Overtime.yes || red);
-      final col = i > 0 && !plain && v == Overtime.yes
+      final col = i > 0 && !plain && (v == Overtime.yes || v == Training.completed)
           ? _green
           : i > 0 && red
           ? _red

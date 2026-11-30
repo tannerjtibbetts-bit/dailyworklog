@@ -32,6 +32,9 @@ class Fmt {
   /// "Mon"
   static String weekday(DateTime d) => DateFormat('EEE', 'en_US').format(d);
 
+  /// "Nov 27, 2026"
+  static String shortDate(DateTime d) => DateFormat('MMM d, yyyy', 'en_US').format(d);
+
   /// "Nov 20"
   static String monthDay(DateTime d) => DateFormat('MMM d', 'en_US').format(d);
 
