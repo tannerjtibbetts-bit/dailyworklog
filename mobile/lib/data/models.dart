@@ -1023,6 +1023,9 @@ class Project {
   /// Courses typed or pasted on any training sheet in this project, offered in the Course drop-down.
   List<TrainCourse> courses = [];
 
+  /// The training courses built into the app (assets/courses.txt), offered in every project. Set at start-up.
+  static List<TrainCourse> builtInCourses = [];
+
   /// Every course known in this project, A to Z by name (one per name; the number kept with it).
   List<TrainCourse> allCourses() {
     final byName = <String, TrainCourse>{};
@@ -1037,6 +1040,7 @@ class Project {
       }
     }
 
+    builtInCourses.forEach(add);
     courses.forEach(add);
     for (final l in logs) {
       l.training?.courses().forEach(add);

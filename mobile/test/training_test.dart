@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:dailyworklog/data/forms.dart' show FormLine;
 import 'package:dailyworklog/data/models.dart';
 import 'package:dailyworklog/data/store.dart';
 import 'package:dailyworklog/data/training_import.dart';
@@ -126,5 +127,44 @@ void main() {
     expect(find.textContaining('4 rows added'), findsOneWidget);
     expect(p.allCourses().length, 3);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  test('a photo of the training list: rows by height, columns left to right, known courses by number', () {
+    FormLine cell(String t, double left, double top) => FormLine(t, left: left, top: top, right: left + 0.1, bottom: top + 0.02);
+    final lines = [
+      cell('Name', 0.05, 0.05), cell('Status', 0.2, 0.05), cell('Course I', 0.3, 0.05), cell('coures', 0.5, 0.05),
+      cell('Due Date', 0.75, 0.05), cell('new status', 0.88, 0.05),
+      // Cells read separately.
+      cell('BRENNAN', 0.05, 0.10), cell('REQUAL PENDING', 0.2, 0.101), cell('68033', 0.3, 0.10),
+      cell('GET ANNUAL REFRESHER - CBT', 0.5, 0.102), cell('2026-11-27', 0.75, 0.10),
+      // Joined by the reader, with a misread course name.
+      cell('HAMILTON REQUAL PENDING 6742', 0.05, 0.15), cell('ORANGE BADGE REQUAI/REFRESHER - CBT', 0.5, 0.151),
+      cell('2026-12-18', 0.75, 0.15), cell('Completed', 0.88, 0.15),
+      cell('HOEFNAGELS VAN DAMME', 0.05, 0.20), cell('REQUAL PENDING', 0.2, 0.2), cell('72332', 0.3, 0.2),
+      cell('RESPIRATOR - GENTEX PUREFLO EMS+ PAPR - PROOF OF PRACTICE-CBT', 0.5, 0.2), cell('2027-02-06', 0.75, 0.2),
+    ];
+    final known = [TrainCourse('6742', 'ORANGE BADGE REQUAL/REFRESHER - CBT')];
+    final read = TrainingImport.fromLines(lines, ['Dan Brennan', 'Sam Hamilton'], known);
+    expect(read.rows.length, 3);
+    expect(read.rows[0].name, 'Dan Brennan');
+    expect(read.rows[0].courseId, '68033');
+    expect(read.rows[0].course, 'GET ANNUAL REFRESHER - CBT');
+    expect(read.rows[0].due, '2026-11-27');
+    expect(read.rows[1].name, 'Sam Hamilton');
+    expect(read.rows[1].courseId, '6742');
+    expect(read.rows[1].course, 'ORANGE BADGE REQUAL/REFRESHER - CBT'); // fixed from the known list
+    expect(read.rows[1].status, Training.completed);
+    expect(read.rows[2].name, 'Hoefnagels Van Damme');
+    expect(read.rows[2].courseId, '72332');
+    expect(read.unmatched, ['Hoefnagels Van Damme']);
+  });
+
+  test('the built-in course list', () {
+    final list = TrainingImport.courseList('# number | course\n68033 | GET ANNUAL REFRESHER - CBT\nWORKING AT HEIGHTS\n');
+    expect(list.map((c) => '${c.id}/${c.name}'), ['68033/GET ANNUAL REFRESHER - CBT', '/WORKING AT HEIGHTS']);
+    Project.builtInCourses = list;
+    final p = Project()..courses = [TrainCourse('', 'GET ANNUAL REFRESHER - CBT'), TrainCourse('1', 'ZED')];
+    expect(p.allCourses().map((c) => '${c.id}/${c.name}'), ['68033/GET ANNUAL REFRESHER - CBT', '/WORKING AT HEIGHTS', '1/ZED']);
+    Project.builtInCourses = [];
   });
 }

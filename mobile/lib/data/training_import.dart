@@ -1,6 +1,7 @@
 // Training rows pasted from a spreadsheet (copy the rows in Excel, paste in the app). Understands the
 // training list's own headings (Name, Status, Course ID, Course, Due Date, new status) in any order, or
 // rows in that order without headings. Surnames like "BRENNAN" are matched to the crew.
+import 'forms.dart' show FormLine;
 import 'models.dart';
 
 class TrainingPaste {
@@ -148,5 +149,117 @@ class TrainingImport {
       sheet.rows.removeWhere((x) => x.course.trim().isEmpty && x.courseId.trim().isEmpty && x.due.isEmpty && x.status.isEmpty);
     }
     return (added, updated);
+  }
+
+  /// The training course list built into the app (assets/courses.txt): one "number | course" per line.
+  static List<TrainCourse> courseList(String text) => [
+        for (final line in text.split(RegExp(r'\r?\n')))
+          if (line.trim().isNotEmpty && !line.trim().startsWith('#'))
+            if (line.contains('|'))
+              TrainCourse(line.split('|').first.trim(), line.split('|').skip(1).join('|').trim())
+            else
+              TrainCourse('', line.trim()),
+      ];
+
+  static final _dateIn = RegExp(r'(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})');
+  static final _number = RegExp(r'^\d{3,7}$');
+
+  /// The list's own status column ("REQUAL PENDING" and the like): not ours, so left out.
+  static bool _theirStatus(String cell) {
+    final t = cell.trim().toUpperCase();
+    return RegExp(r'^(RE-?QUAL\s+)?(PENDING|EXPIRED|OVERDUE|CURRENT|DUE)$').hasMatch(t) || t == 'REQUAL PENDING';
+  }
+
+  /// Rows read from a photo of the training list. [lines] are the text pieces read from the photo, with where they
+  /// are; pieces at the same height make a row, read left to right. A course number that's already known puts in
+  /// that course's exact name (fixing any misread words).
+  static TrainingPaste fromLines(List<FormLine> lines, List<String> crew, List<TrainCourse> known) {
+    final boxed = lines.where((l) => l.hasBox && l.text.trim().isNotEmpty).toList()
+      ..sort((a, b) => (a.top + a.bottom).compareTo(b.top + b.bottom));
+    if (boxed.isEmpty) return const TrainingPaste([], []);
+    final heights = boxed.map((l) => l.height).toList()..sort();
+    final h = heights[heights.length ~/ 2];
+    // Group into rows: pieces whose middles are within about half a line of each other.
+    final rows = <List<FormLine>>[];
+    for (final l in boxed) {
+      final mid = (l.top + l.bottom) / 2;
+      final row = rows.isEmpty ? null : rows.last;
+      if (row != null) {
+        final rowMid = row.map((x) => (x.top + x.bottom) / 2).reduce((a, b) => a + b) / row.length;
+        if ((mid - rowMid).abs() < h * 0.6) {
+          row.add(l);
+          continue;
+        }
+      }
+      rows.add([l]);
+    }
+    final byId = {for (final c in known) if (c.id.isNotEmpty) c.id: c};
+    final out = <TrainRow>[];
+    final unmatched = <String>[];
+    for (final row in rows) {
+      row.sort((a, b) => a.left.compareTo(b.left));
+      // The reader sometimes joins cells ("BRENNAN REQUAL PENDING 68033"): split around course numbers and dates.
+      final cells = <String>[];
+      for (final l in row) {
+        var t = l.text.trim();
+        while (t.isNotEmpty) {
+          final m = RegExp(r'(\d{4}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{1,2})|(?<![\d-])\b\d{3,7}\b(?![-/.]\d)').firstMatch(t);
+          if (m == null) {
+            cells.add(t);
+            break;
+          }
+          final before = t.substring(0, m.start).trim();
+          if (before.isNotEmpty) cells.add(before);
+          cells.add(m[0]!);
+          t = t.substring(m.end).trim();
+        }
+      }
+      final lower = cells.join(' ').toLowerCase();
+      if (lower.contains('name') && (lower.contains('due') || lower.contains('status'))) continue; // the headings
+      var name = '', id = '', due = '', status = '';
+      final course = <String>[];
+      for (final c in cells) {
+        final d = _dateIn.firstMatch(c);
+        if (d != null && due.isEmpty) {
+          due = date('${d[1]}-${d[2]}-${d[3]}');
+          final rest = c.replaceFirst(d[0]!, '').trim();
+          if (rest.isEmpty) continue;
+        }
+        if (_number.hasMatch(c) && id.isEmpty) {
+          id = c;
+          continue;
+        }
+        if (_theirStatus(c)) continue;
+        final ours = TrainingImport.status(c);
+        if (ours.isNotEmpty && c.split(' ').length <= 2) {
+          status = ours;
+          continue;
+        }
+        if (d != null) continue;
+        // Before the course number: the name (and anything stuck to their status). After it: the course.
+        if (id.isEmpty && course.isEmpty) {
+          final n = c.replaceAll(RegExp(r'\s*RE-?QUAL\s+PENDING.*$', caseSensitive: false), '').trim();
+          if (n.isNotEmpty) name = name.isEmpty ? n : '$name $n';
+        } else {
+          course.add(c);
+        }
+      }
+      if (name.isEmpty && id.isEmpty && course.isEmpty) continue;
+      var c = course.join(' ').trim();
+      final k = byId[id];
+      if (k != null) c = k.name;
+      var who = crewName(name, crew);
+      if (who.isEmpty && name.isNotEmpty) {
+        who = titleCase(name);
+        if (!unmatched.contains(who)) unmatched.add(who);
+      }
+      out.add(TrainRow()
+        ..name = who
+        ..courseId = id
+        ..course = c
+        ..due = due
+        ..status = status);
+    }
+    return TrainingPaste(out, unmatched);
   }
 }

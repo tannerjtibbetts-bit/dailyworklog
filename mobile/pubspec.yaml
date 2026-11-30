@@ -77,6 +77,8 @@ flutter:
     - assets/owner_email.txt
     # The user manual (also shown by the classic Android app) and its screenshots.
     - assets/manual/
+    # Training courses offered in the Course drop-down (number | course).
+    - assets/courses.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -3332,7 +3332,11 @@
         "completed",
         "in progress",
         "paste",
-        "excel"
+        "excel",
+        "photo",
+        "camera",
+        "read",
+        "screenshot"
       ],
       "newAppOnly": false,
       "classicOnly": false,
@@ -3351,7 +3355,7 @@
           "items": [
             "Open the daily log and tap \"Training\" (under \"Overtime\" and \"Attendance\").",
             "In each row, pick the person under \"Name\".",
-            "Under \"Course\", pick the course. The first time, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list, and picking it fills in the \"Course #\" too.",
+            "Under \"Course\", pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
             "Tap \"Due date\" to pick the date on a calendar.",
             "Under \"Status\", pick \"Completed\" or \"In progress\", or leave it blank for not completed."
           ]
@@ -3386,6 +3390,23 @@
         {
           "type": "tip",
           "text": "If a name isn't on your crew, the app tells you (\"Not on your crew: …\") and keeps the name as it was in the list. A \"new status\" of Completed or In progress comes across too."
+        },
+        {
+          "type": "text",
+          "text": "Reading a photo of the list:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Tap \"Read a photo of the list\".",
+            "Tap \"Take photo\" and take a photo of the training list (on paper or on a screen), or tap \"Choose from gallery\" for a photo or screenshot you already have.",
+            "Wait while it says \"Reading the photo…\". The rows are added and sorted by name.",
+            "Check them over and fix anything that was misread."
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "Hold the phone straight over the list, close up, in good light. When the app recognises a course number, it puts in that course's exact name, so a misread word in the course doesn't matter. The photo isn't kept in the app."
         },
         {
           "type": "text",

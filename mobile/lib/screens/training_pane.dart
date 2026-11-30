@@ -6,6 +6,8 @@ import '../data/fmt.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../data/training_import.dart';
+import '../services/form_files.dart';
+import '../services/photos.dart';
 import '../ui/common.dart';
 import '../ui/theme.dart';
 import 'overtime_pane.dart' show confirmRemoveRow, removeRowButton, sheetDropdown;
@@ -124,6 +126,58 @@ class _TrainingPaneState extends State<TrainingPane> {
     store.save();
   }
 
+  /// Reads a photo (or screenshot) of the training list and puts its rows on the sheet.
+  Future<void> _photo() async {
+    final names = await Photos.choose(context);
+    if (names.isEmpty || !mounted) return;
+    final p = widget.project;
+    // "Reading the photo…" while the phone reads it.
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(children: [
+          CircularProgressIndicator(),
+          SizedBox(width: 20),
+          Expanded(child: Text('Reading the photo…', style: TextStyle(fontSize: 17))),
+        ]),
+      ),
+    );
+    TrainingPaste read;
+    try {
+      read = TrainingImport.fromLines(await FormFiles.readPictures(names), p.crew, p.allCourses());
+    } catch (_) {
+      read = const TrainingPaste([], []);
+    } finally {
+      // The photo was only for reading: it isn't kept in the app.
+      FormFiles.deleteFiles(names);
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    _addRead(read, 'No rows found in the photo. Hold the phone straight over the list, close up, in good light.');
+  }
+
+  /// Puts rows read from a paste or a photo on the sheet, and says what happened.
+  void _addRead(TrainingPaste read, String nothing) {
+    final p = widget.project;
+    if (read.rows.isEmpty) {
+      toast(context, nothing, long: true);
+      return;
+    }
+    for (final r in read.rows) {
+      p.rememberCourse(TrainCourse(r.courseId, r.course));
+    }
+    final (added, updated) = TrainingImport.merge(tr, read.rows);
+    tr.sortByName();
+    store.save();
+    final parts = [
+      if (added > 0) Fmt.plural(added, 'row added', 'rows added'),
+      if (updated > 0) Fmt.plural(updated, 'row updated', 'rows updated'),
+    ];
+    final more = read.unmatched.isEmpty ? '' : '\nNot on your crew: ${read.unmatched.join(', ')}.';
+    toast(context, '${parts.join(', ')}. Check them over.$more', long: true);
+  }
+
   /// Paste rows copied from the training spreadsheet.
   Future<void> _paste() async {
     final box = TextEditingController();
@@ -155,23 +209,7 @@ class _TrainingPaneState extends State<TrainingPane> {
     );
     if (ok != true || !mounted) return;
     final p = widget.project;
-    final read = TrainingImport.parse(box.text, p.crew);
-    if (read.rows.isEmpty) {
-      toast(context, 'No rows found. Copy the rows with their headings and try again.', long: true);
-      return;
-    }
-    for (final r in read.rows) {
-      p.rememberCourse(TrainCourse(r.courseId, r.course));
-    }
-    final (added, updated) = TrainingImport.merge(tr, read.rows);
-    tr.sortByName();
-    store.save();
-    final parts = [
-      if (added > 0) Fmt.plural(added, 'row added', 'rows added'),
-      if (updated > 0) Fmt.plural(updated, 'row updated', 'rows updated'),
-    ];
-    final more = read.unmatched.isEmpty ? '' : '\nNot on your crew: ${read.unmatched.join(', ')}.';
-    toast(context, '${parts.join(', ')}.$more', long: true);
+    _addRead(TrainingImport.parse(box.text, p.crew), 'No rows found. Copy the rows with their headings and try again.');
   }
 
   /// The table is at least this wide; on a narrow phone it slides sideways.
@@ -263,6 +301,11 @@ class _TrainingPaneState extends State<TrainingPane> {
         number: true,
         onChanged: (v) {
           r.courseId = v.trim();
+          // A course with no number yet gets this one, so picking the course later fills it in.
+          if (r.course.trim().isNotEmpty && r.courseId.isNotEmpty) {
+            final known = widget.project.allCourses().where((c) => c.name.toLowerCase() == r.course.trim().toLowerCase());
+            if (known.isEmpty || known.first.id.isEmpty) widget.project.rememberCourse(TrainCourse(r.courseId, r.course));
+          }
           store.save();
         },
       );
@@ -458,6 +501,11 @@ class _TrainingPaneState extends State<TrainingPane> {
                 onPressed: _paste,
                 icon: const Icon(Icons.content_paste, size: 20),
                 label: const Text('Paste from Excel', style: TextStyle(fontSize: 16)),
+              ),
+              TextButton.icon(
+                onPressed: _photo,
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                label: const Text('Read a photo of the list', style: TextStyle(fontSize: 16)),
               ),
             ]),
             // Name, Course and Status on one line; slides sideways if the phone is narrow.
