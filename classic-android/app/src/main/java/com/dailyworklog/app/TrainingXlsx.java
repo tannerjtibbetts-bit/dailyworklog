@@ -7,7 +7,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * A day's Training sheet as a small Excel (.xlsx) file: Name / Course # / Course / Due date / Status, the counts
+ * A day's Training sheet as a small Excel (.xlsx) file: Name / Course # / Course / Due date / Status / Updated, the counts
  * and notes. Overdue due dates (not completed) are red.
  */
 final class TrainingXlsx {
@@ -25,7 +25,7 @@ final class TrainingXlsx {
         row(rows, r, new String[]{"Date: " + Fmt.longDay(day)}, NORMAL);
         if (!p.name.isEmpty()) row(rows, r, new String[]{p.name}, NORMAL);
         r[0]++;
-        row(rows, r, new String[]{"Name", "Course #", "Course", "Due date", "Status"}, HEAD);
+        row(rows, r, new String[]{"Name", "Course #", "Course", "Due date", "Status", "Updated"}, HEAD);
         // Courses with no status aren't included in reports.
         for (Models.TrainRow o : t.reported()) {
             r[0]++;
@@ -35,6 +35,7 @@ final class TrainingXlsx {
             if (!o.course.isEmpty()) cell(rows, "C", r[0], o.course, NORMAL);
             if (!o.due.isEmpty()) cell(rows, "D", r[0], o.due, o.overdue(day) ? NO : NORMAL);
             cell(rows, "E", r[0], o.status.isEmpty() ? Models.Training.NOT_COMPLETED : o.status, style(o.status));
+            if (!o.statusWhenText().isEmpty()) cell(rows, "F", r[0], o.statusWhenText(), NORMAL);
             rows.append("</row>");
         }
         r[0]++;
@@ -60,7 +61,8 @@ final class TrainingXlsx {
                 + "<col min=\"2\" max=\"2\" width=\"11\" customWidth=\"1\"/>"
                 + "<col min=\"3\" max=\"3\" width=\"56\" customWidth=\"1\"/>"
                 + "<col min=\"4\" max=\"4\" width=\"13\" customWidth=\"1\"/>"
-                + "<col min=\"5\" max=\"5\" width=\"15\" customWidth=\"1\"/></cols>"
+                + "<col min=\"5\" max=\"5\" width=\"15\" customWidth=\"1\"/>"
+                + "<col min=\"6\" max=\"6\" width=\"20\" customWidth=\"1\"/></cols>"
                 + "<sheetData>" + rows + "</sheetData></worksheet>";
 
         try (ZipOutputStream zip = new ZipOutputStream(out)) {

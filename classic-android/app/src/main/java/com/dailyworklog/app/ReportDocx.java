@@ -187,21 +187,27 @@ final class ReportDocx {
         String b = "<w:top w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>"
                 + "<w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>"
                 + "<w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>";
-        int[] widths = {2100, 1100, 3980, 1400, 1500};
+        int[] widths = {1900, 1000, 3280, 1300, 1200, 1400};
         body.append("<w:tbl><w:tblPr><w:tblW w:w=\"10080\" w:type=\"dxa\"/><w:tblBorders>").append(b)
                 .append("</w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid>");
         for (int w : widths) body.append("<w:gridCol w:w=\"").append(w).append("\"/>");
         body.append("</w:tblGrid>");
-        trainRow(new String[]{"Name", "Course #", "Course", "Due date", "Status"}, widths, true, false, "E4E7EC");
+        trainRow(new String[]{"Name", "Course #", "Course", "Due date", "Status", "Updated"}, widths, true, false, "E4E7EC");
         for (Models.TrainRow r : rows) {
             String due = Fmt.shortDate(r.due);
             trainRow(new String[]{r.name, dash(r.courseId), dash(r.course), due.isEmpty() ? "\u2013" : due,
-                    r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status}, widths, false, r.overdue(day), trainShade(r.status));
+                    r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status, orEnDash(r.statusWhenText())},
+                    widths, false, r.overdue(day), trainShade(r.status));
         }
         body.append("</w:tbl><w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"120\"/></w:pPr></w:p>");
         String sum = t.reportSummary();
         if (!sum.isEmpty()) para(sum, true, 10, NAVY, 120, false, null);
         overtimeNotes(t.notes.trim());
+    }
+
+    /** "–" for a blank cell. */
+    private static String orEnDash(String v) {
+        return v.isEmpty() ? "\u2013" : v;
     }
 
     /** Completed: "E3F6EA" (pale green); Failed: "FDECEC" (pale red); else null. */

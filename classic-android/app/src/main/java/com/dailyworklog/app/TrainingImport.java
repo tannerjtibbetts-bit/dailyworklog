@@ -188,9 +188,15 @@ public final class TrainingImport {
             if (same != null && !r.name.isEmpty()) {
                 if (!r.courseId.isEmpty()) same.courseId = r.courseId;
                 if (!r.due.isEmpty()) same.due = r.due;
-                if (!r.status.isEmpty()) same.status = r.status;
+                if (!r.status.isEmpty()) same.setStatus(r.status);
                 updated++;
             } else {
+                // A status that came with the list counts as set now.
+                if (!r.status.isEmpty() && r.statusAt.isEmpty()) {
+                    String st = r.status;
+                    r.status = "";
+                    r.setStatus(st);
+                }
                 sheet.rows.add(r);
                 added++;
             }

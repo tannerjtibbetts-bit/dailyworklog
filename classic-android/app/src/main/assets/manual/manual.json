@@ -3342,7 +3342,11 @@
         "reset",
         "green",
         "red",
-        "sort by status"
+        "sort by status",
+        "remove a course",
+        "delete course",
+        "timestamp",
+        "updated"
       ],
       "newAppOnly": false,
       "classicOnly": false,
@@ -3360,10 +3364,11 @@
           "type": "steps",
           "items": [
             "Open the daily log and tap \"Training\" (under \"Overtime\" and \"Attendance\").",
-            "Each entry is three lines: the person's \"Name\" and \"Due date\" on top, the \"Course #\" and \"Course\" under them, and the \"Status\" at the bottom. Pick the person under \"Name\" (the whole name fits).",
-            "Under \"Course\", pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
+            "Each entry is three lines: \"Name\" and \"Due date\" on top, \"Course #\" and \"Course\" under them, and \"Status\" at the bottom. An empty box shows its own name in grey until you fill it in.",
+            "Tap \"Name\" and pick the person. Their name takes its place (the whole name fits).",
+            "Tap \"Course\" and pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
             "Tap \"Due date\" to pick the date on a calendar.",
-            "On the bottom line, next to \"Status\", pick \"Completed\", \"In progress\" or \"Failed\", or leave it blank for not completed."
+            "Tap \"Status\" and pick \"Completed\", \"In progress\" or \"Failed\", or leave it for not completed. The date and time you set it show beside it."
           ]
         },
         {
@@ -3373,9 +3378,35 @@
             "A due date turns red when it has passed and the course isn't completed, and amber when it's due within 2 weeks.",
             "Tap \"Sort by name (A to Z)\" to put each person's courses together, or \"Sort by status\" to list them Completed first, then Failed, then In progress, then the ones not started yet.",
             "\"+  Add a row\" and \"+  Add 5 rows\" add more rows. \"Remove empty rows\" takes out blank ones. The \"×\" removes one row.",
-            "To clear a due date, press and hold it.",
+            "To clear a due date, press and hold it. To clear a name, course or status, pick \"–\" at the top of its list.",
             "The line under the table counts them, for example \"Completed 3 · In progress 1 · Failed 1 · Not completed 2\"."
           ]
+        },
+        {
+          "type": "image",
+          "file": "training_end.png",
+          "caption": "An empty entry: each box shows its name until it's filled in"
+        },
+        {
+          "type": "text",
+          "text": "Taking a course out of the Course list:"
+        },
+        {
+          "type": "image",
+          "file": "training_remove.png",
+          "caption": "Remove a course"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Tap any \"Course\" box and pick \"− Remove a course…\" at the bottom of the list.",
+            "Tap \"Remove #\" to take off just that course's number, or the bin to take the whole course out of the list (tap \"Remove\" to confirm).",
+            "Tap \"Done\"."
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "Days that already have the course keep it. To put a course back, pick \"+ New course…\" and add it again."
         },
         {
           "type": "text",
@@ -3417,7 +3448,7 @@
         },
         {
           "type": "text",
-          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Tap \"Export\" for just the training sheet as a PDF or Excel file. Both only list courses marked \"Completed\", \"In progress\" or \"Failed\"; a course with no status isn't tracked and is left out. Completed rows are shaded pale green and failed rows pale red."
+          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Tap \"Export\" for just the training sheet as a PDF or Excel file. Both only list courses marked \"Completed\", \"In progress\" or \"Failed\"; a course with no status isn't tracked and is left out. Completed rows are shaded pale green and failed rows pale red. The \"Updated\" column shows the date and time each status was set."
         },
         {
           "type": "see",

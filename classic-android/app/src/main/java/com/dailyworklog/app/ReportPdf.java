@@ -283,11 +283,11 @@ final class ReportPdf {
         String notes = t.notes.trim();
         if (force ? rows.isEmpty() && notes.isEmpty() : !t.include || rows.isEmpty()) return;
         float w = W - 2 * M, rowH = 20;
-        float[] cols = {w * 0.20f, w * 0.10f, w * 0.40f, w * 0.14f, w * 0.16f};
-        float[] x = new float[5];
+        float[] cols = {w * 0.18f, w * 0.09f, w * 0.33f, w * 0.13f, w * 0.13f, w * 0.14f};
+        float[] x = new float[6];
         x[0] = M;
-        for (int i = 1; i < 5; i++) x[i] = x[i - 1] + cols[i - 1];
-        String[] heads = {"Name", "Course #", "Course", "Due date", "Status"};
+        for (int i = 1; i < 6; i++) x[i] = x[i - 1] + cols[i - 1];
+        String[] heads = {"Name", "Course #", "Course", "Due date", "Status", "Updated"};
         ensure(70 + rowH * 2);
         y += 6;
         if (!force) text("Training", heading, M, w, 8);
@@ -298,13 +298,16 @@ final class ReportPdf {
             TextPaint amber = text(9.5f, 0xFFA15C00, true);
             TextPaint cell = text(9f, 0xFF1B2533, false);
             c.drawRect(M, y, M + w, y + rowH, barTrack);
-            for (int i = 0; i < 5; i++) c.drawText(heads[i], x[i] + 6, y + 13.5f, bold);
+            for (int i = 0; i < 6; i++) c.drawText(heads[i], x[i] + 6, y + 13.5f, bold);
             y += rowH;
             for (Models.TrainRow r : rows) {
                 // Long course names wrap onto more lines; the row grows to fit.
                 String course = r.course.trim();
                 StaticLayout cl = course.isEmpty() ? null : layout(course, cell, cols[2] - 10);
                 float h = Math.max(rowH, cl == null ? 0 : cl.getHeight() + 8);
+                // When the status was set: the date, with the time under it.
+                String[] when = r.statusWhen();
+                if (when != null) h = Math.max(h, 30);
                 ensure(h);
                 // Completed: the row shaded pale green; failed: pale red.
                 Integer shade = Models.Training.shade(r.status);
@@ -330,6 +333,10 @@ final class ReportPdf {
                         : Models.Training.IN_PROGRESS.equals(r.status) ? amber
                         : Models.Training.FAILED.equals(r.status) ? no : small;
                 c.drawText(st, x[4] + 6, y + 13.5f, sp);
+                if (when != null) {
+                    c.drawText(when[0], x[5] + 6, y + 13.5f, small);
+                    c.drawText(when[1], x[5] + 6, y + 24.5f, small);
+                }
                 y += h;
             }
             c.drawLine(M, y, M + w, y, line);

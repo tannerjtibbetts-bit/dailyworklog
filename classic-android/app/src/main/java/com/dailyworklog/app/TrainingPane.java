@@ -33,15 +33,15 @@ import java.util.List;
 final class TrainingPane {
     private TrainingPane() {}
 
-    private static final String PICK = "Select…", BLANK = "–", NEW_COURSE = "+ New course…";
-    private static final float NAME_W = 25f, DUE_W = 13f, STATUS_W = 20f, ID_W = 12f, COURSE_W = 34f;
-    /** Narrower screens slide the table sideways instead of squashing it. */
+    /** The empty choice in each box shows the box's own name in grey ("Name", "Course", "Status"). */
+    private static final String NAME = "Name", BLANK = "–", NEW_COURSE = "+ New course…", REMOVE_COURSE = "− Remove a course…";
+    private static final float NAME_W = 25f, DUE_W = 13f, STATUS_W = 20f, WHEN_W = 18f, ID_W = 14f, COURSE_W = 32f;
     private static final int AMBER = 0xFFA15C00, AMBER_BG = 0xFFFFF1D6, RED = 0xFFC9353A, RED_BG = 0xFFFDECEC;
 
     /** Names offered in the Name drop-down: crew, plus any name already on a row. */
     static List<String> names(Models.Project p, Models.Training t) {
         List<String> names = new ArrayList<>();
-        names.add(PICK);
+        names.add(NAME);
         names.addAll(p.crew);
         for (Models.TrainRow r : t.rows) if (!r.name.isEmpty() && !names.contains(r.name)) names.add(r.name);
         return names;
@@ -137,27 +137,12 @@ final class TrainingPane {
         tools.addView(photo);
         card.addView(tools);
 
-        // Header rows
         LinearLayout grid = new LinearLayout(a);
         grid.setOrientation(LinearLayout.VERTICAL);
         // The table fits the screen's width (no sliding sideways): a long course name wraps in its own box
         // instead of pushing the Status column off the edge.
         card.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout head = OvertimePane.row(a);
-        head.addView(OvertimePane.cellLabel(a, "Name"), OvertimePane.weight(a, NAME_W));
-        head.addView(OvertimePane.cellLabel(a, "Due date"), OvertimePane.weight(a, DUE_W));
-        head.addView(new View(a), OvertimePane.removeSize(a));
-        // Same side gaps as the entries' boxes, so the headings sit over their columns.
-        int side = Ui.dp(a, 6) + Ui.dp(a, 2.5f);
-        head.setPadding(side, head.getPaddingTop(), side, head.getPaddingBottom());
-        grid.addView(head);
-        LinearLayout head2 = OvertimePane.row(a);
-        head2.addView(OvertimePane.cellLabel(a, "Course #"), OvertimePane.weight(a, ID_W));
-        TextView courseHead = OvertimePane.cellLabel(a, "Course");
-        courseHead.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        head2.addView(courseHead, OvertimePane.weight(a, COURSE_W));
-        head2.setPadding(side, head2.getPaddingTop(), side, head2.getPaddingBottom());
-        grid.addView(head2);
+        // No headings: each empty box shows its own name.
 
         List<String> names = names(p, tr);
         List<Models.TrainCourse> courses = p.allCourses();
@@ -263,11 +248,11 @@ final class TrainingPane {
 
         LinearLayout top = OvertimePane.row(a);
         block.addView(top);
-        top.addView(OvertimePane.dropdown(a, names, r.name.isEmpty() ? PICK : r.name, (sp, v) -> {
-            r.name = PICK.equals(v) ? "" : v;
+        top.addView(OvertimePane.dropdown(a, names, r.name.isEmpty() ? NAME : r.name, (sp, v) -> {
+            r.name = NAME.equals(v) ? "" : v;
             store.save();
             refresh.run();
-        }, false), OvertimePane.weight(a, NAME_W));
+        }, false, true, NAME), OvertimePane.weight(a, NAME_W));
         top.addView(dueBox(a, store, r), OvertimePane.weight(a, DUE_W));
         top.addView(OvertimePane.removeButton(a, () -> r.name, r::isEmpty, () -> {
             tr.rows.remove(r);
@@ -282,15 +267,22 @@ final class TrainingPane {
         second.addView(id, OvertimePane.weight(a, ID_W));
         second.addView(courseBox(a, store, p, r, courses, id, redraw), OvertimePane.weight(a, COURSE_W));
 
-        // Third line: the status, under the course.
+        // Third line: the status, and when it was set (date, then time under it).
         LinearLayout third = OvertimePane.row(a);
         block.addView(third);
-        third.addView(OvertimePane.cellLabel(a, "Status"), OvertimePane.weight(a, ID_W));
+        TextView when = OvertimePane.text(a, "", 13, R.color.grey, false);
+        when.setPadding(Ui.dp(a, 4), 0, 0, 0);
+        Runnable showWhen = () -> {
+            String[] w = r.statusWhen();
+            when.setText(w == null ? "" : w[0] + "\n" + w[1]);
+        };
+        showWhen.run();
         third.addView(statusBox(a, store, r, () -> {
             block.setBackground(entryBox(a, r.status));
+            showWhen.run();
             refresh.run();
         }), OvertimePane.weight(a, STATUS_W));
-        third.addView(new View(a), OvertimePane.weight(a, COURSE_W - STATUS_W));
+        third.addView(when, OvertimePane.weight(a, WHEN_W));
         return block;
     }
 
@@ -319,9 +311,9 @@ final class TrainingPane {
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setSingleLine(true);
         e.setGravity(Gravity.CENTER);
-        e.setTextSize(15);
+        e.setTextSize(14);  // so "Course #" fits
         e.setTextColor(a.getColor(R.color.text));
-        e.setHint("#");
+        e.setHint("Course #");
         e.setHintTextColor(a.getColor(R.color.grey_light));
         e.setBackgroundResource(R.drawable.bg_cell);
         e.setMinHeight(Ui.dp(a, 44));
@@ -348,11 +340,14 @@ final class TrainingPane {
         p.rememberCourse(new Models.TrainCourse(r.courseId, course));
     }
 
-    /** The Course drop-down: Select…, the project's courses A to Z, and "+ New course…". Picking one fills its number. */
+    /**
+     * The Course drop-down: "–" (shown as "Course" when closed), the project's courses A to Z, "+ New course…" and
+     * "− Remove a course…". Picking one fills its number.
+     */
     private static Spinner courseBox(Activity a, Store store, Models.Project p, Models.TrainRow r,
                                      List<Models.TrainCourse> courses, EditText id, Runnable redraw) {
         List<String> items = new ArrayList<>();
-        items.add(PICK);
+        items.add(BLANK);
         boolean listed = false;
         for (Models.TrainCourse c : courses) {
             items.add(c.name);
@@ -360,13 +355,15 @@ final class TrainingPane {
         }
         if (!r.course.isEmpty() && !listed) items.add(r.course);
         items.add(NEW_COURSE);
-        String current = r.course.isEmpty() ? PICK : r.course;
+        items.add(REMOVE_COURSE);
+        String current = r.course.isEmpty() ? BLANK : r.course;
         Spinner sp = new Spinner(a, Spinner.MODE_DROPDOWN);
         ArrayAdapter<String> ad = new ArrayAdapter<String>(a, android.R.layout.simple_spinner_item, items) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView t = (TextView) super.getView(position, convertView, parent);
                 String v = getItem(position);
+                if (BLANK.equals(v)) t.setText("Course");
                 t.setTextSize(15);
                 t.setSingleLine(false);
                 t.setMaxLines(2);
@@ -374,7 +371,7 @@ final class TrainingPane {
                 t.setGravity(Gravity.CENTER_VERTICAL);
                 t.setPadding(Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
                 t.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_drop, 0);
-                t.setTextColor(PICK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
+                t.setTextColor(BLANK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
                 return t;
             }
 
@@ -383,8 +380,8 @@ final class TrainingPane {
                 TextView t = (TextView) super.getDropDownView(position, convertView, parent);
                 String v = getItem(position);
                 t.setSingleLine(false);
-                t.setTextColor(NEW_COURSE.equals(v) ? a.getColor(R.color.blue)
-                        : PICK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
+                t.setTextColor(NEW_COURSE.equals(v) ? a.getColor(R.color.blue) : REMOVE_COURSE.equals(v) ? a.getColor(R.color.red)
+                        : BLANK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
                 return t;
             }
         };
@@ -406,8 +403,13 @@ final class TrainingPane {
                     newCourse(a, store, p, r, redraw);
                     return;
                 }
+                if (REMOVE_COURSE.equals(v)) {
+                    sp.setSelection(last, false);
+                    removeCourses(a, store, p, redraw);
+                    return;
+                }
                 last = position;
-                r.course = PICK.equals(v) ? "" : v;
+                r.course = BLANK.equals(v) ? "" : v;
                 // Its number comes with it.
                 for (Models.TrainCourse c : courses) {
                     if (c.name.equals(r.course) && !c.id.isEmpty()) {
@@ -422,6 +424,77 @@ final class TrainingPane {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
         return sp;
+    }
+
+    /** Takes courses, or just their numbers, out of the Course drop-down. Days that already have them keep them. */
+    private static void removeCourses(Activity a, Store store, Models.Project p, Runnable redraw) {
+        LinearLayout list = new LinearLayout(a);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(Ui.dp(a, 22), Ui.dp(a, 8), Ui.dp(a, 12), 0);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(a);
+        scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Runnable[] fill = new Runnable[1];
+        fill[0] = () -> {
+            list.removeAllViews();
+            List<Models.TrainCourse> all = p.allCourses();
+            if (all.isEmpty()) {
+                list.addView(OvertimePane.text(a, "No courses in the list.", 15, R.color.text, false));
+                return;
+            }
+            TextView help = OvertimePane.text(a, "Tap \u201CRemove #\u201D to take off just the number, or the bin to take the "
+                    + "course out of the list. Days that already have it keep it.", 14, R.color.grey, false);
+            help.setPadding(0, 0, 0, Ui.dp(a, 8));
+            list.addView(help);
+            for (Models.TrainCourse k : all) {
+                LinearLayout row = new LinearLayout(a);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                TextView name = new TextView(a);
+                android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+                if (!k.id.isEmpty()) {
+                    sb.append(k.id).append("  ");
+                    sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), 0, k.id.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                sb.append(k.name);
+                name.setText(sb);
+                name.setTextSize(15);
+                name.setTextColor(a.getColor(R.color.text));
+                row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                if (!k.id.isEmpty()) {
+                    TextView num = OvertimePane.text(a, "Remove #", 15, R.color.blue, true);
+                    num.setPadding(Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10));
+                    num.setBackgroundResource(android.R.drawable.list_selector_background);
+                    num.setOnClickListener(v -> {
+                        p.removeCourseId(k.name);
+                        store.save();
+                        fill[0].run();
+                    });
+                    row.addView(num);
+                }
+                android.widget.ImageView bin = new android.widget.ImageView(a);
+                bin.setImageResource(R.drawable.ic_delete);
+                bin.setColorFilter(a.getColor(R.color.red));
+                bin.setPadding(Ui.dp(a, 8), Ui.dp(a, 8), Ui.dp(a, 8), Ui.dp(a, 8));
+                bin.setBackgroundResource(android.R.drawable.list_selector_background);
+                bin.setContentDescription("Remove the course");
+                bin.setOnClickListener(v -> Ui.confirm(a, "Remove this course?", "\u201C" + k.name + "\u201D comes out of the Course "
+                        + "list. Days that already have it keep it. You can add it again with \u201C+ New course\u2026\u201D.", "Remove", () -> {
+                    p.removeCourse(k.name);
+                    store.save();
+                    fill[0].run();
+                }));
+                row.addView(bin, new LinearLayout.LayoutParams(Ui.dp(a, 40), Ui.dp(a, 40)));
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rlp.bottomMargin = Ui.dp(a, 6);
+                list.addView(row, rlp);
+            }
+        };
+        fill[0].run();
+        new MaterialAlertDialogBuilder(a)
+                .setTitle("Remove a course")
+                .setView(scroll)
+                .setPositiveButton("Done", null)
+                .setOnDismissListener(d -> redraw.run())
+                .show();
     }
 
     /** Types a new course (name and number); it's added to the project's list and put on r. */
@@ -512,6 +585,7 @@ final class TrainingPane {
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView t = (TextView) super.getView(position, convertView, parent);
                 style(a, t, getItem(position));
+                if (BLANK.equals(getItem(position))) t.setText("Status");  // closed and empty: the box's own name
                 t.setGravity(Gravity.CENTER);
                 t.setSingleLine(true);
                 t.setPadding(Ui.dp(a, 2), Ui.dp(a, 10), Ui.dp(a, 2), Ui.dp(a, 10));
@@ -540,7 +614,7 @@ final class TrainingPane {
                 if (position == last) return;  // ignore the initial selection
                 last = position;
                 String v = items.get(position);
-                r.status = BLANK.equals(v) ? "" : v;
+                r.setStatus(BLANK.equals(v) ? "" : v);
                 store.save();
                 sp.setBackground(statusBg(a, r.status));
                 refresh.run();

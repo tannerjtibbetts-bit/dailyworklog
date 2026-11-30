@@ -228,7 +228,7 @@ final class ReportXlsx {
         if (tr.include && !tr.reported().isEmpty()) {
             s.blank();
             s.row().text(0, "Training", SECTION);
-            s.header("Name", "Course #", "Course", "Due date", "Status");
+            s.header("Name", "Course #", "Course", "Due date", "Status", "Updated");
             for (Models.TrainRow r : tr.reported()) {
                 s.row();
                 s.text(0, r.name, CELL);
@@ -237,6 +237,7 @@ final class ReportXlsx {
                 s.text(3, r.due, r.overdue(log.date) ? RED : NUM);
                 s.text(4, r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status,
                         Models.Training.COMPLETED.equals(r.status) ? GREEN : Models.Training.FAILED.equals(r.status) ? RED : NUM);
+                s.text(5, r.statusWhenText(), NUM);
             }
             if (!tr.reportSummary().isEmpty()) s.row().text(0, tr.reportSummary(), BOLD);
             if (!tr.notes.trim().isEmpty()) s.row().rich(0, "Notes: " + tr.notes.trim(), null, NORMAL);

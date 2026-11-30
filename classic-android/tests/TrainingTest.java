@@ -248,3 +248,75 @@ class TrainingPhotoTest {
     System.out.println("TRAINING PHOTO PASS");
   }
 }
+
+/** The status remembers when it was set (and shows it in the reports); courses can be taken out of the list. */
+class TrainingStampTest {
+  static String list(java.util.List<Models.TrainCourse> cs) {
+    java.util.List<String> o = new java.util.ArrayList<>();
+    for (Models.TrainCourse c : cs) o.add(c.id + " " + c.name);
+    return String.join(",", o);
+  }
+
+  public static void main(String[] a) throws Exception {
+    Models.TrainRow r = new Models.TrainRow(); r.course = "FIRST AID";
+    r.setStatus(Models.Training.COMPLETED, java.time.LocalDateTime.of(2026, 11, 30, 19, 12));
+    RichTest.eq(r.statusAt, "2026-11-30T19:12", "stamped");
+    RichTest.eq(r.statusWhenText(), "Nov 30, 2026 7:12 PM", "when text");
+    RichTest.eq(r.statusWhen()[1], "7:12 PM", "time apart");
+    r.setStatus(Models.Training.COMPLETED, java.time.LocalDateTime.of(2026, 12, 1, 8, 0));
+    RichTest.eq(r.statusAt, "2026-11-30T19:12", "same status: unchanged");
+    RichTest.eq(Models.TrainRow.fromJson(r.toJson()).statusAt, "2026-11-30T19:12", "saved");
+    r.setStatus("");
+    RichTest.eq(r.statusAt, "", "cleared with the status");
+    RichTest.eq(r.statusWhenText(), "", "no when");
+    r.setStatus(Models.Training.FAILED);
+    NoteTest.check(r.statusAt.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"), "stamped now");
+    Models.TrainRow old = Models.TrainRow.fromJson(new org.json.JSONObject().put("status", "Completed"));
+    RichTest.eq(old.statusWhenText(), "", "older data: no stamp");
+
+    // Merge: updated rows and added rows with a status get stamped; same status keeps its stamp.
+    Models.Training t = new Models.Training();
+    Models.TrainRow had = new Models.TrainRow(); had.name = "Dan Brennan"; had.course = "GET ANNUAL REFRESHER - CBT";
+    had.setStatus(Models.Training.IN_PROGRESS, java.time.LocalDateTime.of(2026, 1, 1, 9, 0)); t.rows.add(had);
+    TrainingImport.merge(t, TrainingImport.parse(TrainingTest.PASTED, java.util.Arrays.asList("Dan Brennan")).rows);
+    NoteTest.check(had.status.equals(Models.Training.IN_PROGRESS) && had.statusAt.equals("2026-01-01T09:00"), "no status pasted: kept with its stamp");
+    for (Models.TrainRow x : t.rows) {
+      if (!x.status.isEmpty()) NoteTest.check(!x.statusAt.isEmpty(), "stamped on paste: " + x.course);
+    }
+
+    // Removing courses from the list (and just their numbers); adding again brings them back.
+    Models.Project p = new Models.Project();
+    p.courses.add(new Models.TrainCourse("123", "FIRST AID"));
+    p.courses.add(new Models.TrainCourse("456", "CPR"));
+    p.removeCourseId("FIRST AID");
+    RichTest.eq(list(p.allCourses()), "456 CPR, FIRST AID", "number removed");
+    p.removeCourse("CPR");
+    RichTest.eq(list(p.allCourses()), " FIRST AID", "course removed");
+    Models.DailyLog l = new Models.DailyLog(); l.date = "2026-11-30"; p.logs.add(l);
+    l.training = new Models.Training();
+    Models.TrainRow onDay = new Models.TrainRow(); onDay.name = "Al"; onDay.course = "CPR"; onDay.courseId = "456"; l.training.rows.add(onDay);
+    RichTest.eq(list(p.allCourses()), " FIRST AID", "a day that has it doesn't bring it back");
+    RichTest.eq(l.training.rows.get(0).course, "CPR", "the day keeps it");
+    Models.Project back = Models.Project.fromJson(new org.json.JSONObject(p.toJson().toString()));
+    RichTest.eq(list(back.allCourses()), " FIRST AID", "removed lists saved");
+    NoteTest.check(p.toJson().has("removedCourses") && p.toJson().has("removedCourseIds"), "worklog.json keys");
+    back.rememberCourse(new Models.TrainCourse("456", "CPR"));
+    RichTest.eq(list(back.allCourses()), "456 CPR, FIRST AID", "added again");
+    back.rememberCourse(new Models.TrainCourse("", "first aid"));
+    RichTest.eq(list(back.allCourses()), "456 CPR, FIRST AID", "added without a number: number stays off");
+
+    // The reports show when: Excel "Updated" column.
+    Models.Project rp = new Models.Project();
+    Models.DailyLog day = new Models.DailyLog(); day.date = "2026-11-30"; rp.logs.add(day);
+    day.training = new Models.Training(); day.training.include = true;
+    Models.TrainRow done = new Models.TrainRow(); done.name = "Al"; done.course = "CPR";
+    done.setStatus(Models.Training.COMPLETED, java.time.LocalDateTime.of(2026, 11, 30, 19, 12)); day.training.rows.add(done);
+    String daily = ReportXlsxTest.parts(rp.forDay(day), day).get("xl/worksheets/sheet1.xml");
+    NoteTest.check(daily.contains("Updated") && daily.contains("Nov 30, 2026 7:12 PM"), "daily excel: Updated");
+    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+    TrainingXlsx.write(rp.forDay(day), day.date, "Tanner", bo);
+    String own = OwnershipTest.zip(bo.toByteArray()).get("xl/worksheets/sheet1.xml");
+    NoteTest.check(own.matches("(?s).*<c r=\"F\\d+\".*") && own.contains("Nov 30, 2026 7:12 PM") && own.contains("Updated"), "training excel: column F");
+    System.out.println("TRAINING STAMP PASS");
+  }
+}

@@ -1399,6 +1399,39 @@ public final class Models {
         public String due = "";
         /** Training.COMPLETED, Training.IN_PROGRESS, Training.FAILED, or "" (not completed). */
         public String status = "";
+        /** When the status was last set, yyyy-MM-ddTHH:mm local time ("" if never, or before this was kept). */
+        public String statusAt = "";
+
+        /** Sets the status and stamps when (clearing the status clears the stamp). Same status: nothing changes. */
+        public void setStatus(String s) {
+            setStatus(s, java.time.LocalDateTime.now());
+        }
+
+        void setStatus(String s, java.time.LocalDateTime now) {
+            if (s.equals(status)) return;
+            status = s;
+            statusAt = s.isEmpty() ? "" : String.format(java.util.Locale.US, "%04d-%02d-%02dT%02d:%02d",
+                    now.getYear(), now.getMonthValue(), now.getDayOfMonth(), now.getHour(), now.getMinute());
+        }
+
+        /** When the status was set, as a date and a time, e.g. {"Nov 30, 2026", "7:12 PM"}; null if not known. */
+        public String[] statusWhen() {
+            if (status.isEmpty() || statusAt.isEmpty()) return null;
+            try {
+                java.time.LocalDateTime t = java.time.LocalDateTime.parse(statusAt);
+                return new String[]{
+                        java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US).format(t),
+                        java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.US).format(t)};
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+
+        /** statusWhen on one line, or "". */
+        public String statusWhenText() {
+            String[] w = statusWhen();
+            return w == null ? "" : w[0] + " " + w[1];
+        }
 
         public boolean isEmpty() {
             return name.isEmpty() && course.trim().isEmpty() && courseId.trim().isEmpty() && due.isEmpty() && status.isEmpty();
@@ -1428,6 +1461,7 @@ public final class Models {
             o.put("course", course);
             o.put("due", due);
             o.put("status", status);
+            o.put("statusAt", statusAt);
             return o;
         }
 
@@ -1439,6 +1473,7 @@ public final class Models {
             r.due = o.optString("due", "");
             String st = o.optString("status", "");
             r.status = java.util.Arrays.asList(Training.STATUSES).contains(st) ? st : "";
+            r.statusAt = o.optString("statusAt", "");
             return r;
         }
     }
@@ -1678,6 +1713,8 @@ public final class Models {
 
         /** The training courses built into the app (assets/courses.txt), offered in every project. Set at start-up. */
         public static List<TrainCourse> builtInCourses = new ArrayList<>();
+        /** Courses taken out of the Course drop-down (names, lower case), and courses whose number was taken out. */
+        public List<String> removedCourses = new ArrayList<>(), removedCourseIds = new ArrayList<>();
 
         /** Every course known in this project, A to Z by name (one per name; the number kept with it). */
         public List<TrainCourse> allCourses() {
@@ -1692,15 +1729,40 @@ public final class Models {
                 if (had == null) byName.put(k, new TrainCourse(c.id.trim(), c.name.trim()));
                 else if (had.id.isEmpty() && !c.id.trim().isEmpty()) had.id = c.id.trim();
             }
+            for (String k : removedCourses) byName.remove(k);
+            for (String k : removedCourseIds) {
+                TrainCourse c = byName.get(k);
+                if (c != null) c.id = "";
+            }
             List<TrainCourse> out = new ArrayList<>(byName.values());
             out.sort((a, b) -> a.name.toLowerCase().compareTo(b.name.toLowerCase()));
             return out;
+        }
+
+        /** Takes a course out of the Course drop-down (sheets that already have it keep it). */
+        public void removeCourse(String name) {
+            String k = name.trim().toLowerCase();
+            if (k.isEmpty()) return;
+            courses.removeIf(c -> c.name.trim().toLowerCase().equals(k));
+            removedCourseIds.remove(k);
+            if (!removedCourses.contains(k)) removedCourses.add(k);
+        }
+
+        /** Takes the number off a course in the drop-down (the course stays). */
+        public void removeCourseId(String name) {
+            String k = name.trim().toLowerCase();
+            if (k.isEmpty()) return;
+            for (TrainCourse c : courses) if (c.name.trim().toLowerCase().equals(k)) c.id = "";
+            if (!removedCourseIds.contains(k)) removedCourseIds.add(k);
         }
 
         /** Adds c to the saved course list unless a course with that name is there (then fills in its number). */
         public void rememberCourse(TrainCourse c) {
             String name = c.name.trim();
             if (name.isEmpty()) return;
+            // Added again: back in the drop-down (and with its number, if one was given).
+            removedCourses.remove(name.toLowerCase());
+            if (!c.id.trim().isEmpty()) removedCourseIds.remove(name.toLowerCase());
             for (TrainCourse x : courses) {
                 if (x.name.equalsIgnoreCase(name)) {
                     if (x.id.isEmpty()) x.id = c.id.trim();
@@ -2087,6 +2149,8 @@ public final class Models {
             p.attendance = l.attendance != null ? l.attendance : new Attendance();
             p.training = l.training != null ? l.training : new Training();
             p.courses = courses;
+            p.removedCourses = removedCourses;
+            p.removedCourseIds = removedCourseIds;
             return p;
         }
 
@@ -2144,6 +2208,8 @@ public final class Models {
             JSONArray cs = new JSONArray();
             for (TrainCourse c : courses) cs.put(c.toJson());
             o.put("courses", cs);
+            o.put("removedCourses", toArray(removedCourses));
+            o.put("removedCourseIds", toArray(removedCourseIds));
             o.put("terms", mapJson(terms));
             o.put("assignTexts", toArray(new ArrayList<>(assignTexts)));
             JSONArray nt = new JSONArray();
@@ -2228,6 +2294,8 @@ public final class Models {
                     if (!c.name.trim().isEmpty()) p.courses.add(c);
                 }
             }
+            p.removedCourses = fromArray(o.optJSONArray("removedCourses"));
+            p.removedCourseIds = fromArray(o.optJSONArray("removedCourseIds"));
             readMap(o.optJSONObject("terms"), p.terms);
             p.terms.values().removeIf(v -> !TERMS.contains(v));
             p.assignTexts.addAll(fromArray(o.optJSONArray("assignTexts")));

@@ -433,6 +433,11 @@ final class OvertimePane {
 
     /** arrow false hides the dropdown arrow so short answers fit narrow cells. */
     static Spinner dropdown(Activity a, List<String> items, String current, Pick pick, boolean yesNo, boolean arrow) {
+        return dropdown(a, items, current, pick, yesNo, arrow, null);
+    }
+
+    /** hint (e.g. "Name") is the box's own name, shown in grey until something is picked. */
+    static Spinner dropdown(Activity a, List<String> items, String current, Pick pick, boolean yesNo, boolean arrow, String hint) {
         Spinner sp = new Spinner(a, Spinner.MODE_DROPDOWN);
         ArrayAdapter<String> ad = new ArrayAdapter<String>(a, android.R.layout.simple_spinner_item, items) {
             @Override
@@ -446,7 +451,7 @@ final class OvertimePane {
                 t.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, arrow ? R.drawable.ic_drop : 0, 0);
                 t.setTypeface(null, Models.Overtime.YES.equals(v) || isRed(v) ? Typeface.BOLD : Typeface.NORMAL);
                 int col = Models.Overtime.YES.equals(v) ? 0xFF148A3A : isRed(v) ? 0xFFC9353A
-                        : (PICK.equals(v) || BLANK.equals(v)) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text);
+                        : (PICK.equals(v) || BLANK.equals(v) || v.equals(hint)) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text);
                 t.setTextColor(col);
                 if (yesNo) fitWidth(t, 16f, 8f);  // e.g. "Training" in the narrow Confirmed cell
                 return t;
