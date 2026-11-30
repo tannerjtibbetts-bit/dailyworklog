@@ -27,3 +27,7 @@ sections in `manual.json` (quote button labels exactly as the app shows them; ma
 in the new app `"newAppOnly": true`, only in the classic app `"classicOnly": true`), re-take any
 screenshot that no longer matches, copy the manual folder into the classic app's assets, and run
 `flutter test test/manual_test.dart` (checks links, pictures and search).
+
+## Parked ideas
+Ideas Tanner asked to hold for later are in `ideas/`. When he mentions one by name, read its file first.
+- "email report": `ideas/email-report.md` (report emailed automatically every day at a set time)
