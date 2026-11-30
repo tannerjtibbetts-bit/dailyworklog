@@ -36,7 +36,6 @@ final class TrainingPane {
     private static final String PICK = "Select…", BLANK = "–", NEW_COURSE = "+ New course…";
     private static final float NAME_W = 16f, DUE_W = 11f, STATUS_W = 11f, ID_W = 12f, COURSE_W = 34f;
     /** Narrower screens slide the table sideways instead of squashing it. */
-    private static final int MIN_WIDTH_DP = 300;
     private static final int AMBER = 0xFFA15C00, AMBER_BG = 0xFFFFF1D6, RED = 0xFFC9353A, RED_BG = 0xFFFDECEC;
 
     /** Names offered in the Name drop-down: crew, plus any name already on a row. */
@@ -141,11 +140,9 @@ final class TrainingPane {
         // Header rows
         LinearLayout grid = new LinearLayout(a);
         grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setMinimumWidth(Ui.dp(a, MIN_WIDTH_DP));
-        android.widget.HorizontalScrollView sideways = new android.widget.HorizontalScrollView(a);
-        sideways.setFillViewport(true);
-        sideways.addView(grid, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        card.addView(sideways);
+        // The table fits the screen's width (no sliding sideways): a long course name wraps in its own box
+        // instead of pushing the Status column off the edge.
+        card.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout head = OvertimePane.row(a);
         head.addView(OvertimePane.cellLabel(a, "Name"), OvertimePane.weight(a, NAME_W));
         head.addView(OvertimePane.cellLabel(a, "Due date"), OvertimePane.weight(a, DUE_W));
