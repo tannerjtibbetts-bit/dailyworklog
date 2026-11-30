@@ -89,7 +89,10 @@ Widget sheetDropdown(
   ValueChanged<String> onPick, {
   required bool yesNo,
   bool arrow = true,
+  String? hint,
 }) {
+  // [hint] (e.g. "Name") is the box's own name, shown in grey until something is picked.
+  Color colour(String v) => v == hint ? C.greyLight : _valueColour(v);
   return Container(
     constraints: const BoxConstraints(minHeight: 44),
     decoration: _cellBg(current),
@@ -112,7 +115,7 @@ Widget sheetDropdown(
                 textAlign: yesNo ? TextAlign.center : TextAlign.start,
                 style: TextStyle(
                   fontSize: yesNo ? 16 : 15,
-                  color: _valueColour(v),
+                  color: colour(v),
                   fontWeight: v == Overtime.yes || _isRed(v) ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
@@ -124,7 +127,11 @@ Widget sheetDropdown(
               alignment: yesNo ? Alignment.center : Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(vertical: 10),
               // Short answers shrink to fit a narrow box (e.g. "Training") instead of being cut off.
-              child: yesNo ? FittedBox(fit: BoxFit.scaleDown, child: _answerText(v, yesNo)) : _answerText(v, yesNo),
+              child: v == hint
+                  ? Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: C.greyLight, fontWeight: FontWeight.normal))
+                  : yesNo
+                  ? FittedBox(fit: BoxFit.scaleDown, child: _answerText(v, yesNo))
+                  : _answerText(v, yesNo),
             ),
         ],
         onChanged: (v) {

@@ -134,7 +134,7 @@ class ReportXlsx {
     if (tr.include && tr.reported().isNotEmpty) {
       b.skip();
       b.row(['Training'], _section);
-      b.row(const ['Name', 'Course #', 'Course', 'Due date', 'Status'], _head);
+      b.row(const ['Name', 'Course #', 'Course', 'Due date', 'Status', 'Updated'], _head);
       for (final r in tr.reported()) {
         b.cells([
           _c(r.name, _cell),
@@ -143,6 +143,7 @@ class ReportXlsx {
           _c(r.due, r.overdue(log.date) ? _red : _num),
           _c(r.status.isEmpty ? Training.notCompleted : r.status,
               r.status == Training.completed ? _green : r.status == Training.failed ? _red : _num),
+          _c(r.statusWhenText(), _num),
         ]);
       }
       if (tr.reportSummary().isNotEmpty) b.row([tr.reportSummary()], _bold);

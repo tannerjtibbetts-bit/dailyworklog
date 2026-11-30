@@ -12,7 +12,9 @@ import '../ui/common.dart';
 import '../ui/theme.dart';
 import 'overtime_pane.dart' show confirmRemoveRow, removeRowButton, sheetDropdown;
 
-const _pick = 'Select…', _blank = '–', _newCourse = '+ New course…';
+// Empty boxes show their own name in grey ("Name", "Course", "Status") until something is picked.
+const _name = 'Name', _pick = 'Course', _blank = 'Status', _clear = '–', _newCourse = '+ New course…',
+    _removeCourse = '− Remove a course…';
 
 /// For an empty sheet, one row per crew member with their name (at least one row).
 void prepareTraining(Project p, Training t) {
@@ -25,7 +27,7 @@ void prepareTraining(Project p, Training t) {
 
 /// Names offered in the Name drop-down: crew, plus any name already on a row.
 List<String> trainingNames(Project p, Training t) {
-  final names = <String>[_pick, ...p.crew];
+  final names = <String>[_name, ...p.crew];
   for (final r in t.rows) {
     if (r.name.isNotEmpty && !names.contains(r.name)) names.add(r.name);
   }
@@ -117,6 +119,82 @@ class _TrainingPaneState extends State<TrainingPane> {
     r.course = c.name;
     r.courseId = c.id;
     store.save();
+  }
+
+  /// Takes courses (or just their numbers) out of the Course drop-down. Sheets that have them keep them.
+  Future<void> _removeCourses() async {
+    final p = widget.project;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) {
+          final all = p.allCourses();
+          return AlertDialog(
+            title: const Text('Remove a course'),
+            contentPadding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: all.isEmpty
+                  ? const Text('No courses in the list.')
+                  : ListView(shrinkWrap: true, children: [
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8, right: 8),
+                        child: Text('Tap "Remove #" to take off just the number, or the bin to take the course out of '
+                            'the list. Days that already have it keep it.',
+                            style: TextStyle(fontSize: 14, color: C.grey)),
+                      ),
+                      for (final k in all)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(children: [
+                            Expanded(
+                              child: Text.rich(TextSpan(children: [
+                                if (k.id.isNotEmpty)
+                                  TextSpan(text: '${k.id}  ', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                TextSpan(text: k.name),
+                              ]), style: const TextStyle(fontSize: 15)),
+                            ),
+                            if (k.id.isNotEmpty)
+                              TextButton(
+                                onPressed: () {
+                                  p.removeCourseId(k.name);
+                                  store.save();
+                                  set(() {});
+                                },
+                                child: const Text('Remove #'),
+                              ),
+                            IconButton(
+                              tooltip: 'Remove the course',
+                              icon: const Icon(Icons.delete_outline, color: C.red),
+                              onPressed: () async {
+                                final yes = await showDialog<bool>(
+                                  context: c,
+                                  builder: (d) => AlertDialog(
+                                    title: const Text('Remove this course?'),
+                                    content: Text('"${k.name}" comes out of the Course list. Days that already have it '
+                                        'keep it. You can add it again with "+ New course…".'),
+                                    actions: [
+                                      TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
+                                      TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Remove')),
+                                    ],
+                                  ),
+                                );
+                                if (yes != true) return;
+                                p.removeCourse(k.name);
+                                store.save();
+                                set(() {});
+                              },
+                            ),
+                          ]),
+                        ),
+                    ]),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Done'))],
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   /// Picks the due date on a calendar.
@@ -235,8 +313,8 @@ class _TrainingPaneState extends State<TrainingPane> {
   Widget _row2(Widget id, Widget course) => Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 12, child: Padding(padding: const EdgeInsets.only(right: 4), child: id)),
-          Expanded(flex: 34, child: course),
+          Expanded(flex: 14, child: Padding(padding: const EdgeInsets.only(right: 4), child: id)),
+          Expanded(flex: 32, child: course),
         ]),
       );
 
@@ -247,6 +325,7 @@ class _TrainingPaneState extends State<TrainingPane> {
       for (final c in courses) c.name,
       if (r.course.isNotEmpty && !courses.any((c) => c.name == r.course)) r.course,
       _newCourse,
+      _removeCourse,
     ];
     final current = r.course.isEmpty ? _pick : r.course;
     return Container(
@@ -267,8 +346,16 @@ class _TrainingPaneState extends State<TrainingPane> {
             for (final v in items)
               DropdownMenuItem(
                 value: v,
-                child: Text(v,
-                    style: TextStyle(fontSize: 15, color: v == _newCourse ? C.blue : v == _pick ? C.greyLight : C.text)),
+                child: Text(v == _pick ? _clear : v,
+                    style: TextStyle(
+                        fontSize: 15,
+                        color: v == _newCourse
+                            ? C.blue
+                            : v == _removeCourse
+                            ? C.red
+                            : v == _pick
+                            ? C.greyLight
+                            : C.text)),
               ),
           ],
           selectedItemBuilder: (_) => [
@@ -280,7 +367,10 @@ class _TrainingPaneState extends State<TrainingPane> {
                   child: Text(v,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 15, color: v == _pick ? C.greyLight : C.text)),
+                      style: TextStyle(
+                          fontSize: 15,
+                          color: v == _pick ? C.greyLight : C.text,
+                          fontWeight: v == _pick ? FontWeight.normal : null)),
                 ),
               ),
           ],
@@ -288,6 +378,10 @@ class _TrainingPaneState extends State<TrainingPane> {
             if (v == null || v == current) return;
             if (v == _newCourse) {
               _newCourseFor(r);
+              return;
+            }
+            if (v == _removeCourse) {
+              _removeCourses();
               return;
             }
             r.course = v == _pick ? '' : v;
@@ -305,7 +399,7 @@ class _TrainingPaneState extends State<TrainingPane> {
   Widget _idBox(TrainRow r) => _TextCell(
         key: ValueKey(('id', r)),
         initial: r.courseId,
-        hint: '#',
+        hint: 'Course #',
         number: true,
         onChanged: (v) {
           r.courseId = v.trim();
@@ -358,19 +452,17 @@ class _TrainingPaneState extends State<TrainingPane> {
     );
   }
 
-  static Widget _label(String s) => Text(s,
-      textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.grey, fontWeight: FontWeight.bold));
-
   /// Completed / In progress / blank (not completed), coloured.
   Widget _statusBox(TrainRow r) {
     const items = [_blank, ...Training.statuses];
     final current = r.status.isEmpty ? _blank : r.status;
-    Widget text(String v) => FittedBox(
+    // In the list, the empty choice is "–"; in the box, an empty status shows "Status" in grey.
+    Widget text(String v, {bool menu = false}) => FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(v,
+          child: Text(v == _blank && menu ? _clear : v,
               style: TextStyle(
                 fontSize: 15,
-                color: _statusFg[v] ?? C.text,
+                color: _statusFg[v] ?? (v == _blank ? C.greyLight : C.text),
                 fontWeight: _statusFg.containsKey(v) ? FontWeight.bold : FontWeight.normal,
               )),
         );
@@ -389,14 +481,14 @@ class _TrainingPaneState extends State<TrainingPane> {
           isDense: true,
           iconSize: 0,
           icon: const SizedBox.shrink(),
-          items: [for (final v in items) DropdownMenuItem(value: v, child: text(v))],
+          items: [for (final v in items) DropdownMenuItem(value: v, child: text(v, menu: true))],
           selectedItemBuilder: (_) => [
             for (final v in items)
               Container(alignment: Alignment.center, padding: const EdgeInsets.symmetric(vertical: 10), child: text(v)),
           ],
           onChanged: (v) {
             if (v == null) return;
-            r.status = v == _blank ? '' : v;
+            r.setStatus(v == _blank ? '' : v);
             store.save();
           },
         ),
@@ -429,10 +521,10 @@ class _TrainingPaneState extends State<TrainingPane> {
           },
           child: Column(children: [
             _row(
-              sheetDropdown(names, r.name.isEmpty ? _pick : r.name, (v) {
-                r.name = v == _pick ? '' : v;
+              sheetDropdown(names, r.name.isEmpty ? _name : r.name, (v) {
+                r.name = v == _name ? '' : v;
                 store.save();
-              }, yesNo: false),
+              }, yesNo: false, hint: _name),
               _dueBox(r),
               end: removeRowButton(() {
                 confirmRemoveRow(context, r.name, r.isEmpty, () {
@@ -442,17 +534,20 @@ class _TrainingPaneState extends State<TrainingPane> {
               }),
             ),
             _row2(_idBox(r), _courseBox(r, courses)),
-            // Third line: the status, under the course.
-            _row2(
-              Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                alignment: Alignment.center,
-                child: _label('Status'),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: 0.6, child: _statusBox(r)),
-              ),
+            // Third line: the status, and when it was set.
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(children: [
+                Expanded(flex: 20, child: _statusBox(r)),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 18,
+                  child: Text(
+                    r.statusWhen() == null ? '' : '${r.statusWhen()!.$1}\n${r.statusWhen()!.$2}',
+                    style: const TextStyle(fontSize: 13, color: C.grey),
+                  ),
+                ),
+              ]),
             ),
           ]),
         ),
@@ -564,15 +659,6 @@ class _TrainingPaneState extends State<TrainingPane> {
                 child: SizedBox(
                   width: box.maxWidth < _tableMinWidth ? _tableMinWidth : box.maxWidth,
                   child: Column(children: [
-                    // Same side gaps as the entries' boxes, so the headings sit over their columns.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.5),
-                      child: Column(children: [
-                        _row(_label('Name'), _label('Due date')),
-                        _row2(_label('Course #'), Align(alignment: Alignment.centerLeft, child: _label('Course'))),
-                      ]),
-                    ),
-                    const SizedBox(height: 6),
                     for (final r in tr.rows) _line(r, names, courses),
                   ]),
                 ),
@@ -685,7 +771,7 @@ class _TextCellState extends State<_TextCell> {
         style: const TextStyle(fontSize: 15, color: C.text),
         decoration: InputDecoration(
           hintText: widget.hint,
-          hintStyle: const TextStyle(color: C.greyLight),
+          hintStyle: const TextStyle(color: C.greyLight, fontSize: 14),
           isDense: true,
           filled: true,
           fillColor: const Color(0xFFF2F7FD),

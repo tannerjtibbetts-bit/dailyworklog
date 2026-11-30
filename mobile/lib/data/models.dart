@@ -815,6 +815,34 @@ class TrainRow {
   /// [Training.completed], [Training.inProgress], [Training.failed], or '' (not completed).
   String status = '';
 
+  /// When the status was last set, yyyy-MM-ddTHH:mm local time ('' if never, or before this was kept).
+  String statusAt = '';
+
+  /// Sets the status and stamps when (clearing the status clears the stamp). Same status: nothing changes.
+  void setStatus(String s, [DateTime? now]) {
+    if (s == status) return;
+    status = s;
+    final t = now ?? DateTime.now();
+    statusAt = s.isEmpty
+        ? ''
+        : '${t.year.toString().padLeft(4, '0')}-${_two(t.month)}-${_two(t.day)}T${_two(t.hour)}:${_two(t.minute)}';
+  }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  /// When the status was set, as a date and a time, e.g. ("Nov 30, 2026", "7:12 PM"); null if not known.
+  (String, String)? statusWhen() {
+    final t = DateTime.tryParse(statusAt);
+    if (t == null || status.isEmpty) return null;
+    return (Fmt.shortDate(t), Fmt.time(t));
+  }
+
+  /// [statusWhen] on one line, or ''.
+  String statusWhenText() {
+    final w = statusWhen();
+    return w == null ? '' : '${w.$1} ${w.$2}';
+  }
+
   bool get isEmpty => name.isEmpty && course.trim().isEmpty && courseId.trim().isEmpty && due.isEmpty && status.isEmpty;
 
   /// Not completed and the due date has passed (on [today], yyyy-MM-dd).
@@ -828,14 +856,15 @@ class TrainRow {
   }
 
   Map<String, dynamic> toJson() =>
-      {'name': name, 'courseId': courseId, 'course': course, 'due': due, 'status': status};
+      {'name': name, 'courseId': courseId, 'course': course, 'due': due, 'status': status, 'statusAt': statusAt};
 
   static TrainRow fromJson(Map<String, dynamic> o) => TrainRow()
     ..name = _s(o, 'name')
     ..courseId = _s(o, 'courseId')
     ..course = _s(o, 'course')
     ..due = _s(o, 'due')
-    ..status = Training.statuses.contains(o['status']) ? o['status'] as String : '';
+    ..status = Training.statuses.contains(o['status']) ? o['status'] as String : ''
+    ..statusAt = _s(o, 'statusAt');
 }
 
 /// A course offered in the Course drop-down: its number and name.
@@ -1059,6 +1088,9 @@ class Project {
   /// The training courses built into the app (assets/courses.txt), offered in every project. Set at start-up.
   static List<TrainCourse> builtInCourses = [];
 
+  /// Courses taken out of the Course drop-down (names, lower case), and courses whose number was taken out.
+  List<String> removedCourses = [], removedCourseIds = [];
+
   /// Every course known in this project, A to Z by name (one per name; the number kept with it).
   List<TrainCourse> allCourses() {
     final byName = <String, TrainCourse>{};
@@ -1078,13 +1110,41 @@ class Project {
     for (final l in logs) {
       l.training?.courses().forEach(add);
     }
+    for (final k in removedCourses) {
+      byName.remove(k);
+    }
+    for (final k in removedCourseIds) {
+      byName[k]?.id = '';
+    }
     return byName.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  /// Takes a course out of the Course drop-down (sheets that already have it keep it).
+  void removeCourse(String name) {
+    final k = name.trim().toLowerCase();
+    if (k.isEmpty) return;
+    courses.removeWhere((c) => c.name.trim().toLowerCase() == k);
+    removedCourseIds.remove(k);
+    if (!removedCourses.contains(k)) removedCourses.add(k);
+  }
+
+  /// Takes the number off a course in the drop-down (the course stays).
+  void removeCourseId(String name) {
+    final k = name.trim().toLowerCase();
+    if (k.isEmpty) return;
+    for (final c in courses) {
+      if (c.name.trim().toLowerCase() == k) c.id = '';
+    }
+    if (!removedCourseIds.contains(k)) removedCourseIds.add(k);
   }
 
   /// Adds [c] to the saved course list unless a course with that name is there (then fills in its number).
   void rememberCourse(TrainCourse c) {
     final name = c.name.trim();
     if (name.isEmpty) return;
+    // Added again: back in the drop-down (and with its number, if one was given).
+    removedCourses.remove(name.toLowerCase());
+    if (c.id.trim().isNotEmpty) removedCourseIds.remove(name.toLowerCase());
     for (final x in courses) {
       if (x.name.toLowerCase() == name.toLowerCase()) {
         if (x.id.isEmpty) x.id = c.id.trim();
@@ -1414,6 +1474,8 @@ class Project {
         'disnNumbers': disnNumbers,
         'areaNames': areaNames,
         'courses': [for (final c in courses) c.toJson()],
+        'removedCourses': removedCourses,
+        'removedCourseIds': removedCourseIds,
         'assignTexts': assignTexts.toList(),
         'notes': [for (final n in notes) n.toJson()],
         'seaCans': [for (final m in seaCans) m.toJson()],
@@ -1443,6 +1505,8 @@ class Project {
     ..disnNumbers = (_stringMap(o['disnNumbers'])..removeWhere((k, v) => v.trim().isEmpty))
     ..areaNames = (_stringMap(o['areaNames'])..removeWhere((k, v) => !Task.areas.contains(k) || v.trim().isEmpty))
     ..courses = _objects(o['courses'], TrainCourse.fromJson).where((c) => c.name.trim().isNotEmpty).toList()
+    ..removedCourses = _strings(o['removedCourses'])
+    ..removedCourseIds = _strings(o['removedCourseIds'])
     ..assignTexts = _strings(o['assignTexts']).toSet()
     ..notes = _objects(o['notes'], Note.fromJson)
     ..notices = _objects(o['notices'], Notice.fromJson)

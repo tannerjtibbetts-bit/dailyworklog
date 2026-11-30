@@ -40,7 +40,7 @@ class TrainingXlsx {
     row(['Date: ${Fmt.longDay(day)}'], _normal);
     if (p.name.isNotEmpty) row([p.name], _normal);
     r++;
-    row(['Name', 'Course #', 'Course', 'Due date', 'Status'], _head);
+    row(['Name', 'Course #', 'Course', 'Due date', 'Status', 'Updated'], _head);
     // Only courses with progress (Completed, In progress, Failed); ones with no status aren't tracked.
     for (final o in a.reported()) {
       r++;
@@ -50,6 +50,7 @@ class TrainingXlsx {
       if (o.course.isNotEmpty) cell('C', r, o.course, _normal);
       if (o.due.isNotEmpty) cell('D', r, o.due, o.overdue(day) ? _no : _normal);
       cell('E', r, o.status.isEmpty ? Training.notCompleted : o.status, _style(o.status));
+      if (o.statusWhenText().isNotEmpty) cell('F', r, o.statusWhenText(), _normal);
       rows.write('</row>');
     }
     r++;
@@ -77,7 +78,7 @@ class TrainingXlsx {
         '<col min="2" max="2" width="11" customWidth="1"/>'
         '<col min="3" max="3" width="56" customWidth="1"/>'
         '<col min="4" max="4" width="13" customWidth="1"/>'
-        '<col min="5" max="5" width="15" customWidth="1"/></cols>'
+        '<col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="20" customWidth="1"/></cols>'
         '<sheetData>$rows</sheetData></worksheet>';
 
     final zip = Archive()

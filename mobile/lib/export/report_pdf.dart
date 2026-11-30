@@ -325,7 +325,7 @@ class ReportPdf {
     _drawOvertimeNotes(notes, w);
   }
 
-  /// Training table: Name, Course #, Course, Due date, Status. In the daily report only when ticked;
+  /// Training table: Name, Course #, Course, Due date, Status, Updated (when the status was set). In the daily report only when ticked;
   /// force draws it regardless. Overdue dates (not completed) are red.
   void _drawTraining(Project p, String day, bool force) {
     final t = p.training;
@@ -334,9 +334,9 @@ class ReportPdf {
     final notes = t.notes.trim();
     if (force ? rows.isEmpty && notes.isEmpty : !t.include || rows.isEmpty) return;
     const w = _w - 2 * _m, rowH = 20.0;
-    final cols = [w * 0.20, w * 0.10, w * 0.40, w * 0.14, w * 0.16];
+    final cols = [w * 0.18, w * 0.09, w * 0.33, w * 0.13, w * 0.13, w * 0.14];
     double x(int i) => _m + cols.take(i).fold(0.0, (a, b) => a + b);
-    const heads = ['Name', 'Course #', 'Course', 'Due date', 'Status'];
+    const heads = ['Name', 'Course #', 'Course', 'Due date', 'Status', 'Updated'];
     _ensure(70 + rowH * 2);
     _y += 6;
     if (!force) _text('Training', _heading, _m, w, 8);
@@ -350,7 +350,8 @@ class ReportPdf {
         // Long course names wrap onto more lines; the row grows to fit.
         final course = r.course.trim();
         final lines = course.isEmpty ? const <(int, int)>[] : _richWrap(course, _charStyles(course, const []), _cell, cols[2] - 10);
-        final h = math.max(rowH, lines.length * _cell.lineH + 8);
+        final when = r.statusWhen();
+        final h = math.max(math.max(rowH, lines.length * _cell.lineH + 8), when == null ? 0.0 : 2 * _small.lineH + 8);
         _ensure(h);
         // Completed: the row shaded pale green; failed: pale red.
         final shade = Training.shade(r.status);
@@ -375,6 +376,11 @@ class ReportPdf {
             ? _otNo
             : _small;
         _drawString(st, sp, x(4) + 6, _y + 13.5);
+        // When the status was set: the date, and the time under it.
+        if (when != null) {
+          _drawString(when.$1, _small, x(5) + 6, _y + 13.5);
+          _drawString(when.$2, _small, x(5) + 6, _y + 13.5 + _small.lineH);
+        }
         _y += h;
       }
       _hLine(_m, _m + w, _y);

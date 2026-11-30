@@ -129,7 +129,8 @@ void main() {
     store.projects.add(p);
     await tester.pumpWidget(MaterialApp(theme: appTheme(), home: DaySheetScreen(projectId: p.id, logId: l.id, training: true)));
     await tester.pumpAndSettle();
-    for (final h in ['Name', 'Course #', 'Course', 'Due date', 'Status']) {
+    // Empty boxes show their own name (no labels beside them).
+    for (final h in ['Course #', 'Course', 'Due date', 'Status']) {
       expect(find.text(h), findsWidgets);
     }
     expect(l.training!.rows.map((r) => r.name), ['Dan Brennan', 'Sam Hamilton']);
@@ -209,5 +210,29 @@ void main() {
     expect(sheet, contains('Completed 2 · In progress 1 · Failed 1'));
     expect(sheet, isNot(contains('Not completed')));
     expect(sheet, isNot(contains('>Zed<')));
+  });
+
+  test('the status remembers when it was set, and courses can be taken out of the list', () {
+    final r = TrainRow()..course = 'FIRST AID';
+    r.setStatus(Training.completed, DateTime(2026, 11, 30, 19, 12));
+    expect(r.statusAt, '2026-11-30T19:12');
+    expect(r.statusWhenText(), 'Nov 30, 2026 7:12 PM');
+    r.setStatus(Training.completed, DateTime(2026, 12, 1, 8, 0));
+    expect(r.statusAt, '2026-11-30T19:12'); // same status: unchanged
+    expect(TrainRow.fromJson(r.toJson()).statusAt, '2026-11-30T19:12');
+    r.setStatus('');
+    expect(r.statusAt, '');
+    expect(r.statusWhenText(), '');
+
+    final p = Project()..courses = [TrainCourse('123', 'FIRST AID'), TrainCourse('456', 'CPR')];
+    p.removeCourseId('FIRST AID');
+    expect(p.allCourses().map((c) => '${c.id} ${c.name}'), ['456 CPR', ' FIRST AID']);
+    p.removeCourse('CPR');
+    expect(p.allCourses().map((c) => c.name), ['FIRST AID']);
+    final back = Project.fromJson(p.toJson());
+    expect(back.allCourses().map((c) => c.name), ['FIRST AID']);
+    expect(back.allCourses().single.id, '');
+    back.rememberCourse(TrainCourse('456', 'CPR'));
+    expect(back.allCourses().map((c) => '${c.id} ${c.name}'), ['456 CPR', ' FIRST AID']);
   });
 }

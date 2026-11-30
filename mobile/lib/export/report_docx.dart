@@ -203,13 +203,13 @@ class ReportDocx {
         '<w:top w:val="single" w:sz="4" w:color="D5D9DE"/><w:left w:val="single" w:sz="4" w:color="D5D9DE"/>'
         '<w:bottom w:val="single" w:sz="4" w:color="D5D9DE"/><w:right w:val="single" w:sz="4" w:color="D5D9DE"/>'
         '<w:insideH w:val="single" w:sz="4" w:color="D5D9DE"/><w:insideV w:val="single" w:sz="4" w:color="D5D9DE"/>';
-    const widths = [2100, 1100, 3980, 1400, 1500];
+    const widths = [1900, 1000, 3280, 1300, 1200, 1400];
     _body.write(
       '<w:tbl><w:tblPr><w:tblW w:w="10080" w:type="dxa"/><w:tblBorders>$b'
       '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'
       '${widths.map((x) => '<w:gridCol w:w="$x"/>').join()}</w:tblGrid>',
     );
-    _otRow(const ['Name', 'Course #', 'Course', 'Due date', 'Status'], true, 'E4E7EC', true, widths: widths);
+    _otRow(const ['Name', 'Course #', 'Course', 'Due date', 'Status', 'Updated'], true, 'E4E7EC', true, widths: widths);
     for (var i = 0; i < rows.length; i++) {
       final r = rows[i];
       final d = DateTime.tryParse(r.due);
@@ -219,6 +219,7 @@ class ReportDocx {
         _dash(r.course),
         d == null ? '–' : Fmt.shortDate(d),
         r.status.isEmpty ? Training.notCompleted : r.status,
+        _dash(r.statusWhenText()),
       ], false, Training.shade(r.status)?.toRadixString(16).substring(2).toUpperCase(), i < rows.length - 1,
           widths: widths);
     }
