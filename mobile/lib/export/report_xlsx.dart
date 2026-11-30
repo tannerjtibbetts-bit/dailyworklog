@@ -130,7 +130,7 @@ class ReportXlsx {
     }
 
     final tr = p.training;
-    // Only courses marked Completed or Failed go in the day's report.
+    // Only courses with progress (Completed, In progress, Failed).
     if (tr.include && tr.reported().isNotEmpty) {
       b.skip();
       b.row(['Training'], _section);

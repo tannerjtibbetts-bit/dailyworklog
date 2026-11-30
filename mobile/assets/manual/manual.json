@@ -3417,7 +3417,7 @@
         },
         {
           "type": "text",
-          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Only courses marked \"Completed\" or \"Failed\" go in the report; ones in progress or not started are left out. Completed rows are shaded pale green and failed rows pale red. Tap \"Export\" for the whole training sheet (every course) as a PDF or Excel file."
+          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Tap \"Export\" for just the training sheet as a PDF or Excel file. Both only list courses marked \"Completed\", \"In progress\" or \"Failed\"; a course with no status isn't tracked and is left out. Completed rows are shaded pale green and failed rows pale red."
         },
         {
           "type": "see",

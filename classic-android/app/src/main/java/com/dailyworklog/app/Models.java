@@ -1502,18 +1502,49 @@ public final class Models {
             return String.join(" · ", parts);
         }
 
+        /** What reports and exports list: courses with a status (Completed, In progress or Failed); no status is left out. */
+        public List<TrainRow> reported() {
+            List<TrainRow> out = new ArrayList<>();
+            for (TrainRow r : filled()) if (!r.status.isEmpty()) out.add(r);
+            return out;
+        }
+
+        /** "Completed 3 · In progress 2 · Failed 1" for the reported rows. Empty if none. */
+        public String reportSummary() {
+            List<String> parts = new ArrayList<>();
+            for (String s : STATUSES) {
+                int n = count(s);
+                if (n > 0) parts.add(s + " " + n);
+            }
+            return String.join(" \u00B7 ", parts);
+        }
+
         /** Drops rows with no name, course or status. */
         public void removeEmptyRows() {
             rows.removeIf(TrainRow::isEmpty);
         }
 
+        private static int byName(TrainRow a, TrainRow b) {
+            if (a.name.isEmpty() != b.name.isEmpty()) return a.name.isEmpty() ? 1 : -1;
+            int n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+            return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
+        }
+
         /** A to Z by name, so one person's courses sit together (then by course). Rows with no name go last. */
         public void sortByName() {
-            // List.sort is stable: rows that tie keep their order.
+            rows.sort(Training::byName);  // List.sort is stable: rows that tie keep their order
+        }
+
+        /** The order for sortByStatus: Completed, Failed, In progress, then not started. */
+        public static int statusRank(String status) {
+            return COMPLETED.equals(status) ? 0 : FAILED.equals(status) ? 1 : IN_PROGRESS.equals(status) ? 2 : 3;
+        }
+
+        /** By status (Completed, Failed, In progress, not started), then A to Z by name within each. */
+        public void sortByStatus() {
             rows.sort((a, b) -> {
-                if (a.name.isEmpty() != b.name.isEmpty()) return a.name.isEmpty() ? 1 : -1;
-                int n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-                return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
+                int s = Integer.compare(statusRank(a.status), statusRank(b.status));
+                return s != 0 ? s : byName(a, b);
             });
         }
 

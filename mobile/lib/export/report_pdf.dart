@@ -126,8 +126,8 @@ class ReportPdf {
     r._text('Training', _title, _m, w, 6);
     r._text('${p.name.isEmpty ? '' : '${p.name} · '}${Fmt.longDay(day)}', _meta, _m, w, 2);
     r._text('Generated ${Fmt.longStamp(generatedAt)} by $generatedBy', _meta, _m, w, 10);
-    if (t.filled().isEmpty && t.notes.trim().isEmpty) {
-      r._text('Nobody on the sheet yet.', _body, _m, w, 4);
+    if (t.reported().isEmpty && t.notes.trim().isEmpty) {
+      r._text('No courses marked Completed, In progress or Failed yet.', _body, _m, w, 4);
     } else {
       r._drawTraining(p, day, true);
     }
@@ -329,8 +329,8 @@ class ReportPdf {
   /// force draws it regardless. Overdue dates (not completed) are red.
   void _drawTraining(Project p, String day, bool force) {
     final t = p.training;
-    // The day's report lists only courses marked Completed or Failed; the sheet on its own lists everyone.
-    final rows = force ? t.filled() : t.reported();
+    // Only courses with progress (Completed, In progress, Failed); ones with no status aren't tracked.
+    final rows = t.reported();
     final notes = t.notes.trim();
     if (force ? rows.isEmpty && notes.isEmpty : !t.include || rows.isEmpty) return;
     const w = _w - 2 * _m, rowH = 20.0;
@@ -378,7 +378,7 @@ class ReportPdf {
         _y += h;
       }
       _hLine(_m, _m + w, _y);
-      final sum = force ? t.summary() : t.reportSummary();
+      final sum = t.reportSummary();
       if (sum.isNotEmpty) {
         _y += 6;
         _text(sum, _otBold, _m, w, 4);

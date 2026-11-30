@@ -224,11 +224,12 @@ final class ReportXlsx {
         }
 
         Models.Training tr = p.training;
-        if (tr.include && !tr.filled().isEmpty()) {
+        // Courses with no status aren't included in reports.
+        if (tr.include && !tr.reported().isEmpty()) {
             s.blank();
             s.row().text(0, "Training", SECTION);
             s.header("Name", "Course #", "Course", "Due date", "Status");
-            for (Models.TrainRow r : tr.filled()) {
+            for (Models.TrainRow r : tr.reported()) {
                 s.row();
                 s.text(0, r.name, CELL);
                 s.text(1, r.courseId, NUM);
@@ -237,7 +238,7 @@ final class ReportXlsx {
                 s.text(4, r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status,
                         Models.Training.COMPLETED.equals(r.status) ? GREEN : Models.Training.FAILED.equals(r.status) ? RED : NUM);
             }
-            if (!tr.summary().isEmpty()) s.row().text(0, tr.summary(), BOLD);
+            if (!tr.reportSummary().isEmpty()) s.row().text(0, tr.reportSummary(), BOLD);
             if (!tr.notes.trim().isEmpty()) s.row().rich(0, "Notes: " + tr.notes.trim(), null, NORMAL);
         }
 

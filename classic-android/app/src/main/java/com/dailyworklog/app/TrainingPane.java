@@ -91,6 +91,9 @@ final class TrainingPane {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ilp.setMargins(-Ui.dp(a, 6), Ui.dp(a, 8), 0, Ui.dp(a, 2));
         card.addView(include, ilp);
+        TextView only = OvertimePane.text(a, "Courses with no status aren\u2019t included in reports.", 14, R.color.grey, false);
+        only.setPadding(0, 0, 0, Ui.dp(a, 4));
+        card.addView(only);
 
         // Sort and paste
         LinearLayout tools = new LinearLayout(a);
@@ -105,6 +108,19 @@ final class TrainingPane {
             Toast.makeText(a, "Sorted A to Z by name", Toast.LENGTH_SHORT).show();
         });
         tools.addView(sort);
+        TextView byStatus = OvertimePane.action(a, "Sort by status", R.color.blue);
+        byStatus.setTextSize(16);
+        byStatus.setPadding(Ui.dp(a, 4), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
+        byStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_reorder, 0, 0, 0);
+        byStatus.setCompoundDrawablePadding(Ui.dp(a, 8));
+        byStatus.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(a.getColor(R.color.blue)));
+        byStatus.setOnClickListener(v -> {
+            tr.sortByStatus();
+            store.save();
+            redraw.run();
+            Toast.makeText(a, "Sorted by status: Completed, Failed, In progress, not started", Toast.LENGTH_SHORT).show();
+        });
+        tools.addView(byStatus);
         TextView paste = OvertimePane.action(a, "Paste from Excel", R.color.blue);
         paste.setTextSize(16);
         paste.setPadding(Ui.dp(a, 4), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));

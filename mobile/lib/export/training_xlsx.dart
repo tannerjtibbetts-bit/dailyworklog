@@ -41,7 +41,8 @@ class TrainingXlsx {
     if (p.name.isNotEmpty) row([p.name], _normal);
     r++;
     row(['Name', 'Course #', 'Course', 'Due date', 'Status'], _head);
-    for (final o in a.filled()) {
+    // Only courses with progress (Completed, In progress, Failed); ones with no status aren't tracked.
+    for (final o in a.reported()) {
       r++;
       rows.write('<row r="$r">');
       cell('A', r, o.name, _normal);
@@ -53,8 +54,7 @@ class TrainingXlsx {
     }
     r++;
     // How many of each.
-    final blank = a.filled().where((o) => o.status.isEmpty).length;
-    for (final (st, n) in [for (final s in Training.statuses) (s, a.count(s)), (Training.notCompleted, blank)]) {
+    for (final (st, n) in [for (final s in Training.statuses) (s, a.count(s))]) {
       if (n == 0) continue;
       r++;
       rows.write('<row r="$r">');

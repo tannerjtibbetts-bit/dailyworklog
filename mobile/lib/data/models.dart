@@ -885,16 +885,15 @@ class Training {
     ].join(' · ');
   }
 
-  /// What the day's report lists: only courses marked Completed or Failed (not ones in progress or not started).
-  List<TrainRow> reported() =>
-      filled().where((r) => r.status == completed || r.status == failed).toList();
+  /// What reports and exports list: courses with progress (Completed, In progress or Failed). Ones with no status
+  /// aren't tracked.
+  List<TrainRow> reported() => filled().where((r) => r.status.isNotEmpty).toList();
 
-  /// "Completed 3 · Failed 1" for the report's rows. Empty if none.
-  String reportSummary() {
-    final r = reported();
-    final done = r.where((x) => x.status == completed).length, bad = r.length - done;
-    return [if (done > 0) '$completed $done', if (bad > 0) '$failed $bad'].join(' · ');
-  }
+  /// "Completed 3 · In progress 2 · Failed 1" for the reported rows. Empty if none.
+  String reportSummary() => [
+        for (final s in statuses)
+          if (count(s) > 0) '$s ${count(s)}',
+      ].join(' · ');
 
   /// Drops rows with no name, course or status.
   void removeEmptyRows() => rows.removeWhere((r) => r.isEmpty);

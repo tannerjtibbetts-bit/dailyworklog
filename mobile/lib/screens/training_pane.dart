@@ -513,7 +513,7 @@ class _TrainingPaneState extends State<TrainingPane> {
             ),
             const Padding(
               padding: EdgeInsets.only(left: 48, bottom: 4),
-              child: Text('Only courses marked Completed or Failed go in the report.',
+              child: Text("Courses with no status aren't included in reports.",
                   style: TextStyle(fontSize: 14, color: C.grey)),
             ),
             Wrap(spacing: 4, children: [

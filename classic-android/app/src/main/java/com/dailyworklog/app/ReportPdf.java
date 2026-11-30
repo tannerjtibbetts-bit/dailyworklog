@@ -263,7 +263,7 @@ final class ReportPdf {
             r.text("Training", r.title, M, w, 6);
             r.text((p.name.isEmpty() ? "" : p.name + " \u00B7 ") + Fmt.longDay(day), r.meta, M, w, 2);
             r.text("Generated " + Fmt.longStamp(generatedAt) + " by " + generatedBy, r.meta, M, w, 10);
-            if (t.filled().isEmpty() && t.notes.trim().isEmpty()) r.text("Nobody on the sheet yet.", r.body, M, w, 4);
+            if (t.reported().isEmpty() && t.notes.trim().isEmpty()) r.text("No courses marked Completed, In progress or Failed yet.", r.body, M, w, 4);
             else r.drawTraining(p, day, true);
             r.finishPage();
             r.doc.writeTo(out);
@@ -278,7 +278,8 @@ final class ReportPdf {
      */
     private void drawTraining(Models.Project p, String day, boolean force) {
         Models.Training t = p.training;
-        List<Models.TrainRow> rows = t.filled();
+        // Courses with no status aren't included in reports (the day's or the sheet on its own).
+        List<Models.TrainRow> rows = t.reported();
         String notes = t.notes.trim();
         if (force ? rows.isEmpty() && notes.isEmpty() : !t.include || rows.isEmpty()) return;
         float w = W - 2 * M, rowH = 20;
@@ -332,7 +333,7 @@ final class ReportPdf {
                 y += h;
             }
             c.drawLine(M, y, M + w, y, line);
-            String sum = t.summary();
+            String sum = t.reportSummary();
             if (!sum.isEmpty()) {
                 y += 6;
                 text(sum, bold, M, w, 4);

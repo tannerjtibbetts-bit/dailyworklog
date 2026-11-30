@@ -140,20 +140,48 @@ public class TrainingTest {
     TrainingPane.rememberNumber(p, typed);
     for (Models.TrainCourse c : p.allCourses()) if (c.name.equals("NEW ONE")) RichTest.eq(c.id, "555", "number sticks to the course");
 
-    // The day's Training as Excel, and in the day's report.
+    // The day's Training as Excel, and in the day's report (only courses with a status).
+    Models.TrainRow nostatus = new Models.TrainRow(); nostatus.name = "Daniel Brennan"; nostatus.course = "NOT STARTED COURSE";
+    mon.training.rows.add(nostatus);
+    mon.training.rows.get(0).status = Models.Training.IN_PROGRESS;
     Models.Project day = p.forDay(mon);
     java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
     TrainingXlsx.write(day, mon.date, "Tanner", bo);
     java.util.Map<String, String> zip = OwnershipTest.zip(bo.toByteArray());
     String sheet = zip.get("xl/worksheets/sheet1.xml");
     NoteTest.check(sheet.contains("GET ANNUAL REFRESHER - CBT") && sheet.contains("Daniel Brennan") && sheet.contains("68033"), "training xlsx rows");
-    NoteTest.check(sheet.contains("Not completed") && sheet.contains("Course #"), "training xlsx status and headings");
+    NoteTest.check(sheet.contains("In progress") && sheet.contains("Course #"), "training xlsx status and headings");
+    NoteTest.check(!sheet.contains("NOT STARTED COURSE") && !sheet.contains("Not completed"), "training xlsx: no status left out");
     NoteTest.check(zip.get("xl/workbook.xml").contains("name=\"Training\""), "sheet named Training");
     java.util.Map<String, String> report = ReportXlsxTest.parts(day, mon);
     String all = String.join("", report.values());
-    NoteTest.check(all.contains("GET ANNUAL REFRESHER - CBT") && all.contains("Not completed 1"), "daily report has training");
+    NoteTest.check(all.contains("GET ANNUAL REFRESHER - CBT") && all.contains("In progress 1") && !all.contains("NOT STARTED COURSE"), "daily report has training");
     mon.training.include = false;
     NoteTest.check(!String.join("", ReportXlsxTest.parts(p.forDay(mon), mon).values()).contains("GET ANNUAL"), "not ticked: left out");
+    // Sort by status, and reports list only courses with a status.
+    Models.Training st = new Models.Training(); st.include = true;
+    String[][] spec = {{"Zed", "A", ""}, {"Bo", "B", "In progress"}, {"Cy", "C", "Failed"}, {"Al", "D", "Completed"}, {"Al", "E", ""}, {"Ann", "F", "Completed"}};
+    for (String[] x : spec) { Models.TrainRow y = new Models.TrainRow(); y.name = x[0]; y.course = x[1]; y.status = x[2]; st.rows.add(y); }
+    st.sortByStatus();
+    RichTest.eq(names(st.rows), "Al,Ann,Cy,Bo,Al,Zed", "sort by status");
+    java.util.List<String> rc = new java.util.ArrayList<>();
+    for (Models.TrainRow y : st.reported()) rc.add(y.course);
+    RichTest.eq(String.join(",", rc), "D,F,C,B", "reported rows");
+    RichTest.eq(st.reportSummary(), "Completed 2 \u00B7 In progress 1 \u00B7 Failed 1", "report summary");
+    RichTest.eq(Models.Training.statusRank(""), 3, "not started last");
+    Models.Project sp = new Models.Project();
+    Models.DailyLog sl = new Models.DailyLog(); sl.date = "2026-11-30"; sp.logs.add(sl); sl.training = st;
+    String daily = ReportXlsxTest.parts(sp.forDay(sl), sl).get("xl/worksheets/sheet1.xml");
+    NoteTest.check(daily.contains("Completed 2 \u00B7 In progress 1 \u00B7 Failed 1"), "daily excel: report summary");
+    NoteTest.check(!daily.contains("Not completed") && !daily.contains(">A<") && !daily.contains(">E<"), "daily excel: no status left out");
+    java.io.ByteArrayOutputStream ob = new java.io.ByteArrayOutputStream();
+    TrainingXlsx.write(sp.forDay(sl), sl.date, "Tanner", ob);
+    String own = OwnershipTest.zip(ob.toByteArray()).get("xl/worksheets/sheet1.xml");
+    NoteTest.check(own.contains(">B<") && !own.contains("Not completed") && !own.contains(">Zed<"), "training export: no status left out");
+    Models.Training none = new Models.Training(); none.include = true;
+    Models.TrainRow ip = new Models.TrainRow(); ip.name = "Bo"; ip.course = "ZZTOP"; none.rows.add(ip);
+    sl.training = none;
+    NoteTest.check(!String.join("", ReportXlsxTest.parts(sp.forDay(sl), sl).values()).contains("ZZTOP"), "nothing reported: section left out");
     System.out.println("TRAINING PASS");
   }
 }

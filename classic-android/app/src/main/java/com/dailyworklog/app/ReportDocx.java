@@ -178,7 +178,8 @@ final class ReportDocx {
     /** Training table (Name, Course #, Course, Due date, Status), only when ticked and someone is on it. */
     private void renderTraining(Models.Project p, String day) {
         Models.Training t = p.training;
-        List<Models.TrainRow> rows = t.filled();
+        // Courses with no status aren't included in reports.
+        List<Models.TrainRow> rows = t.reported();
         if (!t.include || rows.isEmpty()) return;
         body.append("<w:p><w:pPr><w:keepNext/><w:spacing w:before=\"360\" w:after=\"100\"/></w:pPr>");
         run("Training", true, 13, NAVY, null);
@@ -198,7 +199,7 @@ final class ReportDocx {
                     r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status}, widths, false, r.overdue(day), trainShade(r.status));
         }
         body.append("</w:tbl><w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"120\"/></w:pPr></w:p>");
-        String sum = t.summary();
+        String sum = t.reportSummary();
         if (!sum.isEmpty()) para(sum, true, 10, NAVY, 120, false, null);
         overtimeNotes(t.notes.trim());
     }

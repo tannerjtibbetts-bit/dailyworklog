@@ -99,10 +99,16 @@ void main() {
     expect(mon.training!.rows.single.name, 'Daniel Brennan');
 
     final day = p.forDay(mon);
-    final zip = ZipDecoder().decodeBytes(TrainingXlsx.write(day, mon.date, 'Tanner', 0));
-    final sheet = utf8.decode(zip.files.firstWhere((f) => f.name == 'xl/worksheets/sheet1.xml').content);
+    // No status yet: not tracked, so not in the file.
+    var zip = ZipDecoder().decodeBytes(TrainingXlsx.write(day, mon.date, 'Tanner', 0));
+    var sheet = utf8.decode(zip.files.firstWhere((f) => f.name == 'xl/worksheets/sheet1.xml').content);
+    expect(sheet, isNot(contains('GET ANNUAL REFRESHER - CBT')));
+    mon.training!.rows.single.status = Training.inProgress;
+    zip = ZipDecoder().decodeBytes(TrainingXlsx.write(p.forDay(mon), mon.date, 'Tanner', 0));
+    sheet = utf8.decode(zip.files.firstWhere((f) => f.name == 'xl/worksheets/sheet1.xml').content);
     expect(sheet, contains('GET ANNUAL REFRESHER - CBT'));
-    expect(sheet, contains('Not completed'));
+    expect(sheet, contains('In progress'));
+    expect(sheet, isNot(contains('Not completed')));
     final pdf = await ReportPdf.writeTraining(day, mon.date, 'Tanner', 0);
     expect(pdf.length, greaterThan(1000));
   });
@@ -177,7 +183,7 @@ void main() {
     Project.builtInCourses = [];
   });
 
-  test('sort by status, and the report lists only Completed and Failed', () {
+  test('sort by status, and reports list only courses with progress', () {
     final t = Training()
       ..include = true
       ..rows = [
@@ -190,8 +196,8 @@ void main() {
       ];
     t.sortByStatus();
     expect(t.rows.map((r) => r.name), ['Al', 'Ann', 'Cy', 'Bo', 'Al', 'Zed']);
-    expect(t.reported().map((r) => r.course), ['D', 'F', 'C']);
-    expect(t.reportSummary(), 'Completed 2 · Failed 1');
+    expect(t.reported().map((r) => r.course), ['D', 'F', 'C', 'B']);
+    expect(t.reportSummary(), 'Completed 2 · In progress 1 · Failed 1');
 
     // The daily Excel report: only those rows.
     final p = Project();
@@ -200,8 +206,8 @@ void main() {
     l.training = t;
     final zip = ZipDecoder().decodeBytes(ReportXlsx.write(p.forDay(l), l, 'Tanner', 0));
     final sheet = utf8.decode(zip.files.firstWhere((f) => f.name == 'xl/worksheets/sheet1.xml').content);
-    expect(sheet, contains('Completed 2 · Failed 1'));
-    expect(sheet, isNot(contains('In progress')));
+    expect(sheet, contains('Completed 2 · In progress 1 · Failed 1'));
     expect(sheet, isNot(contains('Not completed')));
+    expect(sheet, isNot(contains('>Zed<')));
   });
 }

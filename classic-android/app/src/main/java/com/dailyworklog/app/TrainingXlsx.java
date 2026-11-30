@@ -26,7 +26,8 @@ final class TrainingXlsx {
         if (!p.name.isEmpty()) row(rows, r, new String[]{p.name}, NORMAL);
         r[0]++;
         row(rows, r, new String[]{"Name", "Course #", "Course", "Due date", "Status"}, HEAD);
-        for (Models.TrainRow o : t.filled()) {
+        // Courses with no status aren't included in reports.
+        for (Models.TrainRow o : t.reported()) {
             r[0]++;
             rows.append("<row r=\"").append(r[0]).append("\">");
             cell(rows, "A", r[0], o.name, NORMAL);
@@ -38,13 +39,12 @@ final class TrainingXlsx {
         }
         r[0]++;
         // How many of each.
-        String[] kinds = {Models.Training.COMPLETED, Models.Training.IN_PROGRESS, Models.Training.FAILED, ""};
-        for (String s : kinds) {
+        for (String s : Models.Training.STATUSES) {
             int n = t.count(s);
             if (n == 0) continue;
             r[0]++;
             rows.append("<row r=\"").append(r[0]).append("\">");
-            cell(rows, "A", r[0], s.isEmpty() ? Models.Training.NOT_COMPLETED : s, BOLD);
+            cell(rows, "A", r[0], s, BOLD);
             rows.append("<c r=\"B").append(r[0]).append("\"><v>").append(n).append("</v></c>");
             rows.append("</row>");
         }
