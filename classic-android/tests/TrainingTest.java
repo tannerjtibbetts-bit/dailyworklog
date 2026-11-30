@@ -84,6 +84,19 @@ public class TrainingTest {
     NoteTest.check(!d.dueSoon("2026-11-30"), "overdue is not due soon");
     d.status = Models.Training.COMPLETED;
     NoteTest.check(!d.overdue("2026-11-30"), "completed is never overdue");
+    // Failed needs resetting: still overdue, shaded red; completed green.
+    d.status = Models.Training.FAILED;
+    NoteTest.check(d.overdue("2026-11-30"), "failed is still overdue");
+    RichTest.eq(Models.Training.shade(Models.Training.FAILED), 0xFFFDECEC, "failed shade");
+    RichTest.eq(Models.Training.shade(Models.Training.COMPLETED), 0xFFE3F6EA, "completed shade");
+    NoteTest.check(Models.Training.shade(Models.Training.IN_PROGRESS) == null && Models.Training.shade("") == null, "no shade");
+    RichTest.eq(ReportDocx.trainShade(Models.Training.FAILED), "FDECEC", "word shade");
+    RichTest.eq(TrainingImport.status("FAILED"), Models.Training.FAILED, "FAILED pasted");
+    RichTest.eq(TrainingImport.status("fail"), Models.Training.FAILED, "fail pasted");
+    RichTest.eq(Models.TrainRow.fromJson(new org.json.JSONObject().put("status", "Failed")).status, Models.Training.FAILED, "Failed read");
+    Models.Training ft = new Models.Training();
+    for (String st : new String[]{"Completed", "In progress", "Failed", "", ""}) { Models.TrainRow x = new Models.TrainRow(); x.name = "A"; x.status = st; ft.rows.add(x); }
+    RichTest.eq(ft.summary(), "Completed 1 \u00B7 In progress 1 \u00B7 Failed 1 \u00B7 Not completed 2", "summary with Failed");
 
     // Each day keeps its own training, copied from the day before; saved, renamed and exported.
     Models.Project p = new Models.Project(); p.name = "B44"; p.crew = new java.util.ArrayList<>(list("Dan Brennan"));

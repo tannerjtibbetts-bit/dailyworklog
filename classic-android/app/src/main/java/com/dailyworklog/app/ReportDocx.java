@@ -191,11 +191,11 @@ final class ReportDocx {
                 .append("</w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid>");
         for (int w : widths) body.append("<w:gridCol w:w=\"").append(w).append("\"/>");
         body.append("</w:tblGrid>");
-        trainRow(new String[]{"Name", "Course #", "Course", "Due date", "Status"}, widths, true, false);
+        trainRow(new String[]{"Name", "Course #", "Course", "Due date", "Status"}, widths, true, false, "E4E7EC");
         for (Models.TrainRow r : rows) {
             String due = Fmt.shortDate(r.due);
             trainRow(new String[]{r.name, dash(r.courseId), dash(r.course), due.isEmpty() ? "\u2013" : due,
-                    r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status}, widths, false, r.overdue(day));
+                    r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status}, widths, false, r.overdue(day), trainShade(r.status));
         }
         body.append("</w:tbl><w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"120\"/></w:pPr></w:p>");
         String sum = t.summary();
@@ -203,18 +203,25 @@ final class ReportDocx {
         overtimeNotes(t.notes.trim());
     }
 
-    /** One training row: Completed green, In progress amber; an overdue due date red. */
-    private void trainRow(String[] cells, int[] widths, boolean head, boolean overdue) {
+    /** Completed: "E3F6EA" (pale green); Failed: "FDECEC" (pale red); else null. */
+    static String trainShade(String status) {
+        Integer s = Models.Training.shade(status);
+        return s == null ? null : String.format("%06X", s & 0xFFFFFF);
+    }
+
+    /** One training row (fill: the row's shading, or null): Completed green, In progress amber, Failed and an overdue due date red. */
+    private void trainRow(String[] cells, int[] widths, boolean head, boolean overdue, String fill) {
         body.append("<w:tr><w:trPr><w:cantSplit/>").append(head ? "<w:tblHeader/>" : "").append("</w:trPr>");
         for (int i = 0; i < cells.length; i++) {
             body.append("<w:tc><w:tcPr><w:tcW w:w=\"").append(widths[i]).append("\" w:type=\"dxa\"/>");
-            if (head) body.append("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"E4E7EC\"/>");
+            if (fill != null) body.append("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"").append(fill).append("\"/>");
             body.append("</w:tcPr><w:p><w:pPr><w:keepNext/><w:spacing w:before=\"40\" w:after=\"40\"/></w:pPr>");
             String v = cells[i];
             String col = TEXT;
             boolean bold = head;
             if (!head && i == 4 && Models.Training.COMPLETED.equals(v)) col = GREEN;
             else if (!head && i == 4 && Models.Training.IN_PROGRESS.equals(v)) col = "A15C00";
+            else if (!head && i == 4 && Models.Training.FAILED.equals(v)) col = RED;
             else if (!head && i == 3 && overdue) col = RED;
             if (!col.equals(TEXT)) bold = true;
             run(v, bold, 10, col, null);

@@ -135,12 +135,16 @@ final class TrainingPane {
         head.addView(OvertimePane.cellLabel(a, "Due date"), OvertimePane.weight(a, DUE_W));
         head.addView(OvertimePane.cellLabel(a, "Status"), OvertimePane.weight(a, STATUS_W));
         head.addView(new View(a), OvertimePane.removeSize(a));
+        // Same side gaps as the entries' boxes, so the headings sit over their columns.
+        int side = Ui.dp(a, 6) + Ui.dp(a, 2.5f);
+        head.setPadding(side, head.getPaddingTop(), side, head.getPaddingBottom());
         grid.addView(head);
         LinearLayout head2 = OvertimePane.row(a);
         head2.addView(OvertimePane.cellLabel(a, "Course #"), OvertimePane.weight(a, ID_W));
         TextView courseHead = OvertimePane.cellLabel(a, "Course");
         courseHead.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         head2.addView(courseHead, OvertimePane.weight(a, COURSE_W));
+        head2.setPadding(side, head2.getPaddingTop(), side, head2.getPaddingBottom());
         grid.addView(head2);
 
         List<String> names = names(p, tr);
@@ -239,7 +243,8 @@ final class TrainingPane {
                                      Runnable refresh, Runnable redraw) {
         LinearLayout block = new LinearLayout(a);
         block.setOrientation(LinearLayout.VERTICAL);
-        block.setPadding(0, Ui.dp(a, 2), 0, Ui.dp(a, 6));
+        block.setPadding(Ui.dp(a, 6), Ui.dp(a, 4), Ui.dp(a, 6), Ui.dp(a, 6));
+        block.setBackground(entryBox(a, r.status));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         blp.bottomMargin = Ui.dp(a, 8);
         block.setLayoutParams(blp);
@@ -252,7 +257,10 @@ final class TrainingPane {
             refresh.run();
         }, false), OvertimePane.weight(a, NAME_W));
         top.addView(dueBox(a, store, r), OvertimePane.weight(a, DUE_W));
-        top.addView(statusBox(a, store, r, refresh), OvertimePane.weight(a, STATUS_W));
+        top.addView(statusBox(a, store, r, () -> {
+            block.setBackground(entryBox(a, r.status));
+            refresh.run();
+        }), OvertimePane.weight(a, STATUS_W));
         top.addView(OvertimePane.removeButton(a, () -> r.name, r::isEmpty, () -> {
             tr.rows.remove(r);
             table.removeView(block);
@@ -265,13 +273,26 @@ final class TrainingPane {
         EditText id = idBox(a, store, p, r);
         second.addView(id, OvertimePane.weight(a, ID_W));
         second.addView(courseBox(a, store, p, r, courses, id, redraw), OvertimePane.weight(a, COURSE_W));
-
-        View rule = new View(a);
-        rule.setBackgroundColor(a.getColor(R.color.divider));
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(a, 1)));
-        rlp.topMargin = Ui.dp(a, 6);
-        block.addView(rule, rlp);
         return block;
+    }
+
+    /**
+     * The box around a person's whole entry: Completed lights it up green, Failed (needs resetting) red. Otherwise
+     * a clear border of the same width, so the columns stay lined up.
+     */
+    static GradientDrawable entryBox(Activity a, String status) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(Ui.dp(a, 14));
+        int stroke = Ui.dp(a, 2.5f);
+        Integer shade = Models.Training.shade(status);
+        if (shade == null) {
+            g.setColor(0x00000000);
+            g.setStroke(stroke, 0x00000000);
+        } else {
+            g.setColor(shade);
+            g.setStroke(stroke, Models.Training.COMPLETED.equals(status) ? 0xFF1DB04B : 0xFFE5484D);
+        }
+        return g;
     }
 
     /** The course number (filled in from the course, can be typed). */
@@ -462,7 +483,7 @@ final class TrainingPane {
         OvertimePane.fitWidth(t, 15f, 9f);
     }
 
-    /** Completed / In progress / blank (not completed), coloured. */
+    /** Completed / In progress / Failed / blank (not completed), coloured. */
     private static Spinner statusBox(Activity a, Store store, Models.TrainRow r, Runnable refresh) {
         List<String> items = new ArrayList<>();
         items.add(BLANK);
@@ -513,17 +534,20 @@ final class TrainingPane {
         return sp;
     }
 
-    /** Completed green, In progress amber (bold); anything else plain. */
+    /** Completed green, In progress amber, Failed red (bold); anything else plain. */
     private static void style(Activity a, TextView t, String v) {
         boolean done = Models.Training.COMPLETED.equals(v), going = Models.Training.IN_PROGRESS.equals(v);
+        boolean failed = Models.Training.FAILED.equals(v);
         t.setTextSize(15);
-        t.setTextColor(done ? 0xFF148A3A : going ? AMBER : BLANK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
-        t.setTypeface(null, done || going ? Typeface.BOLD : Typeface.NORMAL);
+        t.setTextColor(done ? 0xFF148A3A : going ? AMBER : failed ? RED
+                : BLANK.equals(v) ? a.getColor(R.color.grey_light) : a.getColor(R.color.text));
+        t.setTypeface(null, done || going || failed ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     private static GradientDrawable statusBg(Activity a, String status) {
         return Models.Training.COMPLETED.equals(status) ? box(a, 0xFFE3F6EA, 0xFFB5E3C5)
                 : Models.Training.IN_PROGRESS.equals(status) ? box(a, AMBER_BG, 0xFFF0D9A8)
+                : Models.Training.FAILED.equals(status) ? box(a, RED_BG, 0xFFF4C4C5)
                 : box(a, 0xFFF2F7FD, a.getColor(R.color.card_stroke));
     }
 

@@ -1397,7 +1397,7 @@ public final class Models {
         public String courseId = "", course = "";
         /** When it's due, yyyy-MM-dd ("" if not set). */
         public String due = "";
-        /** Training.COMPLETED, Training.IN_PROGRESS, or "" (not completed). */
+        /** Training.COMPLETED, Training.IN_PROGRESS, Training.FAILED, or "" (not completed). */
         public String status = "";
 
         public boolean isEmpty() {
@@ -1438,7 +1438,7 @@ public final class Models {
             r.course = o.optString("course", "");
             r.due = o.optString("due", "");
             String st = o.optString("status", "");
-            r.status = Training.COMPLETED.equals(st) || Training.IN_PROGRESS.equals(st) ? st : "";
+            r.status = java.util.Arrays.asList(Training.STATUSES).contains(st) ? st : "";
             return r;
         }
     }
@@ -1463,8 +1463,13 @@ public final class Models {
 
     /** Training sheet: who has done which course, and whether it's completed or in progress. */
     public static class Training {
-        public static final String COMPLETED = "Completed", IN_PROGRESS = "In progress";
-        public static final String[] STATUSES = {COMPLETED, IN_PROGRESS};
+        public static final String COMPLETED = "Completed", IN_PROGRESS = "In progress", FAILED = "Failed";
+        public static final String[] STATUSES = {COMPLETED, IN_PROGRESS, FAILED};
+
+        /** Pale shading for a person's whole entry (ARGB): green when completed, red when failed (needs resetting). */
+        public static Integer shade(String status) {
+            return COMPLETED.equals(status) ? Integer.valueOf(0xFFE3F6EA) : FAILED.equals(status) ? Integer.valueOf(0xFFFDECEC) : null;
+        }
         /** What a blank status means, as printed on reports. */
         public static final String NOT_COMPLETED = "Not completed";
 
@@ -1485,7 +1490,7 @@ public final class Models {
             return n;
         }
 
-        /** "Completed 3 · In progress 2 · Not completed 1". Empty if nobody is on the sheet. */
+        /** "Completed 3 · In progress 2 · Failed 1 · Not completed 1". Empty if nobody is on the sheet. */
         public String summary() {
             List<String> parts = new ArrayList<>();
             for (String s : STATUSES) {

@@ -38,7 +38,7 @@ final class TrainingXlsx {
         }
         r[0]++;
         // How many of each.
-        String[] kinds = {Models.Training.COMPLETED, Models.Training.IN_PROGRESS, ""};
+        String[] kinds = {Models.Training.COMPLETED, Models.Training.IN_PROGRESS, Models.Training.FAILED, ""};
         for (String s : kinds) {
             int n = t.count(s);
             if (n == 0) continue;
@@ -113,7 +113,8 @@ final class TrainingXlsx {
     }
 
     private static int style(String v) {
-        return Models.Training.COMPLETED.equals(v) ? YES : Models.Training.IN_PROGRESS.equals(v) ? AMBER : NORMAL;
+        return Models.Training.COMPLETED.equals(v) ? YES : Models.Training.IN_PROGRESS.equals(v) ? AMBER
+                : Models.Training.FAILED.equals(v) ? NO : NORMAL;
     }
 
     /** A row of text cells starting at column A. */

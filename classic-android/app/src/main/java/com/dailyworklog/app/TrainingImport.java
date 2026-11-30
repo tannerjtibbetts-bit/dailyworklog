@@ -70,6 +70,7 @@ public final class TrainingImport {
         String t = s.trim().toLowerCase(Locale.ROOT);
         if (t.startsWith("complete") || t.equals("done") || t.equals("passed")) return Models.Training.COMPLETED;
         if (t.contains("progress") || t.equals("started")) return Models.Training.IN_PROGRESS;
+        if (t.startsWith("fail")) return Models.Training.FAILED;
         return "";
     }
 

@@ -305,6 +305,14 @@ final class ReportPdf {
                 StaticLayout cl = course.isEmpty() ? null : layout(course, cell, cols[2] - 10);
                 float h = Math.max(rowH, cl == null ? 0 : cl.getHeight() + 8);
                 ensure(h);
+                // Completed: the row shaded pale green; failed: pale red.
+                Integer shade = Models.Training.shade(r.status);
+                if (shade != null) {
+                    Paint sp = new Paint();
+                    sp.setStyle(Paint.Style.FILL);
+                    sp.setColor(shade);
+                    c.drawRect(M, y, M + w, y + h, sp);
+                }
                 c.drawLine(M, y, M + w, y, line);
                 drawLine(r.name, cell, x[0] + 6, y + 13.5f, cols[0] - 10);
                 drawLine(r.courseId, cell, x[1] + 6, y + 13.5f, cols[1] - 10);
@@ -318,7 +326,8 @@ final class ReportPdf {
                 if (!due.isEmpty()) c.drawText(due, x[3] + 6, y + 13.5f, r.overdue(day) ? no : cell);
                 String st = r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status;
                 TextPaint sp = Models.Training.COMPLETED.equals(r.status) ? yes
-                        : Models.Training.IN_PROGRESS.equals(r.status) ? amber : small;
+                        : Models.Training.IN_PROGRESS.equals(r.status) ? amber
+                        : Models.Training.FAILED.equals(r.status) ? no : small;
                 c.drawText(st, x[4] + 6, y + 13.5f, sp);
                 y += h;
             }

@@ -235,7 +235,7 @@ final class ReportXlsx {
                 s.text(2, r.course, CELL);
                 s.text(3, r.due, r.overdue(log.date) ? RED : NUM);
                 s.text(4, r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status,
-                        Models.Training.COMPLETED.equals(r.status) ? GREEN : NUM);
+                        Models.Training.COMPLETED.equals(r.status) ? GREEN : Models.Training.FAILED.equals(r.status) ? RED : NUM);
             }
             if (!tr.summary().isEmpty()) s.row().text(0, tr.summary(), BOLD);
             if (!tr.notes.trim().isEmpty()) s.row().rich(0, "Notes: " + tr.notes.trim(), null, NORMAL);
