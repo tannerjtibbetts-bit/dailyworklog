@@ -33,8 +33,16 @@ List<String> trainingNames(Project p, Training t) {
 }
 
 /// Status box colours: Completed green, In progress amber, blank plain.
-const _statusBg = {Training.completed: Color(0xFFE3F6EA), Training.inProgress: Color(0xFFFFF1D6)};
-const _statusFg = {Training.completed: Color(0xFF148A3A), Training.inProgress: Color(0xFFA15C00)};
+const _statusBg = {
+  Training.completed: Color(0xFFE3F6EA),
+  Training.inProgress: Color(0xFFFFF1D6),
+  Training.failed: Color(0xFFFDECEC),
+};
+const _statusFg = {
+  Training.completed: Color(0xFF148A3A),
+  Training.inProgress: Color(0xFFA15C00),
+  Training.failed: Color(0xFFC9353A),
+};
 
 class TrainingPane extends StatefulWidget {
   final Project project;
@@ -401,8 +409,24 @@ class _TrainingPaneState extends State<TrainingPane> {
         key: ObjectKey(r),
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.only(top: 6, bottom: 8),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.divider))),
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+          // Completed: the whole entry lights up green. Failed (needs resetting): red. Otherwise plain.
+          decoration: switch (r.status) {
+            Training.completed => BoxDecoration(
+              color: const Color(0xFFE3F6EA),
+              border: Border.all(color: C.green, width: 2.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            Training.failed => BoxDecoration(
+              color: const Color(0xFFFDECEC),
+              border: Border.all(color: C.red, width: 2.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            _ => BoxDecoration(
+              border: Border.all(color: Colors.transparent, width: 2.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+          },
           child: Column(children: [
             _row(
               sheetDropdown(names, r.name.isEmpty ? _pick : r.name, (v) {
@@ -515,8 +539,14 @@ class _TrainingPaneState extends State<TrainingPane> {
                 child: SizedBox(
                   width: box.maxWidth < _tableMinWidth ? _tableMinWidth : box.maxWidth,
                   child: Column(children: [
-                    _row(_label('Name'), _label('Due date'), _label('Status')),
-                    _row2(_label('Course #'), Align(alignment: Alignment.centerLeft, child: _label('Course'))),
+                    // Same side gaps as the entries' boxes, so the headings sit over their columns.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.5),
+                      child: Column(children: [
+                        _row(_label('Name'), _label('Due date'), _label('Status')),
+                        _row2(_label('Course #'), Align(alignment: Alignment.centerLeft, child: _label('Course'))),
+                      ]),
+                    ),
                     const SizedBox(height: 6),
                     for (final r in tr.rows) _line(r, names, courses),
                   ]),

@@ -140,7 +140,8 @@ class ReportXlsx {
           _c(r.courseId, _num),
           _c(r.course, _cell),
           _c(r.due, r.overdue(log.date) ? _red : _num),
-          _c(r.status.isEmpty ? Training.notCompleted : r.status, r.status == Training.completed ? _green : _num),
+          _c(r.status.isEmpty ? Training.notCompleted : r.status,
+              r.status == Training.completed ? _green : r.status == Training.failed ? _red : _num),
         ]);
       }
       if (tr.summary().isNotEmpty) b.row([tr.summary()], _bold);

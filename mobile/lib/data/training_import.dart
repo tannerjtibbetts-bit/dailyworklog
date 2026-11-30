@@ -46,6 +46,7 @@ class TrainingImport {
     final t = s.trim().toLowerCase();
     if (t.startsWith('complete') || t == 'done' || t == 'passed') return Training.completed;
     if (t.contains('progress') || t == 'started') return Training.inProgress;
+    if (t.startsWith('fail')) return Training.failed;
     return '';
   }
 

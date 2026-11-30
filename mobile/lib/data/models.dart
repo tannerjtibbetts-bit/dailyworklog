@@ -812,7 +812,7 @@ class TrainRow {
   /// When it's due, yyyy-MM-dd ('' if not set).
   String due = '';
 
-  /// [Training.completed], [Training.inProgress], or '' (not completed).
+  /// [Training.completed], [Training.inProgress], [Training.failed], or '' (not completed).
   String status = '';
 
   bool get isEmpty => name.isEmpty && course.trim().isEmpty && courseId.trim().isEmpty && due.isEmpty && status.isEmpty;
@@ -851,8 +851,15 @@ class TrainCourse {
 
 /// Training sheet: who has done which course, and whether it's completed or in progress.
 class Training {
-  static const completed = 'Completed', inProgress = 'In progress';
-  static const statuses = [completed, inProgress];
+  static const completed = 'Completed', inProgress = 'In progress', failed = 'Failed';
+  static const statuses = [completed, inProgress, failed];
+
+  /// Pale shading for a person's whole entry (ARGB): green when completed, red when failed (needs resetting).
+  static int? shade(String status) => switch (status) {
+    completed => 0xFFE3F6EA,
+    failed => 0xFFFDECEC,
+    _ => null,
+  };
 
   /// What a blank status means, as printed on reports.
   static const notCompleted = 'Not completed';

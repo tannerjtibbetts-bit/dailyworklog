@@ -150,6 +150,8 @@ class TrainingXlsx {
       ? _yes
       : v == Training.inProgress
       ? _amber
+      : v == Training.failed
+      ? _no
       : _normal;
 
   static String _esc(String s) => s

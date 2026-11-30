@@ -351,6 +351,9 @@ class ReportPdf {
         final lines = course.isEmpty ? const <(int, int)>[] : _richWrap(course, _charStyles(course, const []), _cell, cols[2] - 10);
         final h = math.max(rowH, lines.length * _cell.lineH + 8);
         _ensure(h);
+        // Completed: the row shaded pale green; failed: pale red.
+        final shade = Training.shade(r.status);
+        if (shade != null) _fillRect(_m, _y, w, h, PdfColor.fromInt(shade));
         _hLine(_m, _m + w, _y);
         _drawString(_ellipsize(r.name, _cell, cols[0] - 10), _cell, x(0) + 6, _y + 13.5);
         _drawString(_ellipsize(r.courseId, _cell, cols[1] - 10), _cell, x(1) + 6, _y + 13.5);
@@ -367,6 +370,8 @@ class ReportPdf {
             ? _otYes
             : r.status == Training.inProgress
             ? _otAmber
+            : r.status == Training.failed
+            ? _otNo
             : _small;
         _drawString(st, sp, x(4) + 6, _y + 13.5);
         _y += h;

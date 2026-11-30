@@ -218,7 +218,8 @@ class ReportDocx {
         _dash(r.course),
         d == null ? '–' : Fmt.shortDate(d),
         r.status.isEmpty ? Training.notCompleted : r.status,
-      ], false, null, i < rows.length - 1, widths: widths);
+      ], false, Training.shade(r.status)?.toRadixString(16).substring(2).toUpperCase(), i < rows.length - 1,
+          widths: widths);
     }
     _body.write('</w:tbl>');
     final sum = t.summary();
@@ -302,7 +303,7 @@ class ReportDocx {
         '${i == 0 || plain ? '' : '<w:jc w:val="center"/>'}</w:pPr>',
       );
       final v = cells[i];
-      final red = !plain && (v == Overtime.no || v == 'AWOL');
+      final red = !plain && (v == Overtime.no || v == 'AWOL' || v == Training.failed);
       final yesNo = i > 0 && !plain && (v == Overtime.yes || red);
       final col = i > 0 && !plain && (v == Overtime.yes || v == Training.completed)
           ? _green

@@ -3336,7 +3336,12 @@
         "photo",
         "camera",
         "read",
-        "screenshot"
+        "screenshot",
+        "failed",
+        "fail",
+        "reset",
+        "green",
+        "red"
       ],
       "newAppOnly": false,
       "classicOnly": false,
@@ -3357,17 +3362,18 @@
             "In each row, pick the person under \"Name\".",
             "Under \"Course\", pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
             "Tap \"Due date\" to pick the date on a calendar.",
-            "Under \"Status\", pick \"Completed\" or \"In progress\", or leave it blank for not completed."
+            "Under \"Status\", pick \"Completed\", \"In progress\" or \"Failed\", or leave it blank for not completed."
           ]
         },
         {
           "type": "bullets",
           "items": [
+            "When you pick \"Completed\", that person's whole entry lights up green. \"Failed\" lights it up red, so you know the course has to be reset and done again. \"In progress\" and blank stay plain.",
             "A due date turns red when it has passed and the course isn't completed, and amber when it's due within 2 weeks.",
             "Tap \"Sort by name (A to Z)\" to put each person's courses together.",
             "\"+  Add a row\" and \"+  Add 5 rows\" add more rows. \"Remove empty rows\" takes out blank ones. The \"×\" removes one row.",
             "To clear a due date, press and hold it.",
-            "The line under the table counts them, for example \"Completed 3 · In progress 1 · Not completed 2\"."
+            "The line under the table counts them, for example \"Completed 3 · In progress 1 · Failed 1 · Not completed 2\"."
           ]
         },
         {
@@ -3410,7 +3416,7 @@
         },
         {
           "type": "text",
-          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Tap \"Export\" for just the training sheet as a PDF or Excel file."
+          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Completed rows are shaded pale green and failed rows pale red, as on the screen. Tap \"Export\" for just the training sheet as a PDF or Excel file."
         },
         {
           "type": "see",

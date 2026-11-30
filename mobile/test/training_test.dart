@@ -65,6 +65,14 @@ void main() {
     expect(r.dueSoon('2026-10-01'), false);
     r.status = Training.completed;
     expect(r.overdue('2026-11-30'), false);
+    // Failed needs resetting: still overdue, shaded red; completed green.
+    r.status = Training.failed;
+    expect(r.overdue('2026-11-30'), true);
+    expect(Training.shade(Training.failed), 0xFFFDECEC);
+    expect(Training.shade(Training.completed), 0xFFE3F6EA);
+    expect(Training.shade(Training.inProgress), isNull);
+    expect(TrainingImport.status('FAILED'), Training.failed);
+    expect(TrainRow.fromJson({'status': 'Failed'}).status, Training.failed);
   });
 
   test('each day keeps its own training, copied from the day before; saved and exported', () async {
