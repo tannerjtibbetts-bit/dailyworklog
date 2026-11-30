@@ -193,7 +193,8 @@ class ReportDocx {
   /// Training table (Name, Course #, Course, Due date, Status), only when ticked and someone is on it.
   void _renderTraining(Project p) {
     final t = p.training;
-    final rows = t.filled();
+    // Only courses marked Completed or Failed go in the day's report.
+    final rows = t.reported();
     if (!t.include || rows.isEmpty) return;
     _body.write('<w:p><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="100"/></w:pPr>');
     _run('Training', true, 13, _navy);
@@ -222,7 +223,7 @@ class ReportDocx {
           widths: widths);
     }
     _body.write('</w:tbl>');
-    final sum = t.summary();
+    final sum = t.reportSummary();
     if (sum.isNotEmpty) _para(sum, true, 10, _navy, 120, false);
     _overtimeNotes(t.notes.trim());
   }

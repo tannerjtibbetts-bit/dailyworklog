@@ -885,18 +885,28 @@ class Training {
     ].join(' · ');
   }
 
+  /// What the day's report lists: only courses marked Completed or Failed (not ones in progress or not started).
+  List<TrainRow> reported() =>
+      filled().where((r) => r.status == completed || r.status == failed).toList();
+
+  /// "Completed 3 · Failed 1" for the report's rows. Empty if none.
+  String reportSummary() {
+    final r = reported();
+    final done = r.where((x) => x.status == completed).length, bad = r.length - done;
+    return [if (done > 0) '$completed $done', if (bad > 0) '$failed $bad'].join(' · ');
+  }
+
   /// Drops rows with no name, course or status.
   void removeEmptyRows() => rows.removeWhere((r) => r.isEmpty);
 
-  /// A to Z by name, so one person's courses sit together (then by course). Rows with no name go last.
-  void sortByName() {
-    int cmp(TrainRow a, TrainRow b) {
-      if (a.name.isEmpty != b.name.isEmpty) return a.name.isEmpty ? 1 : -1;
-      final n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
-    }
+  static int _byName(TrainRow a, TrainRow b) {
+    if (a.name.isEmpty != b.name.isEmpty) return a.name.isEmpty ? 1 : -1;
+    final n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
+  }
 
-    // A stable sort: rows that tie keep their order.
+  /// Sorts with [cmp]; rows that tie keep their order.
+  void _sort(int Function(TrainRow, TrainRow) cmp) {
     final indexed = [for (var i = 0; i < rows.length; i++) (i, rows[i])];
     indexed.sort((x, y) {
       final c = cmp(x.$2, y.$2);
@@ -904,6 +914,23 @@ class Training {
     });
     rows = [for (final e in indexed) e.$2];
   }
+
+  /// A to Z by name, so one person's courses sit together (then by course). Rows with no name go last.
+  void sortByName() => _sort(_byName);
+
+  /// The order for [sortByStatus]: Completed, Failed, In progress, then not started.
+  static int statusRank(String status) => switch (status) {
+    completed => 0,
+    failed => 1,
+    inProgress => 2,
+    _ => 3,
+  };
+
+  /// By status (Completed, Failed, In progress, not started), then A to Z by name within each.
+  void sortByStatus() => _sort((a, b) {
+    final s = statusRank(a.status).compareTo(statusRank(b.status));
+    return s != 0 ? s : _byName(a, b);
+  });
 
   /// Courses on this sheet (number and name), one per name.
   List<TrainCourse> courses() => [

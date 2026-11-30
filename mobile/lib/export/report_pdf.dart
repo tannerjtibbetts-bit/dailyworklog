@@ -329,7 +329,8 @@ class ReportPdf {
   /// force draws it regardless. Overdue dates (not completed) are red.
   void _drawTraining(Project p, String day, bool force) {
     final t = p.training;
-    final rows = t.filled();
+    // The day's report lists only courses marked Completed or Failed; the sheet on its own lists everyone.
+    final rows = force ? t.filled() : t.reported();
     final notes = t.notes.trim();
     if (force ? rows.isEmpty && notes.isEmpty : !t.include || rows.isEmpty) return;
     const w = _w - 2 * _m, rowH = 20.0;
@@ -377,7 +378,7 @@ class ReportPdf {
         _y += h;
       }
       _hLine(_m, _m + w, _y);
-      final sum = t.summary();
+      final sum = force ? t.summary() : t.reportSummary();
       if (sum.isNotEmpty) {
         _y += 6;
         _text(sum, _otBold, _m, w, 4);

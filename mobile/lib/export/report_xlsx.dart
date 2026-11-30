@@ -130,11 +130,12 @@ class ReportXlsx {
     }
 
     final tr = p.training;
-    if (tr.include && tr.filled().isNotEmpty) {
+    // Only courses marked Completed or Failed go in the day's report.
+    if (tr.include && tr.reported().isNotEmpty) {
       b.skip();
       b.row(['Training'], _section);
       b.row(const ['Name', 'Course #', 'Course', 'Due date', 'Status'], _head);
-      for (final r in tr.filled()) {
+      for (final r in tr.reported()) {
         b.cells([
           _c(r.name, _cell),
           _c(r.courseId, _num),
@@ -144,7 +145,7 @@ class ReportXlsx {
               r.status == Training.completed ? _green : r.status == Training.failed ? _red : _num),
         ]);
       }
-      if (tr.summary().isNotEmpty) b.row([tr.summary()], _bold);
+      if (tr.reportSummary().isNotEmpty) b.row([tr.reportSummary()], _bold);
       if (tr.notes.trim().isNotEmpty) b.cells([_rich('Notes: ${tr.notes.trim()}', const [], _normal)]);
     }
 

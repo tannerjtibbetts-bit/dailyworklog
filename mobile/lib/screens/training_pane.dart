@@ -511,6 +511,11 @@ class _TrainingPaneState extends State<TrainingPane> {
                 ),
               ]),
             ),
+            const Padding(
+              padding: EdgeInsets.only(left: 48, bottom: 4),
+              child: Text('Only courses marked Completed or Failed go in the report.',
+                  style: TextStyle(fontSize: 14, color: C.grey)),
+            ),
             Wrap(spacing: 4, children: [
               TextButton.icon(
                 onPressed: () {
@@ -520,6 +525,15 @@ class _TrainingPaneState extends State<TrainingPane> {
                 },
                 icon: const Icon(Icons.sort_by_alpha, size: 20),
                 label: const Text('Sort by name (A to Z)', style: TextStyle(fontSize: 16)),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  tr.sortByStatus();
+                  store.save();
+                  toast(context, 'Sorted by status: Completed, Failed, In progress, not started');
+                },
+                icon: const Icon(Icons.checklist, size: 20),
+                label: const Text('Sort by status', style: TextStyle(fontSize: 16)),
               ),
               TextButton.icon(
                 onPressed: _paste,

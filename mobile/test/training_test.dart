@@ -7,6 +7,7 @@ import 'package:dailyworklog/data/models.dart';
 import 'package:dailyworklog/data/store.dart';
 import 'package:dailyworklog/data/training_import.dart';
 import 'package:dailyworklog/export/report_pdf.dart';
+import 'package:dailyworklog/export/report_xlsx.dart';
 import 'package:dailyworklog/export/training_xlsx.dart';
 import 'package:dailyworklog/screens/day_sheet_screen.dart';
 import 'package:dailyworklog/ui/theme.dart';
@@ -174,5 +175,33 @@ void main() {
     final p = Project()..courses = [TrainCourse('', 'GET ANNUAL REFRESHER - CBT'), TrainCourse('1', 'ZED')];
     expect(p.allCourses().map((c) => '${c.id}/${c.name}'), ['68033/GET ANNUAL REFRESHER - CBT', '/WORKING AT HEIGHTS', '1/ZED']);
     Project.builtInCourses = [];
+  });
+
+  test('sort by status, and the report lists only Completed and Failed', () {
+    final t = Training()
+      ..include = true
+      ..rows = [
+        TrainRow()..name = 'Zed'..course = 'A',
+        TrainRow()..name = 'Bo'..course = 'B'..status = Training.inProgress,
+        TrainRow()..name = 'Cy'..course = 'C'..status = Training.failed,
+        TrainRow()..name = 'Al'..course = 'D'..status = Training.completed,
+        TrainRow()..name = 'Al'..course = 'E',
+        TrainRow()..name = 'Ann'..course = 'F'..status = Training.completed,
+      ];
+    t.sortByStatus();
+    expect(t.rows.map((r) => r.name), ['Al', 'Ann', 'Cy', 'Bo', 'Al', 'Zed']);
+    expect(t.reported().map((r) => r.course), ['D', 'F', 'C']);
+    expect(t.reportSummary(), 'Completed 2 · Failed 1');
+
+    // The daily Excel report: only those rows.
+    final p = Project();
+    final l = DailyLog()..date = '2026-11-30';
+    p.logs.add(l);
+    l.training = t;
+    final zip = ZipDecoder().decodeBytes(ReportXlsx.write(p.forDay(l), l, 'Tanner', 0));
+    final sheet = utf8.decode(zip.files.firstWhere((f) => f.name == 'xl/worksheets/sheet1.xml').content);
+    expect(sheet, contains('Completed 2 · Failed 1'));
+    expect(sheet, isNot(contains('In progress')));
+    expect(sheet, isNot(contains('Not completed')));
   });
 }
