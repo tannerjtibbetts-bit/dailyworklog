@@ -117,6 +117,17 @@ final class Fmt {
         }
     }
 
+    /** "2026-11-27" as "Nov 27, 2026"; "" if not a date. */
+    static String shortDate(String iso) {
+        if (iso == null || !iso.matches("\\d{4}-\\d{2}-\\d{2}")) return "";
+        try {
+            Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso);
+            return new SimpleDateFormat("MMM d, yyyy", Locale.US).format(d);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     static String todayIso() {
         Calendar c = Calendar.getInstance();
         return iso(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));

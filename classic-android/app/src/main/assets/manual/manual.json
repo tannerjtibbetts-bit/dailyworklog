@@ -1,6 +1,6 @@
 {
   "title": "Daily Work Log — User manual",
-  "updated": "2026-11-23",
+  "updated": "2026-11-30",
   "sections": [
     {
       "id": "what-the-app-does",
@@ -696,7 +696,7 @@
         },
         {
           "type": "tip",
-          "text": "Overtime and Attendance are not project tabs. They are inside each daily log, so every day keeps its own. Open a daily log and tap \"Overtime\" or \"Attendance\"."
+          "text": "Overtime, Attendance and Training are not project tabs. They are inside each daily log, so every day keeps its own. Open a daily log and tap \"Overtime\", \"Attendance\" or \"Training\"."
         },
         {
           "type": "text",
@@ -882,7 +882,7 @@
         },
         {
           "type": "tip",
-          "text": "\"Overtime\" and \"Attendance\" are in the list too. Unticking one hides its button in every daily log."
+          "text": "\"Overtime\", \"Attendance\" and \"Training\" are in the list too. Unticking one hides its button in every daily log."
         },
         {
           "type": "steps",
@@ -3315,6 +3315,116 @@
       ]
     },
     {
+      "id": "training-tab",
+      "title": "Training: courses, due dates and status",
+      "group": "Tabs",
+      "summary": "Each daily log has a Training sheet: who needs which course, its number, the due date, and Completed or In progress. Paste your training list from Excel.",
+      "keywords": [
+        "training",
+        "course",
+        "courses",
+        "course id",
+        "course number",
+        "due date",
+        "overdue",
+        "requal",
+        "requalification",
+        "completed",
+        "in progress",
+        "paste",
+        "excel",
+        "photo",
+        "camera",
+        "read",
+        "screenshot"
+      ],
+      "newAppOnly": false,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The \"Training\" sheet keeps track of your crew's courses: the course number, the course, when it's due, and whether it's done. Like Overtime and Attendance, each daily log has its own, and a new day starts from the day before, so nothing is lost."
+        },
+        {
+          "type": "image",
+          "file": "training.png",
+          "caption": "The day's Training sheet"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the daily log and tap \"Training\" (under \"Overtime\" and \"Attendance\").",
+            "In each row, pick the person under \"Name\".",
+            "Under \"Course\", pick the course from the list. Your usual courses are already there, each with its number, and picking one fills in the \"Course #\" too. For one that isn't listed, pick \"+ New course…\", type the course and its number, and tap \"Add\". After that it's in the list too.",
+            "Tap \"Due date\" to pick the date on a calendar.",
+            "Under \"Status\", pick \"Completed\" or \"In progress\", or leave it blank for not completed."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A due date turns red when it has passed and the course isn't completed, and amber when it's due within 2 weeks.",
+            "Tap \"Sort by name (A to Z)\" to put each person's courses together.",
+            "\"+  Add a row\" and \"+  Add 5 rows\" add more rows. \"Remove empty rows\" takes out blank ones. The \"×\" removes one row.",
+            "To clear a due date, press and hold it.",
+            "The line under the table counts them, for example \"Completed 3 · In progress 1 · Not completed 2\"."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Pasting your training list from Excel:"
+        },
+        {
+          "type": "image",
+          "file": "training_paste.png",
+          "caption": "Paste from Excel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In your training list in Excel, select the rows with the headings (Name, Status, Course ID, Course, Due Date, new status) and copy them.",
+            "In the app, tap \"Paste from Excel\", paste into the box, and tap \"Add rows\".",
+            "The rows are added and sorted by name. Surnames like BRENNAN are matched to your crew. A person and course already on the sheet is updated instead of added twice."
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "If a name isn't on your crew, the app tells you (\"Not on your crew: …\") and keeps the name as it was in the list. A \"new status\" of Completed or In progress comes across too."
+        },
+        {
+          "type": "text",
+          "text": "Reading a photo of the list:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Tap \"Read a photo of the list\".",
+            "Tap \"Take photo\" and take a photo of the training list (on paper or on a screen), or tap \"Choose from gallery\" for a photo or screenshot you already have.",
+            "Wait while it says \"Reading the photo…\". The rows are added and sorted by name.",
+            "Check them over and fix anything that was misread."
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "Hold the phone straight over the list, close up, in good light. When the app recognises a course number, it puts in that course's exact name, so a misread word in the course doesn't matter. The photo isn't kept in the app."
+        },
+        {
+          "type": "text",
+          "text": "Tick \"Include in this day's report (PDF, Word and email)\" to add the training table to that day's report. Tap \"Export\" for just the training sheet as a PDF or Excel file."
+        },
+        {
+          "type": "see",
+          "id": "overtime-tab",
+          "text": "Related: Overtime: the weekend sign-up sheet"
+        },
+        {
+          "type": "see",
+          "id": "attendance-tab",
+          "text": "Related: Attendance: who's here today"
+        }
+      ]
+    },
+    {
       "id": "notes-tab",
       "title": "Notes: writing and deleting notes",
       "group": "Tabs",
@@ -3753,7 +3863,7 @@
         },
         {
           "type": "tip",
-          "text": "Unticked \"Also today\" items and unticked notes are not in the report. Neither are sea cans unless their \"Include in my reports\" box is ticked, or the day's overtime and attendance unless their \"Include in this day's report\" box is ticked. A report always shows that day's own overtime and attendance."
+          "text": "Unticked \"Also today\" items and unticked notes are not in the report. Neither are sea cans unless their \"Include in my reports\" box is ticked, or the day's overtime, attendance and training unless their \"Include in this day's report\" box is ticked. A report always shows that day's own overtime, attendance and training."
         },
         {
           "type": "see",

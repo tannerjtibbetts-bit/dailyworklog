@@ -119,6 +119,7 @@ final class ReportPdf {
         drawExtras(p, log, photoDir);
         drawOvertime(p, false);
         drawAttendance(p, false);
+        drawTraining(p, log.date, false);
         drawSeaCans(p, false);
         finishPage();
     }
@@ -248,6 +249,86 @@ final class ReportPdf {
             y += 6;
             String sum = at.summary();
             text(sum.isEmpty() ? "Nobody marked yet" : sum, bold, M, w, 10);
+        }
+        drawOvertimeNotes(notes, w);
+    }
+
+    /** Just the day's Training sheet as its own PDF, to send on its own. */
+    static void writeTraining(Models.Project p, String day, String generatedBy, long generatedAt, OutputStream out) throws IOException {
+        ReportPdf r = new ReportPdf("Training" + (p.name.isEmpty() ? "" : " - " + p.name));
+        try {
+            Models.Training t = p.training;
+            r.newPage();
+            float w = W - 2 * M;
+            r.text("Training", r.title, M, w, 6);
+            r.text((p.name.isEmpty() ? "" : p.name + " \u00B7 ") + Fmt.longDay(day), r.meta, M, w, 2);
+            r.text("Generated " + Fmt.longStamp(generatedAt) + " by " + generatedBy, r.meta, M, w, 10);
+            if (t.filled().isEmpty() && t.notes.trim().isEmpty()) r.text("Nobody on the sheet yet.", r.body, M, w, 4);
+            else r.drawTraining(p, day, true);
+            r.finishPage();
+            r.doc.writeTo(out);
+        } finally {
+            r.doc.close();
+        }
+    }
+
+    /**
+     * Training table: Name, Course #, Course, Due date, Status. In the daily report only when ticked; force draws
+     * it regardless. Long course names wrap; overdue dates (not completed) are red.
+     */
+    private void drawTraining(Models.Project p, String day, boolean force) {
+        Models.Training t = p.training;
+        List<Models.TrainRow> rows = t.filled();
+        String notes = t.notes.trim();
+        if (force ? rows.isEmpty() && notes.isEmpty() : !t.include || rows.isEmpty()) return;
+        float w = W - 2 * M, rowH = 20;
+        float[] cols = {w * 0.20f, w * 0.10f, w * 0.40f, w * 0.14f, w * 0.16f};
+        float[] x = new float[5];
+        x[0] = M;
+        for (int i = 1; i < 5; i++) x[i] = x[i - 1] + cols[i - 1];
+        String[] heads = {"Name", "Course #", "Course", "Due date", "Status"};
+        ensure(70 + rowH * 2);
+        y += 6;
+        if (!force) text("Training", heading, M, w, 8);
+        if (!rows.isEmpty()) {
+            TextPaint bold = text(9.5f, 0xFF14233A, true);
+            TextPaint yes = text(9.5f, 0xFF148A3A, true);
+            TextPaint no = text(9.5f, 0xFFC9353A, true);
+            TextPaint amber = text(9.5f, 0xFFA15C00, true);
+            TextPaint cell = text(9f, 0xFF1B2533, false);
+            c.drawRect(M, y, M + w, y + rowH, barTrack);
+            for (int i = 0; i < 5; i++) c.drawText(heads[i], x[i] + 6, y + 13.5f, bold);
+            y += rowH;
+            for (Models.TrainRow r : rows) {
+                // Long course names wrap onto more lines; the row grows to fit.
+                String course = r.course.trim();
+                StaticLayout cl = course.isEmpty() ? null : layout(course, cell, cols[2] - 10);
+                float h = Math.max(rowH, cl == null ? 0 : cl.getHeight() + 8);
+                ensure(h);
+                c.drawLine(M, y, M + w, y, line);
+                drawLine(r.name, cell, x[0] + 6, y + 13.5f, cols[0] - 10);
+                drawLine(r.courseId, cell, x[1] + 6, y + 13.5f, cols[1] - 10);
+                if (cl != null) {
+                    c.save();
+                    c.translate(x[2] + 6, y + 13.5f - cl.getLineBaseline(0));
+                    cl.draw(c);
+                    c.restore();
+                }
+                String due = Fmt.shortDate(r.due);
+                if (!due.isEmpty()) c.drawText(due, x[3] + 6, y + 13.5f, r.overdue(day) ? no : cell);
+                String st = r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status;
+                TextPaint sp = Models.Training.COMPLETED.equals(r.status) ? yes
+                        : Models.Training.IN_PROGRESS.equals(r.status) ? amber : small;
+                c.drawText(st, x[4] + 6, y + 13.5f, sp);
+                y += h;
+            }
+            c.drawLine(M, y, M + w, y, line);
+            String sum = t.summary();
+            if (!sum.isEmpty()) {
+                y += 6;
+                text(sum, bold, M, w, 4);
+            }
+            y += 10;
         }
         drawOvertimeNotes(notes, w);
     }

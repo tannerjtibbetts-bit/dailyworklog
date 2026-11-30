@@ -347,7 +347,7 @@ class ManualTest { public static void main(String[] a) throws Exception {
   System.out.println("MANUAL PASS"); } }
 class HiddenTabsTest { public static void main(String[] a) throws Exception {
   NoteTest.check(LogsActivity.TAB_IDS.length == LogsActivity.TAB_NAMES.length && java.util.Arrays.asList(LogsActivity.TAB_IDS).contains("seacans"), "tab ids");
-  NoteTest.check(String.join(",", LogsActivity.TAB_IDS).equals("notify,links,contacts,overtime,attendance,notes,seacans")
+  NoteTest.check(String.join(",", LogsActivity.TAB_IDS).equals("notify,links,contacts,overtime,attendance,training,notes,seacans")
       && LogsActivity.TAB_NAMES[4].equals("Attendance") && LogsActivity.TAB_NAMES[2].equals("Contacts"), "contacts after links, attendance after overtime");
   NoteTest.check(LogsActivity.firstRowCount(7)==4 && LogsActivity.firstRowCount(6)==3 && LogsActivity.firstRowCount(2)==2, "pill rows");
   System.out.println("TABS PASS"); } }
@@ -1806,7 +1806,7 @@ class DaySheetsTest {
     RichTest.eq(LogActivity.overtimeLine(today), "1 confirmed · in report", "overtime line");
     RichTest.eq(LogActivity.attendanceLine(today), "No answers yet", "attendance line");
     RichTest.eq(LogActivity.attendanceLine(tue), "Vacation 1 · in report", "attendance summary line");
-    NoteTest.check(LogsActivity.isDaySheet("overtime") && LogsActivity.isDaySheet("attendance") && !LogsActivity.isDaySheet("notes"), "day sheet tabs");
+    NoteTest.check(LogsActivity.isDaySheet("overtime") && LogsActivity.isDaySheet("attendance") && LogsActivity.isDaySheet("training") && !LogsActivity.isDaySheet("notes"), "day sheet tabs");
     System.out.println("DAYSHEETS PASS"); } }
 
 class OwnershipTest {

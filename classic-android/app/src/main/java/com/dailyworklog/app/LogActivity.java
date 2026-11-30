@@ -748,13 +748,42 @@ public class LogActivity extends AppCompatActivity {
         }
     }
 
-    /** This day's own Overtime and Attendance buttons (each day keeps its own, copied from the day before). */
+    /** This day's own Overtime, Attendance and Training buttons (each day keeps its own, copied from the day before). */
     private void bindSheetButtons(LinearLayout box) {
         box.removeAllViews();
+        box.setOrientation(LinearLayout.VERTICAL);
         boolean showOt = LogsActivity.daySheetShown(store, "overtime"), showAtt = LogsActivity.daySheetShown(store, "attendance");
-        box.setVisibility(showOt || showAtt ? View.VISIBLE : View.GONE);
-        if (showOt) box.addView(sheetButton("Overtime", overtimeLine(log), R.drawable.ic_calendar, true), sheetLp(box));
-        if (showAtt) box.addView(sheetButton("Attendance", attendanceLine(log), R.drawable.ic_person, false), sheetLp(box));
+        boolean showTr = LogsActivity.daySheetShown(store, "training");
+        box.setVisibility(showOt || showAtt || showTr ? View.VISIBLE : View.GONE);
+        List<View> buttons = new ArrayList<>();
+        if (showOt) buttons.add(sheetButton("Overtime", overtimeLine(log), R.drawable.ic_calendar, true, false));
+        if (showAtt) buttons.add(sheetButton("Attendance", attendanceLine(log), R.drawable.ic_person, false, false));
+        if (showTr) buttons.add(sheetButton("Training", trainingLine(log, Fmt.todayIso()), R.drawable.ic_school, false, true));
+        // Two side by side per row.
+        for (int i = 0; i < buttons.size(); i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setBaselineAligned(false);
+            for (int k = i; k < Math.min(i + 2, buttons.size()); k++) {
+                LinearLayout.LayoutParams lp = sheetLp(row);
+                lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                row.addView(buttons.get(k), lp);
+            }
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rlp.topMargin = Ui.dp(this, 10);
+            box.addView(row, rlp);
+        }
+    }
+
+    /** "3 courses · 1 overdue · in report", "No courses yet", or "Tap to open". today is yyyy-MM-dd. */
+    static String trainingLine(Models.DailyLog l, String today) {
+        if (l.training == null) return "Tap to open";
+        int courses = 0, late = 0;
+        for (Models.TrainRow r : l.training.filled()) {
+            if (!r.course.trim().isEmpty()) courses++;
+            if (r.overdue(today)) late++;
+        }
+        return (courses == 0 ? "No courses yet" : Fmt.plural(courses, "course", "courses"))
+                + (late > 0 ? " \u00B7 " + late + " overdue" : "") + (l.training.include ? " \u00B7 in report" : "");
     }
 
     /** "3 confirmed · in report", or "Tap to open" for a day without its sheet yet. */
@@ -776,7 +805,7 @@ public class LogActivity extends AppCompatActivity {
         return lp;
     }
 
-    private View sheetButton(String title, String line, int icon, boolean overtime) {
+    private View sheetButton(String title, String line, int icon, boolean overtime, boolean training) {
         LinearLayout b = new LinearLayout(this);
         b.setGravity(android.view.Gravity.CENTER_VERTICAL);
         b.setBackgroundResource(R.drawable.bg_card);
@@ -814,7 +843,8 @@ public class LogActivity extends AppCompatActivity {
         b.setOnClickListener(v -> startActivity(new Intent(this, DaySheetActivity.class)
                 .putExtra("project", project.id)
                 .putExtra("log", log.id)
-                .putExtra("overtime", overtime)));
+                .putExtra("overtime", overtime)
+                .putExtra("training", training)));
         return b;
     }
 

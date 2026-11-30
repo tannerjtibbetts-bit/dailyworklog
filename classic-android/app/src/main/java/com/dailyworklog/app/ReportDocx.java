@@ -83,6 +83,7 @@ final class ReportDocx {
 
         renderOvertime(p);
         renderAttendance(p);
+        renderTraining(p, log.date);
         renderSeaCans(p, false);
 
         List<Models.Extra> extras = log.includedExtras();
@@ -169,6 +170,54 @@ final class ReportDocx {
             String col = i == 1 && green ? GREEN : i == 1 && red ? RED : TEXT;
             if (i == 2 && !head) richRuns(v, null, false, 10, col);  // comments: Delay / on hold stand out
             else run(v, head || (i == 1 && (green || red)), 10, col, null);
+            body.append("</w:p></w:tc>");
+        }
+        body.append("</w:tr>");
+    }
+
+    /** Training table (Name, Course #, Course, Due date, Status), only when ticked and someone is on it. */
+    private void renderTraining(Models.Project p, String day) {
+        Models.Training t = p.training;
+        List<Models.TrainRow> rows = t.filled();
+        if (!t.include || rows.isEmpty()) return;
+        body.append("<w:p><w:pPr><w:keepNext/><w:spacing w:before=\"360\" w:after=\"100\"/></w:pPr>");
+        run("Training", true, 13, NAVY, null);
+        body.append("</w:p>");
+        String b = "<w:top w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>"
+                + "<w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>"
+                + "<w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"D5D9DE\"/>";
+        int[] widths = {2100, 1100, 3980, 1400, 1500};
+        body.append("<w:tbl><w:tblPr><w:tblW w:w=\"10080\" w:type=\"dxa\"/><w:tblBorders>").append(b)
+                .append("</w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid>");
+        for (int w : widths) body.append("<w:gridCol w:w=\"").append(w).append("\"/>");
+        body.append("</w:tblGrid>");
+        trainRow(new String[]{"Name", "Course #", "Course", "Due date", "Status"}, widths, true, false);
+        for (Models.TrainRow r : rows) {
+            String due = Fmt.shortDate(r.due);
+            trainRow(new String[]{r.name, dash(r.courseId), dash(r.course), due.isEmpty() ? "\u2013" : due,
+                    r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status}, widths, false, r.overdue(day));
+        }
+        body.append("</w:tbl><w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"120\"/></w:pPr></w:p>");
+        String sum = t.summary();
+        if (!sum.isEmpty()) para(sum, true, 10, NAVY, 120, false, null);
+        overtimeNotes(t.notes.trim());
+    }
+
+    /** One training row: Completed green, In progress amber; an overdue due date red. */
+    private void trainRow(String[] cells, int[] widths, boolean head, boolean overdue) {
+        body.append("<w:tr><w:trPr><w:cantSplit/>").append(head ? "<w:tblHeader/>" : "").append("</w:trPr>");
+        for (int i = 0; i < cells.length; i++) {
+            body.append("<w:tc><w:tcPr><w:tcW w:w=\"").append(widths[i]).append("\" w:type=\"dxa\"/>");
+            if (head) body.append("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"E4E7EC\"/>");
+            body.append("</w:tcPr><w:p><w:pPr><w:keepNext/><w:spacing w:before=\"40\" w:after=\"40\"/></w:pPr>");
+            String v = cells[i];
+            String col = TEXT;
+            boolean bold = head;
+            if (!head && i == 4 && Models.Training.COMPLETED.equals(v)) col = GREEN;
+            else if (!head && i == 4 && Models.Training.IN_PROGRESS.equals(v)) col = "A15C00";
+            else if (!head && i == 3 && overdue) col = RED;
+            if (!col.equals(TEXT)) bold = true;
+            run(v, bold, 10, col, null);
             body.append("</w:p></w:tc>");
         }
         body.append("</w:tr>");

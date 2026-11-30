@@ -223,6 +223,24 @@ final class ReportXlsx {
             if (!att.notes.trim().isEmpty()) s.row().rich(0, "Notes: " + att.notes.trim(), null, NORMAL);
         }
 
+        Models.Training tr = p.training;
+        if (tr.include && !tr.filled().isEmpty()) {
+            s.blank();
+            s.row().text(0, "Training", SECTION);
+            s.header("Name", "Course #", "Course", "Due date", "Status");
+            for (Models.TrainRow r : tr.filled()) {
+                s.row();
+                s.text(0, r.name, CELL);
+                s.text(1, r.courseId, NUM);
+                s.text(2, r.course, CELL);
+                s.text(3, r.due, r.overdue(log.date) ? RED : NUM);
+                s.text(4, r.status.isEmpty() ? Models.Training.NOT_COMPLETED : r.status,
+                        Models.Training.COMPLETED.equals(r.status) ? GREEN : NUM);
+            }
+            if (!tr.summary().isEmpty()) s.row().text(0, tr.summary(), BOLD);
+            if (!tr.notes.trim().isEmpty()) s.row().rich(0, "Notes: " + tr.notes.trim(), null, NORMAL);
+        }
+
         List<Models.SeaCanMove> cans = p.filledSeaCans();
         if (p.seaCanInclude && !cans.isEmpty()) {
             s.blank();

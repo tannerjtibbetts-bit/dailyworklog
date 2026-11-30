@@ -400,6 +400,8 @@ public final class Models {
          */
         public Overtime overtime;
         public Attendance attendance;
+        /** This day's training sheet (who has done which course), copied from the day before. */
+        public Training training;
 
         public Extra findExtra(String refId) {
             for (Extra e : extras) if (e.refId.equals(refId)) return e;
@@ -452,6 +454,7 @@ public final class Models {
             o.put("extras", x);
             if (overtime != null) o.put("overtime", overtime.toJson());
             if (attendance != null) o.put("attendance", attendance.toJson());
+            if (training != null) o.put("training", training.toJson());
             return o;
         }
 
@@ -480,6 +483,8 @@ public final class Models {
             if (ot != null) l.overtime = Overtime.fromJson(ot);
             JSONObject at = o.optJSONObject("attendance");
             if (at != null) l.attendance = Attendance.fromJson(at);
+            JSONObject tr = o.optJSONObject("training");
+            if (tr != null) l.training = Training.fromJson(tr);
             return l;
         }
     }
@@ -1385,6 +1390,181 @@ public final class Models {
         }
     }
 
+    /** One line of the Training sheet: a person, a course, when it's due and how far they are. */
+    public static class TrainRow {
+        public String name = "";
+        /** The course number, e.g. "68033", and its name, e.g. "GET ANNUAL REFRESHER - CBT". */
+        public String courseId = "", course = "";
+        /** When it's due, yyyy-MM-dd ("" if not set). */
+        public String due = "";
+        /** Training.COMPLETED, Training.IN_PROGRESS, or "" (not completed). */
+        public String status = "";
+
+        public boolean isEmpty() {
+            return name.isEmpty() && course.trim().isEmpty() && courseId.trim().isEmpty() && due.isEmpty() && status.isEmpty();
+        }
+
+        /** Not completed and the due date has passed (today is yyyy-MM-dd). */
+        public boolean overdue(String today) {
+            return !Training.COMPLETED.equals(status) && !due.isEmpty() && due.compareTo(today) < 0;
+        }
+
+        /** Not completed and due within two weeks of today (not overdue yet). */
+        public boolean dueSoon(String today) {
+            if (Training.COMPLETED.equals(status) || due.isEmpty() || overdue(today)) return false;
+            try {
+                long days = java.time.temporal.ChronoUnit.DAYS.between(
+                        java.time.LocalDate.parse(today), java.time.LocalDate.parse(due));
+                return days <= 14;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject();
+            o.put("name", name);
+            o.put("courseId", courseId);
+            o.put("course", course);
+            o.put("due", due);
+            o.put("status", status);
+            return o;
+        }
+
+        static TrainRow fromJson(JSONObject o) {
+            TrainRow r = new TrainRow();
+            r.name = o.optString("name", "");
+            r.courseId = o.optString("courseId", "");
+            r.course = o.optString("course", "");
+            r.due = o.optString("due", "");
+            String st = o.optString("status", "");
+            r.status = Training.COMPLETED.equals(st) || Training.IN_PROGRESS.equals(st) ? st : "";
+            return r;
+        }
+    }
+
+    /** A course offered in the Course drop-down: its number and name. */
+    public static class TrainCourse {
+        public String id, name;
+
+        public TrainCourse(String id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        JSONObject toJson() throws JSONException {
+            return new JSONObject().put("id", id).put("name", name);
+        }
+
+        static TrainCourse fromJson(JSONObject o) {
+            return new TrainCourse(o.optString("id", ""), o.optString("name", ""));
+        }
+    }
+
+    /** Training sheet: who has done which course, and whether it's completed or in progress. */
+    public static class Training {
+        public static final String COMPLETED = "Completed", IN_PROGRESS = "In progress";
+        public static final String[] STATUSES = {COMPLETED, IN_PROGRESS};
+        /** What a blank status means, as printed on reports. */
+        public static final String NOT_COMPLETED = "Not completed";
+
+        public boolean include;
+        public String notes = "";
+        public List<TrainRow> rows = new ArrayList<>();
+
+        /** Rows that have someone picked, in order. */
+        public List<TrainRow> filled() {
+            List<TrainRow> out = new ArrayList<>();
+            for (TrainRow r : rows) if (!r.name.isEmpty()) out.add(r);
+            return out;
+        }
+
+        public int count(String status) {
+            int n = 0;
+            for (TrainRow r : filled()) if (r.status.equals(status)) n++;
+            return n;
+        }
+
+        /** "Completed 3 · In progress 2 · Not completed 1". Empty if nobody is on the sheet. */
+        public String summary() {
+            List<String> parts = new ArrayList<>();
+            for (String s : STATUSES) {
+                int n = count(s);
+                if (n > 0) parts.add(s + " " + n);
+            }
+            int blank = count("");
+            if (blank > 0) parts.add(NOT_COMPLETED + " " + blank);
+            return String.join(" · ", parts);
+        }
+
+        /** Drops rows with no name, course or status. */
+        public void removeEmptyRows() {
+            rows.removeIf(TrainRow::isEmpty);
+        }
+
+        /** A to Z by name, so one person's courses sit together (then by course). Rows with no name go last. */
+        public void sortByName() {
+            // List.sort is stable: rows that tie keep their order.
+            rows.sort((a, b) -> {
+                if (a.name.isEmpty() != b.name.isEmpty()) return a.name.isEmpty() ? 1 : -1;
+                int n = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+                return n != 0 ? n : a.course.toLowerCase().compareTo(b.course.toLowerCase());
+            });
+        }
+
+        /** Before showing the sheet: only when there are no rows, one per crew member with names. */
+        public void prepare(List<String> crew) {
+            if (!rows.isEmpty()) return;
+            for (String name : crew) {
+                TrainRow r = new TrainRow();
+                r.name = name;
+                rows.add(r);
+            }
+            if (rows.isEmpty()) rows.add(new TrainRow());
+        }
+
+        /** Courses on this sheet (number and name). */
+        public List<TrainCourse> courses() {
+            List<TrainCourse> out = new ArrayList<>();
+            for (TrainRow r : rows) if (!r.course.trim().isEmpty()) out.add(new TrainCourse(r.courseId.trim(), r.course.trim()));
+            return out;
+        }
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject();
+            o.put("include", include);
+            o.put("notes", notes);
+            JSONArray a = new JSONArray();
+            for (TrainRow r : rows) a.put(r.toJson());
+            o.put("rows", a);
+            return o;
+        }
+
+        /** A deep copy. */
+        public Training copy() {
+            try {
+                return fromJson(toJson());
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        static Training fromJson(JSONObject o) {
+            Training t = new Training();
+            if (o == null) return t;
+            t.include = o.optBoolean("include", false);
+            t.notes = o.optString("notes", "");
+            JSONArray a = o.optJSONArray("rows");
+            if (a != null) {
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject r = a.optJSONObject(i);
+                    if (r != null) t.rows.add(TrainRow.fromJson(r));
+                }
+            }
+            return t;
+        }
+    }
+
     /** One sea can on the Sea Can Movements tab: where it was (letter, row, level) and where it is now. */
     public static class SeaCanMove {
         public String can = "", fromLetter = "", fromRow = "", fromLevel = "", toLetter = "", toRow = "", toLevel = "";
@@ -1455,6 +1635,44 @@ public final class Models {
         public List<String> emails = new ArrayList<>();
         public Overtime overtime = new Overtime();
         public Attendance attendance = new Attendance();
+        /** The training sheet a report prints (set by forDay; each day keeps its own, so it isn't saved here). */
+        public Training training = new Training();
+        /** Courses typed or pasted on any training sheet in this project, offered in the Course drop-down. */
+        public List<TrainCourse> courses = new ArrayList<>();
+
+        /** The training courses built into the app (assets/courses.txt), offered in every project. Set at start-up. */
+        public static List<TrainCourse> builtInCourses = new ArrayList<>();
+
+        /** Every course known in this project, A to Z by name (one per name; the number kept with it). */
+        public List<TrainCourse> allCourses() {
+            Map<String, TrainCourse> byName = new LinkedHashMap<>();
+            List<TrainCourse> all = new ArrayList<>(builtInCourses);
+            all.addAll(courses);
+            for (DailyLog l : logs) if (l.training != null) all.addAll(l.training.courses());
+            for (TrainCourse c : all) {
+                String k = c.name.trim().toLowerCase();
+                if (k.isEmpty()) continue;
+                TrainCourse had = byName.get(k);
+                if (had == null) byName.put(k, new TrainCourse(c.id.trim(), c.name.trim()));
+                else if (had.id.isEmpty() && !c.id.trim().isEmpty()) had.id = c.id.trim();
+            }
+            List<TrainCourse> out = new ArrayList<>(byName.values());
+            out.sort((a, b) -> a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+            return out;
+        }
+
+        /** Adds c to the saved course list unless a course with that name is there (then fills in its number). */
+        public void rememberCourse(TrainCourse c) {
+            String name = c.name.trim();
+            if (name.isEmpty()) return;
+            for (TrainCourse x : courses) {
+                if (x.name.equalsIgnoreCase(name)) {
+                    if (x.id.isEmpty()) x.id = c.id.trim();
+                    return;
+                }
+            }
+            courses.add(new TrainCourse(c.id.trim(), name));
+        }
         /** Group id by name. Anyone not listed, or in a group that's gone, is in the first group. */
         public Map<String, String> roles = new LinkedHashMap<>();
         /** Crew groups in display order (renamed, added, deleted and reordered by people in Manage Crew). */
@@ -1616,7 +1834,7 @@ public final class Models {
             return String.join(" \u00B7 ", parts);
         }
 
-        /** Renames someone everywhere they appear: crew, checklists, fields, notes sent, overtime and attendance. */
+        /** Renames someone everywhere they appear: crew, checklists, fields, notes sent, overtime, attendance, training. */
         public void renamePerson(String from, String to) {
             if (from.equals(to)) return;
             replaceIn(crew, from, to);
@@ -1640,6 +1858,7 @@ public final class Models {
             for (DailyLog l : logs) {
                 if (l.overtime != null) for (Overtime.OtRow row : l.overtime.rows) if (row.name.equals(from)) row.name = to;
                 if (l.attendance != null) for (Attendance.AttRow row : l.attendance.rows) if (row.name.equals(from)) row.name = to;
+                if (l.training != null) for (TrainRow row : l.training.rows) if (row.name.equals(from)) row.name = to;
             }
         }
 
@@ -1748,7 +1967,7 @@ public final class Models {
             return l;
         }
 
-        // ----- each day's overtime and attendance -----
+        // ----- each day's overtime, attendance and training -----
 
         private static boolean later(DailyLog a, DailyLog b) {
             return b == null || a.date.compareTo(b.date) > 0 || (a.date.equals(b.date) && a.createdAt > b.createdAt);
@@ -1756,9 +1975,15 @@ public final class Models {
 
         /** The latest other day (on or before l's date if there is one) that has the sheet (overtime or attendance). */
         private DailyLog sheetDay(DailyLog l, boolean overtimeSheet) {
+            return sheetDay(l, overtimeSheet ? "overtime" : "attendance");
+        }
+
+        /** The same for the sheet named "overtime", "attendance" or "training". */
+        private DailyLog sheetDay(DailyLog l, String sheet) {
             DailyLog before = null, any = null;
             for (DailyLog x : logs) {
-                if (x == l || (overtimeSheet ? x.overtime == null : x.attendance == null)) continue;
+                Object has = sheet.equals("overtime") ? x.overtime : sheet.equals("attendance") ? x.attendance : x.training;
+                if (x == l || has == null) continue;
                 if (later(x, any)) any = x;
                 if (x.date.compareTo(l.date) <= 0 && later(x, before)) before = x;
             }
@@ -1775,16 +2000,21 @@ public final class Models {
             l.overtime = (o != null ? o.overtime : overtime).copy();
             l.attendance = (a != null ? a.attendance : attendance).copy();
             l.attendance.startDay(l.date);
+            // Training carries on as it was: courses take more than a day.
+            DailyLog t = sheetDay(l, "training");
+            l.training = t != null ? t.training.copy() : new Training();
         }
 
         /** Makes sure l has its sheets (a day from before sheets moved into the day gets a fresh copy). */
         public void ensureSheets(DailyLog l) {
-            if (l.overtime != null && l.attendance != null) return;
+            if (l.overtime != null && l.attendance != null && l.training != null) return;
             Overtime ot = l.overtime;
             Attendance att = l.attendance;
+            Training tr = l.training;
             startSheets(l);
             if (ot != null) l.overtime = ot;
             if (att != null) l.attendance = att;
+            if (tr != null) l.training = tr;
         }
 
         /**
@@ -1819,6 +2049,8 @@ public final class Models {
             p.seaCanInclude = seaCanInclude;
             p.overtime = l.overtime != null ? l.overtime : new Overtime();
             p.attendance = l.attendance != null ? l.attendance : new Attendance();
+            p.training = l.training != null ? l.training : new Training();
+            p.courses = courses;
             return p;
         }
 
@@ -1873,6 +2105,9 @@ public final class Models {
             o.put("bpNumbers", mapJson(bpNumbers));
             o.put("disnNumbers", mapJson(disnNumbers));
             o.put("areaNames", mapJson(areaNames));
+            JSONArray cs = new JSONArray();
+            for (TrainCourse c : courses) cs.put(c.toJson());
+            o.put("courses", cs);
             o.put("terms", mapJson(terms));
             o.put("assignTexts", toArray(new ArrayList<>(assignTexts)));
             JSONArray nt = new JSONArray();
@@ -1948,6 +2183,15 @@ public final class Models {
             readMap(o.optJSONObject("disnNumbers"), p.disnNumbers);
             readMap(o.optJSONObject("areaNames"), p.areaNames);
             p.areaNames.keySet().retainAll(Task.AREAS);
+            JSONArray cs = o.optJSONArray("courses");
+            if (cs != null) {
+                for (int i = 0; i < cs.length(); i++) {
+                    JSONObject x = cs.optJSONObject(i);
+                    if (x == null) continue;
+                    TrainCourse c = TrainCourse.fromJson(x);
+                    if (!c.name.trim().isEmpty()) p.courses.add(c);
+                }
+            }
             readMap(o.optJSONObject("terms"), p.terms);
             p.terms.values().removeIf(v -> !TERMS.contains(v));
             p.assignTexts.addAll(fromArray(o.optJSONArray("assignTexts")));

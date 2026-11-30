@@ -58,7 +58,11 @@ public final class Store {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
     public static synchronized Store get(Context c) {
-        if (instance == null) instance = new Store(c.getApplicationContext());
+        if (instance == null) {
+            instance = new Store(c.getApplicationContext());
+            // The training courses built into the app, offered in every project's Course drop-down.
+            TrainingImport.loadBuiltIn(c.getApplicationContext());
+        }
         return instance;
     }
 

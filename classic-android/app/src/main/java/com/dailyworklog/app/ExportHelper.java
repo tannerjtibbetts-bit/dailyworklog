@@ -90,6 +90,22 @@ final class ExportHelper {
                 f -> offer(f, excel ? XLSX : PDF, excel ? saveXlsx : savePdf));
     }
 
+    /** Just a day's training sheet, as a PDF or an Excel sheet, then Share / Open / Save to phone. */
+    void exportTraining(Models.Project project, Models.DailyLog log, boolean excel) {
+        Models.Project p = project.forDay(log);  // the day's own sheet
+        Store store = Store.get(activity);
+        final String by = store.me();
+        final long at = System.currentTimeMillis();
+        String name = Fmt.fileSafe("Training " + Fmt.logDate(log.date)
+                + (p.name.isEmpty() ? "" : " " + p.name)) + (excel ? ".xlsx" : ".pdf");
+        buildFile(excel ? "Building Excel sheet…" : "Building PDF…", name,
+                os -> {
+                    if (excel) TrainingXlsx.write(p, log.date, by, os);
+                    else ReportPdf.writeTraining(p, log.date, by, at, os);
+                },
+                f -> offer(f, excel ? XLSX : PDF, excel ? saveXlsx : savePdf));
+    }
+
     /** Just the Sea Can Movements tab: format is "pdf", "xlsx", "csv" or "docx". */
     void exportSeaCans(Models.Project p, String format) {
         Store store = Store.get(activity);
