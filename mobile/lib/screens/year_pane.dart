@@ -24,19 +24,42 @@ class _YearPaneState extends State<YearPane> {
   Store get store => Store.instance;
   Project get p => widget.project;
   int? _year;
+  PeriodKind _kind = PeriodKind.year;
+  int _month = DateTime.now().month;
+  DateTime? _week;
 
   YearSettings get settings => p.year;
 
-  void _export(int year) {
-    menu(context, 'Yearly report $year', [
-      SheetItem(Icons.picture_as_pdf_outlined, 'Export yearly report to PDF', () => Export.year(context, p, year)),
-      SheetItem(Icons.grid_on, 'Export yearly report to Excel', () => Export.year(context, p, year, excel: true)),
+  void _export(ReportPeriod period) {
+    final word = switch (period.kind) {
+      PeriodKind.year => 'yearly',
+      PeriodKind.month => 'monthly',
+      PeriodKind.week => 'weekly',
+    };
+    menu(context, period.title, [
+      SheetItem(Icons.picture_as_pdf_outlined, 'Export $word report to PDF', () => Export.year(context, p, period)),
+      SheetItem(Icons.grid_on, 'Export $word report to Excel', () => Export.year(context, p, period, excel: true)),
     ]);
   }
 
-  Future<void> _addOvertime(int year) async {
+  Widget _dropdown<T>(T value, List<(T, String)> items, ValueChanged<T> onChanged) => DropdownButton<T>(
+    value: value,
+    items: [
+      for (final (v, label) in items)
+        DropdownMenuItem(
+          value: v,
+          child: Text(label, style: const TextStyle(fontSize: 18)),
+        ),
+    ],
+    onChanged: (v) {
+      if (v != null) setState(() => onChanged(v));
+    },
+  );
+
+  Future<void> _addOvertime(ReportPeriod period) async {
     final now = DateTime.now();
-    var date = DateTime(year, now.year == year ? now.month : 1, now.year == year ? now.day : 1);
+    final today = DateTime(now.year, now.month, now.day);
+    var date = today.isBefore(period.from) ? period.from : (today.isAfter(period.to) ? period.to : today);
     final people = TextEditingController();
     final note = TextEditingController();
     final ok = await showDialog<bool>(
@@ -55,8 +78,8 @@ class _YearPaneState extends State<YearPane> {
                   final d = await showDatePicker(
                     context: c,
                     initialDate: date,
-                    firstDate: DateTime(year),
-                    lastDate: DateTime(year, 12, 31),
+                    firstDate: period.from,
+                    lastDate: period.to,
                   );
                   if (d != null) set(() => date = d);
                 },
@@ -210,7 +233,25 @@ class _YearPaneState extends State<YearPane> {
   Widget build(BuildContext context) {
     final years = YearReport.years(p);
     final year = _year != null && years.contains(_year) ? _year! : years.first;
-    final r = YearReport.of(p, year);
+    final weeks = YearReport.weeks(p, year);
+    final week = _week != null && weeks.contains(_week)
+        ? _week!
+        : (weeks.isNotEmpty
+              ? weeks.first
+              : ReportPeriod.mondayOf(DateTime(year, DateTime.now().month, DateTime.now().day)));
+    final period = switch (_kind) {
+      PeriodKind.year => ReportPeriod.year(year),
+      PeriodKind.month => ReportPeriod.month(year, _month),
+      PeriodKind.week => ReportPeriod.week(week),
+    };
+    final r = YearReport.forPeriod(p, period);
+    final parts = r.breakdown();
+    final trends = r.trends();
+    final missDays = r.missedWeekdaysShown;
+    final missed = [
+      for (final x in r.people)
+        if (x.missed > 0) x,
+    ];
     final avg = r.averageCompletion;
     final bands = r.bandCounts;
     return ListView(
@@ -218,28 +259,87 @@ class _YearPaneState extends State<YearPane> {
       children: [
         Row(
           children: [
-            const Text('Year', style: TextStyle(fontSize: 18, color: C.text)),
-            const SizedBox(width: 12),
-            DropdownButton<int>(
-              value: year,
-              items: [
-                for (final y in years)
-                  DropdownMenuItem(
-                    value: y,
-                    child: Text('$y', style: const TextStyle(fontSize: 18)),
-                  ),
-              ],
-              onChanged: (y) => setState(() => _year = y),
+            Expanded(
+              child: SegmentedButton<PeriodKind>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: PeriodKind.year, label: Text('Year')),
+                  ButtonSegment(value: PeriodKind.month, label: Text('Month')),
+                  ButtonSegment(value: PeriodKind.week, label: Text('Week')),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (k) => setState(() => _kind = k.first),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 10),
             FilledButton.icon(
-              onPressed: () => _export(year),
+              onPressed: () => _export(period),
               icon: const Icon(Icons.ios_share),
               label: const Text('Export'),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        Wrap(
+          spacing: 16,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _dropdown<int>(year, [for (final y in years) (y, '$y')], (y) => _year = y),
+            if (_kind == PeriodKind.month)
+              _dropdown<int>(_month, [for (var m = 1; m <= 12; m++) (m, monthNames[m - 1])], (m) => _month = m),
+            if (_kind == PeriodKind.week)
+              _dropdown<DateTime>(week, [
+                for (final w in weeks.isEmpty ? [week] : weeks)
+                  (w, ReportPeriod.weekRange(w, DateTime(w.year, w.month, w.day + 6))),
+              ], (w) => _week = w),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (trends.isNotEmpty)
+          _card('Trends', [
+            for (final t in trends)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('•  ', style: TextStyle(fontSize: 16, color: C.navy)),
+                    Expanded(
+                      child: Text(t, style: const TextStyle(fontSize: 16, color: C.text)),
+                    ),
+                  ],
+                ),
+              ),
+          ]),
+        if (!r.isEmpty)
+          _card(period.breakdownTitle, [
+            _table(
+              [
+                period.partWord,
+                'Days',
+                'Done %',
+                'Carried',
+                'Delays',
+                if (settings.overtime) 'OT days',
+                if (settings.attendance) ...['Attend. %', 'Call-ins', 'AWOL'],
+              ],
+              [
+                for (final x in parts)
+                  [
+                    x.label,
+                    '${x.days.length}',
+                    x.averageCompletion == null ? '–' : '${x.averageCompletion}%',
+                    '${x.carried}',
+                    '${x.delays}',
+                    if (settings.overtime) '${x.overtimeDays}',
+                    if (settings.attendance) ...[
+                      x.averageAttendance == null ? '–' : '${x.averageAttendance}%',
+                      '${x.calledIn}',
+                      '${x.awol}',
+                    ],
+                  ],
+              ],
+            ),
+          ]),
         _card('Fields', [
           _stat('Days logged', '${r.days.length}'),
           _stat(
@@ -324,7 +424,7 @@ class _YearPaneState extends State<YearPane> {
                 style: TextStyle(color: C.grey, fontSize: 14),
               ),
             TextButton.icon(
-              onPressed: () => _addOvertime(year),
+              onPressed: () => _addOvertime(period),
               icon: const Icon(Icons.add),
               label: const Text('Add an overtime day', style: TextStyle(fontSize: 16)),
             ),
@@ -359,6 +459,30 @@ class _YearPaneState extends State<YearPane> {
                 ],
               ),
             ],
+            if (missed.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              const Text(
+                'Days missed by weekday',
+                style: TextStyle(fontSize: 17, color: C.navy, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              _table(
+                ['Name', for (final d in missDays) weekdayShort[d], 'Total'],
+                [
+                  for (final x in missed) [x.name, for (final d in missDays) '${x.missedByWeekday[d]}', '${x.missed}'],
+                  [
+                    'Everyone',
+                    for (final d in missDays) '${r.missedByWeekday[d]}',
+                    '${missed.fold(0, (s, x) => s + x.missed)}',
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Missed: No, Called in or AWOL. Vacation and Off are booked off, not missed.',
+                style: TextStyle(color: C.grey, fontSize: 14),
+              ),
+            ],
             const SizedBox(height: 6),
             const Text(
               'Counted as there: Yes, Late, Left early and Step up.',
@@ -376,9 +500,9 @@ class _YearPaneState extends State<YearPane> {
           'Training',
           [
             if (r.trainingPeople.isEmpty)
-              const Text(
-                'No training marked Completed, In progress or Failed this year.',
-                style: TextStyle(color: C.grey, fontSize: 14),
+              Text(
+                'No training marked Completed, In progress or Failed in this ${_kind.name}.',
+                style: const TextStyle(color: C.grey, fontSize: 14),
               )
             else
               _table(

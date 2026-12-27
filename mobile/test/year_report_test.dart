@@ -157,16 +157,16 @@ void main() {
     p.year.extraOvertime.add(OvertimeDay()..date = '2026-06-06'..people = 4);
     p.year.attendance = false;
 
-    final files = {for (final f in ZipDecoder().decodeBytes(YearXlsx.write(p, 2026, 'Tester', 0)).files) f.name: f};
+    final files = {for (final f in ZipDecoder().decodeBytes(YearXlsx.write(p, ReportPeriod.year(2026), 'Tester', 0)).files) f.name: f};
     final wb = utf8.decode(files['xl/workbook.xml']!.content);
-    expect(RegExp(r'sheet name="([^"]+)"').allMatches(wb).map((m) => m[1]), ['Summary', 'Each day', 'Overtime', 'Training']);
+    expect(RegExp(r'sheet name="([^"]+)"').allMatches(wb).map((m) => m[1]), ['Summary', 'By month', 'Each day', 'Overtime', 'Training']);
     for (final n in files.keys.where((k) => k.startsWith('xl/worksheets/'))) {
       XmlDocument.parse(utf8.decode(files[n]!.content));
     }
-    expect(utf8.decode(files['xl/worksheets/sheet4.xml']!.content), contains('68033 GET'));
+    expect(utf8.decode(files['xl/worksheets/sheet5.xml']!.content), contains('68033 GET'));
 
     final f = File('${Directory.systemTemp.createTempSync('year').path}/y.pdf')
-      ..writeAsBytesSync(await ReportPdf.writeYear(p, 2026, 'Tester', 0));
+      ..writeAsBytesSync(await ReportPdf.writeYear(p, ReportPeriod.year(2026), 'Tester', 0));
     ProcessResult out;
     try {
       out = await Process.run('pdftotext', ['-layout', f.path, '-']);
@@ -180,5 +180,57 @@ void main() {
     expect(text, contains('Overtime days'));
     expect(text, isNot(contains('Call-ins')));
     expect(text, contains('Completed Jun 1, 2026'));
+  });
+
+  test('a month or a week: the period, its breakdown and the trends', () {
+    final p = Project();
+    // Mon Mar 2 2026 ... Mon Mar 9, Mon Mar 30 (the week runs into April), and a February day.
+    p.logs.addAll([
+      day('2026-02-16', done: 1, open: 1)..attendance = att([['Al', 'Yes'], ['Bo', 'Yes']]),
+      day('2026-03-02', done: 4)..attendance = att([['Al', 'Called in'], ['Bo', 'Yes']]),
+      day('2026-03-05', done: 2, open: 2)..attendance = att([['Al', 'Yes'], ['Bo', 'AWOL']]),
+      day('2026-03-09', done: 1, open: 3)..attendance = att([['Al', 'No'], ['Bo', 'Vacation']]),
+      day('2026-03-30', done: 3, open: 1)..attendance = att([['Al', 'Called in'], ['Bo', 'Yes']]),
+      day('2026-04-01', done: 1),
+    ]);
+
+    final m = YearReport.forPeriod(p, ReportPeriod.month(2026, 3));
+    expect(m.period.title, 'Monthly report March 2026');
+    expect(m.days.map((d) => d.date), ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-30']);
+    final weeks = m.breakdown();
+    // March 1 is a Sunday: the first week is that one day.
+    expect(weeks.map((w) => w.label),
+        ['Week of Mar 1', 'Week of Mar 2', 'Week of Mar 9', 'Week of Mar 16', 'Week of Mar 23', 'Week of Mar 30']);
+    expect(weeks.map((w) => w.averageCompletion), [null, 75, 25, null, null, 75]); // (100 + 50) / 2, then 25, 75
+    expect(weeks.map((w) => w.averageAttendance), [null, 50, 0, null, null, 50]);
+    // Al missed two Mondays (Called in, No) and another Monday on Mar 30; Bo was AWOL on a Thursday.
+    final al = m.people.firstWhere((x) => x.name == 'Al');
+    expect(al.missedByWeekday, [3, 0, 0, 0, 0, 0, 0]);
+    expect(m.people.firstWhere((x) => x.name == 'Bo').missedByWeekday, [0, 0, 0, 1, 0, 0, 0]);
+    expect(m.missedByWeekday, [3, 0, 0, 1, 0, 0, 0]);
+    expect(m.missedWeekdaysShown, [0, 1, 2, 3, 4]);
+    expect(m.trends(), [
+      'Best week for field completion: Week of Mar 2 (75%)',
+      'Lowest week for field completion: Week of Mar 9 (25%)',
+      'Best week for attendance: Week of Mar 2 (50%)',
+      'Lowest week for attendance: Week of Mar 9 (0%)',
+      'Most call-ins and AWOL: Week of Mar 2 (2)',
+      'Most missed day of the week: Monday (3 of 4 missed days)',
+      'Al missed 3 Mondays',
+    ]);
+
+    // The week of Mon Mar 30 runs into April.
+    final w = YearReport.forPeriod(p, ReportPeriod.week(DateTime(2026, 4, 1)));
+    expect(w.period.title, 'Weekly report Mar 30 – Apr 5, 2026');
+    expect(w.days.map((d) => d.date), ['2026-03-30', '2026-04-01']);
+    expect(w.breakdown().map((d) => d.label).first, 'Mon Mar 30');
+    expect(w.breakdown().length, 7);
+    expect(YearReport.weeks(p, 2026).map(YearReport.iso), ['2026-03-30', '2026-03-09', '2026-03-02', '2026-02-16']);
+
+    // The year by month: months still to come are left out.
+    final y = YearReport.forPeriod(p, ReportPeriod.year(2026));
+    expect(y.breakdown(DateTime(2026, 4, 10)).map((x) => x.label), ['January', 'February', 'March', 'April']);
+    expect(y.breakdown(DateTime(2026, 4, 10)).map((x) => x.days.length), [0, 1, 4, 1]);
+    expect(y.trends(DateTime(2026, 4, 10)).first, 'Best month for field completion: April (100%)');
   });
 }

@@ -15,16 +15,24 @@ class YearXlsx {
   /// Cell styles in styles.xml: 0 normal, 1 bold, 2 bold heading row (grey fill), 3 green bold, 4 red bold, 5 amber bold.
   static const _normal = 0, _bold = 1, _head = 2, _yes = 3, _no = 4, _amber = 5;
 
-  static Uint8List write(Project p, int year, String by, int at) {
-    final y = YearReport.of(p, year);
+  static Uint8List write(Project p, ReportPeriod period, String by, int at) {
+    final y = YearReport.forPeriod(p, period);
     final sheets = <(String, _Sheet)>[];
 
     final sum = _Sheet([46, 18]);
-    sum.row(['Yearly report $year'], _bold);
+    sum.row([period.title], _bold);
     final place = [p.name, p.location].where((s) => s.isNotEmpty).join(' · ');
     if (place.isNotEmpty) sum.row([place], _normal);
     sum.row(['Generated ${Fmt.longStamp(at)} by $by'], _normal);
     sum.skip();
+    final trends = y.trends();
+    if (trends.isNotEmpty) {
+      sum.row(['Trends'], _head);
+      for (final t in trends) {
+        sum.row([t], _normal);
+      }
+      sum.skip();
+    }
     final avg = y.averageCompletion;
     sum.row(['Fields'], _head);
     sum.pair('Days logged', y.days.length);
@@ -53,6 +61,42 @@ class YearXlsx {
       sum.pair('Days booked off (Vacation or Off)', y.bookedOff);
     }
     sheets.add(('Summary', sum));
+
+    final ot = p.year.overtime, att = p.year.attendance;
+    final parts = _Sheet([
+      20,
+      8,
+      10,
+      10,
+      9,
+      if (ot) 10,
+      if (att) ...[12, 10, 8],
+    ]);
+    parts.row([
+      period.partWord,
+      'Days',
+      'Done %',
+      'Carried',
+      'Delays',
+      if (ot) 'OT days',
+      if (att) ...['Attend. %', 'Call-ins', 'AWOL'],
+    ], _head);
+    for (final x in y.breakdown()) {
+      parts.cells([
+        _C.text(x.label),
+        _C.n(x.days.length),
+        x.averageCompletion == null ? const _C.text('') : _C.n(x.averageCompletion!),
+        _C.n(x.carried),
+        _C.n(x.delays),
+        if (ot) _C.n(x.overtimeDays),
+        if (att) ...[
+          x.averageAttendance == null ? const _C.text('') : _C.n(x.averageAttendance!),
+          _C.n(x.calledIn),
+          _C.n(x.awol),
+        ],
+      ]);
+    }
+    sheets.add((period.breakdownTitle, parts));
 
     final days = _Sheet([18, 13, 13, 11, 15, 13, 10]);
     days.row(['Day', 'Completed', 'Fields', '%', 'Carried over', 'Unfinished', 'Delays'], _head);
@@ -83,10 +127,26 @@ class YearXlsx {
     }
 
     if (p.year.attendance) {
-      final at = _Sheet([28, 16, 11, 9]);
-      at.row(['Name', 'Days booked off', 'Call-ins', 'AWOL'], _head);
+      final at = _Sheet([28, 16, 11, 9, for (final _ in y.missedWeekdaysShown) 12, 13]);
+      // Days missed (No, Called in, AWOL) on each weekday follow, so trends like Mondays show.
+      final ds = y.missedWeekdaysShown;
+      at.row([
+        'Name',
+        'Days booked off',
+        'Call-ins',
+        'AWOL',
+        for (final d in ds) 'Missed ${weekdayShort[d]}',
+        'Missed in all',
+      ], _head);
       for (final x in y.people) {
-        at.cells([_C.text(x.name), _C.n(x.bookedOff), _C.n(x.calledIn), _C.n(x.awol)]);
+        at.cells([
+          _C.text(x.name),
+          _C.n(x.bookedOff),
+          _C.n(x.calledIn),
+          _C.n(x.awol),
+          for (final d in ds) _C.n(x.missedByWeekday[d]),
+          _C.n(x.missed),
+        ]);
       }
       at.skip();
       at.row(['Day', 'Answered', 'There', '%'], _head);

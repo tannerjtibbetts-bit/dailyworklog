@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../data/fmt.dart';
 import '../data/models.dart';
+import '../data/year_report.dart';
 import '../data/store.dart';
 import '../ui/common.dart';
 import 'attendance_xlsx.dart';
@@ -116,16 +117,16 @@ class Export {
   /// Opens the share sheet for a saved file (to open it in another app, send or save it).
   static Future<void> shareFile(BuildContext context, File f, String mime) => _share(context, f, mime);
 
-  /// The Yearly Report tab for [year], as PDF or Excel.
-  static Future<void> year(BuildContext context, Project p, int year, {bool excel = false}) async {
+  /// The Yearly Report tab for [period] (a year, month or week), as PDF or Excel.
+  static Future<void> year(BuildContext context, Project p, ReportPeriod period, {bool excel = false}) async {
     final store = Store.instance;
-    final name = Fmt.fileSafe('Yearly report $year${p.name.isEmpty ? '' : ' ${p.name}'}') + (excel ? '.xlsx' : '.pdf');
+    final name = Fmt.fileSafe('${period.title}${p.name.isEmpty ? '' : ' ${p.name}'}') + (excel ? '.xlsx' : '.pdf');
     final f = await _build(
       context,
       excel ? 'Building Excel sheet…' : 'Building PDF…',
       name,
       'Couldn\'t build the file. Please try again.',
-      () => compute(_yearJob, _YearJob(p, year, store.me(), nowMs(), excel)),
+      () => compute(_yearJob, _YearJob(p, period, store.me(), nowMs(), excel)),
     );
     if (f == null || !context.mounted) return;
     final mime = excel ? xlsx : pdf;
@@ -504,16 +505,16 @@ Future<Uint8List> _reportJob(_ReportJob j) async => switch (j.format) {
 
 class _YearJob {
   final Project project;
-  final int year;
+  final ReportPeriod period;
   final String by;
   final int at;
   final bool excel;
 
-  _YearJob(this.project, this.year, this.by, this.at, this.excel);
+  _YearJob(this.project, this.period, this.by, this.at, this.excel);
 }
 
 Future<Uint8List> _yearJob(_YearJob j) async =>
-    j.excel ? YearXlsx.write(j.project, j.year, j.by, j.at) : await ReportPdf.writeYear(j.project, j.year, j.by, j.at);
+    j.excel ? YearXlsx.write(j.project, j.period, j.by, j.at) : await ReportPdf.writeYear(j.project, j.period, j.by, j.at);
 
 Future<Uint8List> _overtimeJob(_OtJob j) async =>
     j.excel ? OvertimeXlsx.write(j.project, j.by, j.at) : await ReportPdf.writeOvertime(j.project, j.by, j.at);

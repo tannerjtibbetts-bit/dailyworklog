@@ -97,11 +97,23 @@ void main() {
     await t.pumpAndSettle();
     await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('shots/yearly.png'));
     final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
-    await t.drag(list, const Offset(0, -900));
+    Future<void> shoot(String text, String name, {double up = 0}) async {
+      await t.scrollUntilVisible(find.text(text), 400, scrollable: list);
+      await t.pumpAndSettle();
+      // Put the text near the top of the screen.
+      final y = t.getTopLeft(find.text(text)).dy;
+      await t.drag(list, Offset(0, -(y - 300 / 2.75 - up)));
+      await t.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('shots/$name.png'));
+    }
+
+    await shoot('By month', 'yearly_months', up: 300);
+    await shoot('Days missed by weekday', 'yearly_attendance', up: 300);
+    await shoot('Training', 'yearly_training');
+    await t.drag(list, const Offset(0, 20000));
     await t.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('shots/yearly_attendance.png'));
-    await t.drag(list, const Offset(0, -1400));
+    await t.tap(find.text('Month').first);
     await t.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('shots/yearly_training.png'));
+    await expectLater(find.byType(MaterialApp).first, matchesGoldenFile('shots/yearly_month.png'));
   });
 }

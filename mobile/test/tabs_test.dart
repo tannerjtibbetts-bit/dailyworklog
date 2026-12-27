@@ -79,13 +79,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(p.year.extraOvertime.single.people, 5);
     expect(find.text('Each overtime day'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('No training marked Completed, In progress or Failed this year.'), 300,
+    await tester.scrollUntilVisible(find.text('No training marked Completed, In progress or Failed in this year.'), 300,
         scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Include in the yearly report').last);
     await tester.pump();
     expect(p.year.training, isFalse);
-    expect(find.text('No training marked Completed, In progress or Failed this year.'), findsNothing);
+    expect(find.text('No training marked Completed, In progress or Failed in this year.'), findsNothing);
     expect(Project.fromJson(p.toJson()).year.training, isFalse);
   });
 

@@ -155,15 +155,25 @@ class ReportPdf {
   }
 
   /// The Yearly Report tab as a PDF: fields, then overtime, attendance and training when ticked.
-  static Future<Uint8List> writeYear(Project p, int year, String generatedBy, int generatedAt) {
-    final y = YearReport.of(p, year);
-    final r = ReportPdf._('Yearly report $year${p.name.isEmpty ? '' : ' - ${p.name}'}', '');
+  static Future<Uint8List> writeYear(Project p, ReportPeriod period, String generatedBy, int generatedAt) {
+    final y = YearReport.forPeriod(p, period);
+    final r = ReportPdf._('${period.title}${p.name.isEmpty ? '' : ' - ${p.name}'}', '');
     r._newPage();
     const w = _w - 2 * _m;
     if (p.name.isNotEmpty) r._text(p.name.toUpperCase(), _caps, _m, w, 4);
-    r._text('Yearly report $year', _title, _m, w, 6);
+    r._text(period.title, _title, _m, w, 6);
     if (p.location.isNotEmpty) r._text(p.location, _meta, _m, w, 2);
     r._text('Generated ${Fmt.longStamp(generatedAt)} by $generatedBy', _meta, _m, w, 14);
+
+    final trends = y.trends();
+    if (trends.isNotEmpty) {
+      r._text('Trends', _heading, _m, w, 8);
+      for (final t in trends) {
+        r._ensure(16);
+        r._text('•  $t', _body, _m, w, 3);
+      }
+      r._y += 10;
+    }
 
     final avg = y.averageCompletion;
     r._text('Fields', _heading, _m, w, 8);
@@ -179,6 +189,34 @@ class ReportPdf {
       r._fillRRect(_m, r._y, w, 6, 3, _barTrack);
       if (avg > 0) r._fillRRect(_m, r._y, w * avg / 100, 6, 3, _green);
       r._y += 16;
+    }
+
+    if (!y.isEmpty) {
+      r._ensure(90);
+      r._text(period.breakdownTitle, _heading, _m, w, 8);
+      final ot = p.year.overtime, att = p.year.attendance;
+      final cols = <(String, double)>[
+        (period.partWord, 0),
+        ('Days', 0.07),
+        ('Done %', 0.09),
+        ('Carried', 0.09),
+        ('Delays', 0.08),
+        if (ot) ('OT days', 0.09),
+        if (att) ...[('Attend. %', 0.1), ('Call-ins', 0.09), ('AWOL', 0.08)],
+      ];
+      final rest = cols.skip(1).fold<double>(0, (s, c) => s + c.$2);
+      r._yearTable([for (final c in cols) c.$1], [
+        for (final x in y.breakdown())
+          [
+            x.label,
+            '${x.days.length}',
+            x.averageCompletion == null ? '-' : '${x.averageCompletion}%',
+            '${x.carried}',
+            '${x.delays}',
+            if (ot) '${x.overtimeDays}',
+            if (att) ...[x.averageAttendance == null ? '-' : '${x.averageAttendance}%', '${x.calledIn}', '${x.awol}'],
+          ],
+      ], [1 - rest, for (final c in cols.skip(1)) c.$2]);
     }
 
     if (p.year.overtime) {
@@ -212,6 +250,22 @@ class ReportPdf {
           for (final x in y.people) [x.name, '${x.bookedOff}', '${x.calledIn}', '${x.awol}'],
         ], const [0.43, 0.21, 0.18, 0.18]);
       }
+      final missed = [for (final x in y.people) if (x.missed > 0) x];
+      if (missed.isNotEmpty) {
+        r._ensure(80);
+        r._text('Days missed by weekday', _otBold, _m, w, 6);
+        final ds = y.missedWeekdaysShown;
+        final cw = 0.6 / (ds.length + 1);
+        r._yearTable([
+          'Name',
+          for (final d in ds) weekdayShort[d],
+          'Total',
+        ], [
+          for (final x in missed) [x.name, for (final d in ds) '${x.missedByWeekday[d]}', '${x.missed}'],
+          ['Everyone', for (final d in ds) '${y.missedByWeekday[d]}', '${missed.fold(0, (s, x) => s + x.missed)}'],
+        ], [0.4, for (var i = 0; i <= ds.length; i++) cw]);
+        r._text('Missed: No, Called in or AWOL. Vacation and Off are booked off, not missed.', _small, _m, w, 4);
+      }
       r._text('Counted as there: Yes, Late, Left early and Step up.', _small, _m, w, 10);
     }
 
@@ -219,7 +273,7 @@ class ReportPdf {
       r._ensure(90);
       r._text('Training', _heading, _m, w, 8);
       if (y.trainingPeople.isEmpty) {
-        r._text('No training marked Completed, In progress or Failed this year.', _body, _m, w, 8);
+        r._text('No training marked Completed, In progress or Failed in this ${period.kind.name}.', _body, _m, w, 8);
       } else {
         // Four courses side by side at most; more continue in another table with the names again.
         for (var c = 0; c < y.trainingCourses.length; c += 4) {

@@ -3900,9 +3900,9 @@
     },
     {
       "id": "yearly-report",
-      "title": "Yearly Report: your year in numbers",
+      "title": "Yearly Report: your year, month or week in numbers",
       "group": "Tabs",
-      "summary": "A project tab that adds up the year from your daily logs: field completion, carry overs, delays, overtime, attendance and training.",
+      "summary": "A project tab that adds up a year, a month or a week from your daily logs, breaks it down to show trends, and covers field completion, carry overs, delays, overtime, attendance (with missed days by weekday) and training.",
       "keywords": [
         "yearly",
         "year",
@@ -3921,19 +3921,56 @@
         "vacation",
         "training",
         "spreadsheet",
-        "summary"
+        "summary",
+        "monthly",
+        "monthly report",
+        "weekly",
+        "weekly report",
+        "month",
+        "week",
+        "trend",
+        "trends",
+        "by month",
+        "by week",
+        "breakdown",
+        "monday",
+        "mondays",
+        "friday",
+        "fridays",
+        "missed",
+        "weekday"
       ],
       "newAppOnly": false,
       "classicOnly": false,
       "blocks": [
         {
           "type": "text",
-          "text": "Open a project and tap \"Yearly Report\". Everything is worked out from your daily logs, so there's nothing to type in (except overtime days you want to add by hand). Pick the year at the top."
+          "text": "Open a project and tap \"Yearly Report\". Everything is worked out from your daily logs, so there's nothing to type in (except overtime days you want to add by hand)."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "At the top, tap \"Year\", \"Month\" or \"Week\".",
+            "Pick the year underneath. For a month, also pick the month; for a week, pick the week (weeks run Monday to Sunday, and the list shows the weeks that have daily logs)."
+          ]
         },
         {
           "type": "image",
           "file": "yearly.png",
-          "caption": "The Yearly Report tab"
+          "caption": "The Yearly Report tab with the year's trends"
+        },
+        {
+          "type": "text",
+          "text": "\"Trends\" points out the best and lowest month (week in a month report, day in a week report) for field completion and for attendance, the one with the most call-ins and AWOL, the one with the most delays, the weekday missed most, and the person who missed the same weekday most often."
+        },
+        {
+          "type": "image",
+          "file": "yearly_months.png",
+          "caption": "\"By month\": the year month by month"
+        },
+        {
+          "type": "text",
+          "text": "\"By month\" lists each month so far: days logged, average completion (\"Done %\"), fields carried over, delays, overtime days, average attendance (\"Attend. %\"), call-ins and AWOL. A month report shows \"By week\" instead, and a week report \"By day\". Slide the table sideways to see every column."
         },
         {
           "type": "text",
@@ -3976,7 +4013,8 @@
             "Each day's attendance percent is the people who were there out of the people with an answer. \"Yes\", \"Late\", \"Left early\" and \"Step up\" count as there.",
             "The days are counted in groups: \"Full attendance (100%)\", \"80% to 99%\", \"70% to 79%\", \"60% to 69%\", \"50% to 59%\" and \"Under 50%\".",
             "\"Call-ins\" and \"AWOL\" for the year, and \"Days booked off (Vacation or Off)\".",
-            "The table shows each person's days booked off, call-ins and AWOL."
+            "The table shows each person's days booked off, call-ins and AWOL.",
+            "\"Days missed by weekday\" shows how many Mondays, Tuesdays and so on each person missed, with \"Everyone\" at the bottom. Missed means No, Called in or AWOL; Vacation and Off are booked off, not missed. Saturday and Sunday only show if someone missed one."
           ]
         },
         {
@@ -3993,16 +4031,21 @@
           "text": "Overtime, Attendance and Training each have \"Include in the yearly report\". Untick one to leave it out of the report and the export."
         },
         {
+          "type": "image",
+          "file": "yearly_month.png",
+          "caption": "A month: its trends and \"By week\""
+        },
+        {
           "type": "steps",
           "items": [
             "Tap \"Export\".",
-            "Tap \"Export yearly report to PDF\" or \"Export yearly report to Excel\".",
+            "Tap \"Export yearly report to PDF\" or \"Export yearly report to Excel\" (\"monthly\" or \"weekly\" for a month or a week). The report is for what's picked at the top.",
             "Tap \"Share or email\", or \"Save to phone\" (\"Save to computer\" on a computer)."
           ]
         },
         {
           "type": "text",
-          "text": "The Excel file has a sheet for each part: Summary, Each day, Overtime, Attendance and Training."
+          "text": "The Excel file has a sheet for each part: Summary (with the trends), By month (or By week, By day), Each day, Overtime, Attendance (with missed days by weekday) and Training."
         },
         {
           "type": "see",
