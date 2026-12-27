@@ -18,6 +18,7 @@ import 'import_review.dart';
 import 'scan_reader.dart';
 import 'sheet_import.dart';
 import '../ui/platform.dart';
+import '../services/desktop_camera.dart';
 
 /// How the import starts: a photo of a list, the North/South zone sheet photo, a file,
 /// or a screenshot of an assignment text.
@@ -88,7 +89,7 @@ class _ImportScreenState extends State<ImportScreen> {
     switch (widget.source) {
       case ImportSource.camera:
       case ImportSource.zoneCamera:
-        await _photo(isDesktop ? ImageSource.gallery : ImageSource.camera);
+        await _photo(ImageSource.camera);
       case ImportSource.gallery:
       case ImportSource.zoneGallery:
       case ImportSource.textScreenshot:
@@ -102,7 +103,13 @@ class _ImportScreenState extends State<ImportScreen> {
   Future<void> _photo(ImageSource from) async {
     final XFile? picked;
     try {
-      picked = await ImagePicker().pickImage(source: from, requestFullMetadata: false);
+      if (isDesktop && from == ImageSource.camera) {
+        // Computer: its own camera (webcam).
+        final path = await DesktopCamera.take(context);
+        picked = path == null ? null : XFile(path);
+      } else {
+        picked = await ImagePicker().pickImage(source: from, requestFullMetadata: false);
+      }
     } catch (_) {
       _quit(from == ImageSource.camera ? 'No camera app found' : 'No gallery app found');
       return;

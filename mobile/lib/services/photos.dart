@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 import '../data/store.dart';
 import '../ui/common.dart';
 import '../ui/platform.dart';
+import 'desktop_camera.dart';
 
 final _random = Random();
 
@@ -83,10 +84,10 @@ class Photos {
   /// Takes a photo with the camera; returns the saved file name, or null.
   /// A copy also goes in the phone's gallery, in the "Daily Work Log" album.
   static Future<String?> take(BuildContext context) async {
+    if (isDesktop) return _takeOnComputer(context);
     XFile? x;
     try {
-      // A computer has no camera app: pick a picture file instead.
-      x = await _picker.pickImage(source: isDesktop ? ImageSource.gallery : ImageSource.camera, imageQuality: _quality, requestFullMetadata: true);
+      x = await _picker.pickImage(source: ImageSource.camera, imageQuality: _quality, requestFullMetadata: true);
     } catch (_) {
       if (context.mounted) toast(context, 'No camera app found', long: true);
       return null;
@@ -95,6 +96,19 @@ class Photos {
     final name = await save(await x.readAsBytes());
     _cleanup(x);
     if (name != null) unawaited(saveToGallery(Store.instance.photoFile(name).path));
+    if (name == null && context.mounted) toast(context, "Couldn't save that photo");
+    return name;
+  }
+
+  /// Computer: the computer's camera (webcam). Not copied to a gallery.
+  static Future<String?> _takeOnComputer(BuildContext context) async {
+    final path = await DesktopCamera.take(context);
+    if (path == null) return null;
+    final f = File(path);
+    final name = await save(await f.readAsBytes());
+    try {
+      f.deleteSync();
+    } catch (_) {}
     if (name == null && context.mounted) toast(context, "Couldn't save that photo");
     return name;
   }

@@ -67,7 +67,9 @@
         "pc",
         "laptop",
         "install",
-        "download"
+        "download",
+        "webcam",
+        "camera"
       ],
       "newAppOnly": true,
       "classicOnly": false,
@@ -85,7 +87,7 @@
           "type": "steps",
           "items": [
             "Windows: unzip \"DailyWorkLog-Windows.zip\". Open the \"Daily Work Log\" folder and double-click \"DailyWorkLog\". The first time, Windows may say \"Windows protected your PC\": click \"More info\", then \"Run anyway\".",
-            "Mac: unzip \"DailyWorkLog-Mac.zip\" and drag \"Daily Work Log\" into Applications. The first time, right-click it and pick \"Open\", then \"Open\" again.",
+            "Mac: unzip \"DailyWorkLog-Mac.zip\" and drag \"Daily Work Log\" into Applications. The first time, the Mac may say it can't check the app: open System Settings → Privacy & Security, scroll down and click \"Open Anyway\".",
             "Tap \"Enter\" and fill in your profile, just like on the phone."
           ]
         },
@@ -112,9 +114,10 @@
         {
           "type": "bullets",
           "items": [
-            "Photos: \"Take photo\" lets you pick a picture file instead of using a camera.",
+            "Photos: \"Take photo\" uses the computer's camera (a laptop's built-in camera or a webcam). A window shows the camera: click \"Take photo\". If there are two cameras, pick one at the top. \"Choose from gallery\" picks picture files from the computer.",
+            "Reading lists from photos, screenshots and PDF forms works on the computer too, with the reader built into Windows or the Mac. Pick the picture or file and check the rows, just like on the phone.",
             "Texts: a computer can't send texts. The text is copied instead, so you can paste it into a message or email.",
-            "Reading text from photos and screenshots, speaking an answer, and calendar reminders work in the phone app only. Type it in instead (for training, \"Paste from Excel\" also works).",
+            "Speaking an answer and calendar reminders work in the phone app only.",
             "\"Save to phone\" is called \"Save to computer\" and asks where to save the file."
           ]
         },

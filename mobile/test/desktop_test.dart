@@ -10,10 +10,10 @@ void main() {
     expect(deviceWord, 'phone');
   });
 
-  test('the computer version says "computer" and explains phone-only photo reading', () async {
+  test('the computer version says "computer" and still opens pictures to read', () async {
     debugDesktop = true;
     expect(deviceWord, 'computer');
     final r = await ScanReader.read('no-such-photo.jpg');
-    expect(r.error, phoneOnlyOcr);
+    expect(r.error, "Couldn't open that photo");
   });
 }

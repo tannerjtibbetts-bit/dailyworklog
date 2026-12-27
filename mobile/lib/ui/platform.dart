@@ -19,6 +19,6 @@ bool get isDesktop =>
 /// "computer" or "phone", for messages like "Save to computer".
 String get deviceWord => isDesktop ? 'computer' : 'phone';
 
-/// What the computer version says when something only works in the phone app.
-const phoneOnlyOcr =
-    'Reading text from a photo works in the phone app. On the computer, type it in instead.';
+/// What the computer version says when it can't read the text in a picture.
+const noComputerOcr =
+    "Couldn't read the text in that picture on this computer. Type it in instead, or try it in the phone app.";

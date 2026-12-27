@@ -16,6 +16,7 @@ import '../data/forms.dart';
 import '../data/store.dart';
 import '../ui/common.dart';
 import '../ui/platform.dart';
+import 'desktop_ocr.dart';
 
 class FormFiles {
   FormFiles._();
@@ -79,9 +80,20 @@ class FormFiles {
     return size;
   }
 
+  static Future<List<FormLine>> _readPicturesOnComputer(List<String> names) async {
+    final lines = <FormLine>[];
+    for (var page = 0; page < names.length; page++) {
+      final (w, h) = await pictureSize(names[page]);
+      for (final l in await DesktopOcr.read(Store.instance.photoFile(names[page]).path)) {
+        lines.add(FormLine(l.text, page: page, left: l.left / w, top: l.top / h, right: l.right / w, bottom: l.bottom / h));
+      }
+    }
+    return lines;
+  }
+
   /// The text lines in pictures (in page order), read on the phone, with where each line is on its page.
   static Future<List<FormLine>> readPictures(List<String> names) async {
-    if (isDesktop) throw UnsupportedError(phoneOnlyOcr);
+    if (isDesktop) return _readPicturesOnComputer(names);
     final rec = TextRecognizer(script: TextRecognitionScript.latin);
     final lines = <FormLine>[];
     try {

@@ -28,5 +28,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Daily Work Log uses the camera to take photos for your fields and to read printed lists.</string>
 </dict>
 </plist>
