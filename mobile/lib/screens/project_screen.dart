@@ -26,9 +26,10 @@ import 'notify_screen.dart';
 import 'contacts_pane.dart';
 import 'documents_screen.dart';
 import 'seacan_pane.dart';
+import 'year_pane.dart';
 import 'projects_screen.dart' show AddPill;
 
-enum ProjectTab { checklists, notify, links, contacts, overtime, attendance, training, documents, notes, seaCans }
+enum ProjectTab { checklists, notify, links, contacts, overtime, attendance, training, documents, notes, seaCans, yearly }
 
 const _tabLabels = {
   ProjectTab.checklists: 'Checklists',
@@ -41,6 +42,7 @@ const _tabLabels = {
   ProjectTab.documents: 'Documents (in each day)',
   ProjectTab.notes: 'Notes',
   ProjectTab.seaCans: 'Sea Can Movements',
+  ProjectTab.yearly: 'Yearly Report',
 };
 
 /// Tab ids saved in Store.hiddenTabs (the same ids as the classic Android app); Checklists can't be hidden.
@@ -54,6 +56,7 @@ const tabIds = {
   ProjectTab.documents: 'daydocs',
   ProjectTab.notes: 'notes',
   ProjectTab.seaCans: 'seacans',
+  ProjectTab.yearly: 'yearly',
 };
 
 /// Tabs shown, in their usual order.
@@ -1233,7 +1236,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               children: [
                 for (var i = 0; i < rows[r].length; i++)
                   Expanded(
-                    flex: rows[r][i] == ProjectTab.seaCans ? 16 : 10,
+                    flex: rows[r][i] == ProjectTab.seaCans ? 16 : rows[r][i] == ProjectTab.yearly ? 13 : 10,
                     child: _pill(rows[r][i], first: i == 0),
                   ),
               ],
@@ -1292,7 +1295,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
       // Sea Can Movements is a full page, not a list.
       // A tab hidden while it was open goes back to Checklists.
       if (!visibleTabs(Store.instance.hiddenTabs).contains(mode)) mode = ProjectTab.checklists;
-      final ot = mode == ProjectTab.seaCans;
+      // Sea Can Movements and Yearly Report are full pages, not lists.
+      final ot = mode == ProjectTab.seaCans || mode == ProjectTab.yearly;
       final rows = ot ? const <Widget>[] : _rows(p);
       return Scaffold(
         body: SafeArea(
@@ -1365,6 +1369,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   Expanded(
                     child: mode == ProjectTab.seaCans
                         ? SeaCanPane(project: p, onExport: _exportSeaCans)
+                        : mode == ProjectTab.yearly
+                        ? YearPane(project: p)
                         : rows.isEmpty
                         ? Center(
                             child: SingleChildScrollView(

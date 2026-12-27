@@ -1103,6 +1103,45 @@ class CrewGroup {
   Map<String, dynamic> toJson() => {'id': id, 'name': name};
 }
 
+/// An overtime day added by hand on the Yearly Report tab: the date and how many people worked.
+class OvertimeDay {
+  String date = '';
+  int people = 0;
+  String note = '';
+
+  Map<String, dynamic> toJson() => {'date': date, 'people': people, if (note.isNotEmpty) 'note': note};
+
+  static OvertimeDay fromJson(Map<String, dynamic> o) => OvertimeDay()
+    ..date = _s(o, 'date')
+    ..people = _i(o, 'people')
+    ..note = _s(o, 'note');
+}
+
+/// The Yearly Report tab: which sections go in, and overtime days added by hand.
+class YearSettings {
+  bool overtime = true, attendance = true, training = true;
+  List<OvertimeDay> extraOvertime = [];
+
+  bool get isDefault => overtime && attendance && training && extraOvertime.isEmpty;
+
+  Map<String, dynamic> toJson() => {
+        'overtime': overtime,
+        'attendance': attendance,
+        'training': training,
+        'extraOvertime': [for (final d in extraOvertime) d.toJson()],
+      };
+
+  static YearSettings fromJson(dynamic m) {
+    if (m is! Map) return YearSettings();
+    final o = Map<String, dynamic>.from(m);
+    return YearSettings()
+      ..overtime = o['overtime'] is bool ? o['overtime'] as bool : true
+      ..attendance = o['attendance'] is bool ? o['attendance'] as bool : true
+      ..training = o['training'] is bool ? o['training'] as bool : true
+      ..extraOvertime = _objects(o['extraOvertime'], OvertimeDay.fromJson);
+  }
+}
+
 class Project {
   static const crewRole = 'crew', techRole = 'tech', mgmtRole = 'mgmt';
   static const levelOptions = ['Apprentice', 'Journeyman'];
@@ -1243,6 +1282,9 @@ class Project {
 
   /// Sea can list goes in the daily report (PDF, Word and email).
   bool seaCanInclude = false;
+
+  /// The Yearly Report tab's choices and the overtime days added by hand.
+  YearSettings year = YearSettings();
 
   /// Sea cans with a number typed in, in order.
   List<SeaCanMove> filledSeaCans() => seaCans.where((m) => m.can.trim().isNotEmpty).toList();
@@ -1539,6 +1581,7 @@ class Project {
         'notes': [for (final n in notes) n.toJson()],
         'seaCans': [for (final m in seaCans) m.toJson()],
         'seaCanInclude': seaCanInclude,
+        if (!year.isDefault) 'yearReport': year.toJson(),
       };
 
   static Project fromJson(Map<String, dynamic> o) => Project()
@@ -1571,6 +1614,7 @@ class Project {
     ..notices = _objects(o['notices'], Notice.fromJson)
     ..seaCans = _objects(o['seaCans'], SeaCanMove.fromJson)
     ..seaCanInclude = _b(o, 'seaCanInclude')
+    ..year = YearSettings.fromJson(o['yearReport'])
     .._moveSheetsToDays();
 
   static List<CrewGroup> _groups(dynamic list) {

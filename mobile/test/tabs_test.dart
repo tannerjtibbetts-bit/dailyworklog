@@ -10,17 +10,18 @@ void main() {
   test('Checklists always shows; hidden tabs are left out in order', () {
     // Overtime and Attendance are inside each daily log, not project tabs.
     expect(visibleTabs({}), [ProjectTab.checklists, ProjectTab.notify, ProjectTab.links, ProjectTab.contacts,
-      ProjectTab.notes, ProjectTab.seaCans]);
-    expect(visibleTabs({'links', 'seacans'}),
+      ProjectTab.notes, ProjectTab.seaCans, ProjectTab.yearly]);
+    expect(visibleTabs({'links', 'seacans', 'yearly'}),
         [ProjectTab.checklists, ProjectTab.notify, ProjectTab.contacts, ProjectTab.notes]);
+    expect(tabIds[ProjectTab.yearly], 'yearly');
     expect(tabIds[ProjectTab.attendance], 'attendance');
     // Eight: four and four. Seven: four on top, three below. Six or fewer: rows of three.
-    expect(tabRows(ProjectTab.values.where((t) => t != ProjectTab.training && t != ProjectTab.documents).toList()).map((r) => r.length), [4, 4]);
+    expect(tabRows(ProjectTab.values.where((t) => t != ProjectTab.training && t != ProjectTab.documents && t != ProjectTab.yearly).toList()).map((r) => r.length), [4, 4]);
     expect(tabIds[ProjectTab.documents], 'daydocs');
     expect(tabIds[ProjectTab.training], 'training');
-    expect(tabRows(visibleTabs({})).map((r) => r.length), [3, 3]);
-    expect(tabRows(visibleTabs({'links'})).map((r) => r.length), [3, 2]);
-    expect(tabRows(ProjectTab.values).map((r) => r.length), [3, 3, 3, 1]);
+    expect(tabRows(visibleTabs({})).map((r) => r.length), [4, 3]);
+    expect(tabRows(visibleTabs({'links'})).map((r) => r.length), [3, 3]);
+    expect(tabRows(ProjectTab.values).map((r) => r.length), [3, 3, 3, 2]);
     expect(tabIds[ProjectTab.contacts], 'contacts');
     expect(visibleTabs(tabIds.values.toSet()), [ProjectTab.checklists]);
   });
@@ -54,6 +55,38 @@ void main() {
     // The Sea Can tab was open, so it went back to Checklists.
     expect(find.text('Search all days: fields, notes, sea cans'), findsOneWidget);
     expect(find.text('Notify'), findsOneWidget);
+  });
+
+  testWidgets('Yearly Report tab: add an overtime day, untick Training', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('tabs');
+    late Store store;
+    await tester.runAsync(() async => store = await Store.open(dir));
+    final p = Project()..name = 'B44';
+    store.projects.add(p);
+    await tester.pumpWidget(MaterialApp(home: ProjectScreen(projectId: p.id, initialTab: ProjectTab.yearly)));
+    await tester.pump();
+    expect(find.text('Average completion per day'), findsOneWidget);
+    await tester.ensureVisible(find.text('Add an overtime day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add an overtime day'));
+    await tester.pumpAndSettle();
+    expect(find.text('How many people'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, '5');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(p.year.extraOvertime.single.people, 5);
+    expect(find.text('Each overtime day'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('No training marked Completed, In progress or Failed this year.'), 300,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Include in the yearly report').last);
+    await tester.pump();
+    expect(p.year.training, isFalse);
+    expect(find.text('No training marked Completed, In progress or Failed this year.'), findsNothing);
+    expect(Project.fromJson(p.toJson()).year.training, isFalse);
   });
 
   test('contacts: saved, sorted, searched', () {

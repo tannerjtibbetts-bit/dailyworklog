@@ -770,7 +770,8 @@
             "\"Links\": saved web links and forms. They show in every project.",
             "\"Contacts\": company contacts who aren't on your crew. They show in every project.",
             "\"Notes\": your own notes and photos.",
-            "\"Sea Can Movements\": where each sea can came from and where it is now."
+            "\"Sea Can Movements\": where each sea can came from and where it is now.",
+            "\"Yearly Report\": the year added up from your daily logs."
           ]
         },
         {
@@ -3894,6 +3895,129 @@
           "type": "see",
           "id": "whats-in-the-report",
           "text": "Related: What goes in the report"
+        }
+      ]
+    },
+    {
+      "id": "yearly-report",
+      "title": "Yearly Report: your year in numbers",
+      "group": "Tabs",
+      "summary": "A project tab that adds up the year from your daily logs: field completion, carry overs, delays, overtime, attendance and training.",
+      "keywords": [
+        "yearly",
+        "year",
+        "annual",
+        "yearly report",
+        "percent",
+        "completion",
+        "carried over",
+        "delays",
+        "overtime days",
+        "attendance",
+        "call in",
+        "called in",
+        "awol",
+        "booked off",
+        "vacation",
+        "training",
+        "spreadsheet",
+        "summary"
+      ],
+      "newAppOnly": false,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Open a project and tap \"Yearly Report\". Everything is worked out from your daily logs, so there's nothing to type in (except overtime days you want to add by hand). Pick the year at the top."
+        },
+        {
+          "type": "image",
+          "file": "yearly.png",
+          "caption": "The Yearly Report tab"
+        },
+        {
+          "type": "text",
+          "text": "Fields:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "\"Days logged\": how many daily logs the year has.",
+            "\"Average completion per day\": each day's percent of fields completed, averaged over the days that have fields.",
+            "\"Fields completed\", \"Carried over to the next day\" (fields ticked \"Carries over to next shift\") and \"Left unfinished\".",
+            "\"Delays recorded\": fields marked \"Task is delayed\". A delay that carried over several days counts once.",
+            "Tap \"Each day\" to see every day's numbers."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Overtime:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Overtime days come from each weekend's Overtime sheet: the days that confirmed people said Yes to, and how many people each day.",
+            "\"Overtime days\" and \"People on overtime (all days added up)\". Tap \"Each overtime day\" to see the list.",
+            "To add a day that isn't on a sheet, tap \"Add an overtime day\", pick the date, type \"How many people\" (and a note if you like) and tap \"Add\". Tap the ✕ next to it to remove it."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "yearly_attendance.png",
+          "caption": "Attendance for the year"
+        },
+        {
+          "type": "text",
+          "text": "Attendance:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Each day's attendance percent is the people who were there out of the people with an answer. \"Yes\", \"Late\", \"Left early\" and \"Step up\" count as there.",
+            "The days are counted in groups: \"Full attendance (100%)\", \"80% to 99%\", \"70% to 79%\", \"60% to 69%\", \"50% to 59%\" and \"Under 50%\".",
+            "\"Call-ins\" and \"AWOL\" for the year, and \"Days booked off (Vacation or Off)\".",
+            "The table shows each person's days booked off, call-ins and AWOL."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "yearly_training.png",
+          "caption": "Training for the year, one row per person"
+        },
+        {
+          "type": "text",
+          "text": "Training: a spreadsheet with one row per person and one column per course, showing each person's latest status this year and its date (green Completed, orange In progress, red Failed). Slide it sideways to see more courses."
+        },
+        {
+          "type": "tip",
+          "text": "Overtime, Attendance and Training each have \"Include in the yearly report\". Untick one to leave it out of the report and the export."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Tap \"Export\".",
+            "Tap \"Export yearly report to PDF\" or \"Export yearly report to Excel\".",
+            "Tap \"Share or email\", or \"Save to phone\" (\"Save to computer\" on a computer)."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The Excel file has a sheet for each part: Summary, Each day, Overtime, Attendance and Training."
+        },
+        {
+          "type": "see",
+          "id": "attendance-tab",
+          "text": "Related: Attendance: who's here today"
+        },
+        {
+          "type": "see",
+          "id": "overtime-tab",
+          "text": "Related: Overtime: the weekend sign-up sheet"
+        },
+        {
+          "type": "see",
+          "id": "training-tab",
+          "text": "Related: Training: courses, due dates and status"
         }
       ]
     },

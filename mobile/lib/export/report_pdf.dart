@@ -10,6 +10,7 @@ import 'package:pdf/pdf.dart';
 import '../about/ownership.dart';
 import '../data/fmt.dart';
 import '../data/models.dart';
+import '../data/year_report.dart';
 import '../data/rich.dart';
 import 'photo_layout.dart';
 
@@ -151,6 +152,146 @@ class ReportPdf {
     }
     r._finishPage();
     return r._doc.save();
+  }
+
+  /// The Yearly Report tab as a PDF: fields, then overtime, attendance and training when ticked.
+  static Future<Uint8List> writeYear(Project p, int year, String generatedBy, int generatedAt) {
+    final y = YearReport.of(p, year);
+    final r = ReportPdf._('Yearly report $year${p.name.isEmpty ? '' : ' - ${p.name}'}', '');
+    r._newPage();
+    const w = _w - 2 * _m;
+    if (p.name.isNotEmpty) r._text(p.name.toUpperCase(), _caps, _m, w, 4);
+    r._text('Yearly report $year', _title, _m, w, 6);
+    if (p.location.isNotEmpty) r._text(p.location, _meta, _m, w, 2);
+    r._text('Generated ${Fmt.longStamp(generatedAt)} by $generatedBy', _meta, _m, w, 14);
+
+    final avg = y.averageCompletion;
+    r._text('Fields', _heading, _m, w, 8);
+    r._yearStats([
+      ('Days logged', '${y.days.length}'),
+      ('Average completion per day', avg == null ? '-' : '$avg%'),
+      ('Fields completed', '${y.fieldsDone} of ${y.fieldsTotal}'),
+      ('Carried over to the next day', '${y.carried}'),
+      ('Left unfinished', '${y.unfinished}'),
+      ('Delays recorded', '${y.delays}'),
+    ]);
+    if (avg != null) {
+      r._fillRRect(_m, r._y, w, 6, 3, _barTrack);
+      if (avg > 0) r._fillRRect(_m, r._y, w * avg / 100, 6, 3, _green);
+      r._y += 16;
+    }
+
+    if (p.year.overtime) {
+      r._ensure(90);
+      r._text('Overtime', _heading, _m, w, 8);
+      r._yearStats([
+        ('Overtime days', '${y.overtimeDays}'),
+        ('People on overtime (all days added up)', '${y.overtimePeopleDays}'),
+      ]);
+      if (y.overtime.isNotEmpty) {
+        r._yearTable(const ['Day', 'People', 'Note'], [
+          for (final o in y.overtime)
+            [Fmt.longDay(o.date), '${o.people}', [if (o.byHand) 'Added by hand', if (o.note.isNotEmpty) o.note].join(' - ')],
+        ], const [0.32, 0.14, 0.54]);
+      }
+    }
+
+    if (p.year.attendance) {
+      r._ensure(140);
+      r._text('Attendance', _heading, _m, w, 8);
+      final bands = y.bandCounts;
+      r._yearStats([
+        ('Days with attendance taken', '${y.attendance.length}'),
+        for (var i = 0; i < attendanceBands.length; i++) (attendanceBands[i].$1, Fmt.plural(bands[i], 'day', 'days')),
+        ('Call-ins', '${y.calledIn}'),
+        ('AWOL', '${y.awol}'),
+        ('Days booked off (Vacation or Off)', '${y.bookedOff}'),
+      ]);
+      if (y.people.isNotEmpty) {
+        r._yearTable(const ['Name', 'Days booked off', 'Call-ins', 'AWOL'], [
+          for (final x in y.people) [x.name, '${x.bookedOff}', '${x.calledIn}', '${x.awol}'],
+        ], const [0.43, 0.21, 0.18, 0.18]);
+      }
+      r._text('Counted as there: Yes, Late, Left early and Step up.', _small, _m, w, 10);
+    }
+
+    if (p.year.training) {
+      r._ensure(90);
+      r._text('Training', _heading, _m, w, 8);
+      if (y.trainingPeople.isEmpty) {
+        r._text('No training marked Completed, In progress or Failed this year.', _body, _m, w, 8);
+      } else {
+        // Four courses side by side at most; more continue in another table with the names again.
+        for (var c = 0; c < y.trainingCourses.length; c += 4) {
+          final cs = y.trainingCourses.sublist(c, math.min(c + 4, y.trainingCourses.length));
+          final cw = 0.74 / cs.length;
+          r._yearTable(['Name', ...cs], [
+            for (final who in y.trainingPeople)
+              [who, for (final course in cs) YearReport.trainingCell(y.training[who]![course])],
+          ], [0.26, for (final _ in cs) cw], wrapHead: true);
+        }
+      }
+    }
+    r._finishPage();
+    return r._doc.save();
+  }
+
+  /// Label and number lines for the yearly report.
+  void _yearStats(List<(String, String)> lines) {
+    const w = _w - 2 * _m;
+    for (final (label, value) in lines) {
+      _ensure(18);
+      _drawString(label, _body, _m, _y + 11);
+      _drawString(value, _otBold, _m + w - _measure(value, _otBold), _y + 11);
+      _y += 16;
+    }
+    _y += 6;
+  }
+
+  /// A simple table with a grey heading row; [widths] are parts of the page width.
+  void _yearTable(List<String> head, List<List<String>> rows, List<double> widths, {bool wrapHead = false}) {
+    const w = _w - 2 * _m, rowH = 18.0;
+    final xs = <double>[_m];
+    for (final f in widths) {
+      xs.add(xs.last + f * w);
+    }
+    // The heading can take two lines (long course names).
+    final headLines = [for (var i = 0; i < head.length; i++) wrapHead ? _wrap(head[i], _otBold, xs[i + 1] - xs[i] - 8) : [head[i]]];
+    final headH = rowH + (headLines.map((l) => math.min(l.length, 3)).reduce(math.max) - 1) * 11.0;
+    void heading() {
+      _fillRect(_m, _y, w, headH, _barTrack);
+      for (var i = 0; i < head.length; i++) {
+        final lines = headLines[i].take(3).toList();
+        for (var k = 0; k < lines.length; k++) {
+          _drawString(_ellipsize(lines[k], _otBold, xs[i + 1] - xs[i] - 8), _otBold, xs[i] + 4, _y + 12.5 + k * 11);
+        }
+      }
+      _y += headH;
+    }
+
+    _ensure(headH + rowH * 2);
+    heading();
+    for (final row in rows) {
+      if (_y + rowH > _h - _m - 18) {
+        _finishPage();
+        _newPage();
+        heading();
+      }
+      _hLine(_m, _m + w, _y);
+      for (var i = 0; i < row.length && i < head.length; i++) {
+        final v = row[i];
+        final st = v.startsWith(Training.completed)
+            ? _otYes
+            : v.startsWith(Training.failed)
+            ? _otNo
+            : v.startsWith(Training.inProgress)
+            ? _otAmber
+            : _cell;
+        _drawString(_ellipsize(v, st, xs[i + 1] - xs[i] - 8), st, xs[i] + 4, _y + 12.5);
+      }
+      _y += rowH;
+    }
+    _y += 12;
   }
 
   /// Just the Sea Can Movements tab as its own PDF, to send on its own.
