@@ -402,6 +402,8 @@ public final class Models {
         public Attendance attendance;
         /** This day's training sheet (who has done which course), copied from the day before. */
         public Training training;
+        /** Documents added to this day (the day's Documents button), each with how it goes in the report. */
+        public List<DayDoc> docs = new ArrayList<>();
 
         public Extra findExtra(String refId) {
             for (Extra e : extras) if (e.refId.equals(refId)) return e;
@@ -455,6 +457,11 @@ public final class Models {
             if (overtime != null) o.put("overtime", overtime.toJson());
             if (attendance != null) o.put("attendance", attendance.toJson());
             if (training != null) o.put("training", training.toJson());
+            if (!docs.isEmpty()) {
+                JSONArray d = new JSONArray();
+                for (DayDoc doc : docs) d.put(doc.toJson());
+                o.put("docs", d);
+            }
             return o;
         }
 
@@ -485,7 +492,90 @@ public final class Models {
             if (at != null) l.attendance = Attendance.fromJson(at);
             JSONObject tr = o.optJSONObject("training");
             if (tr != null) l.training = Training.fromJson(tr);
+            JSONArray d = o.optJSONArray("docs");
+            if (d != null) {
+                for (int i = 0; i < d.length(); i++) {
+                    JSONObject doc = d.optJSONObject(i);
+                    if (doc != null) l.docs.add(DayDoc.fromJson(doc));
+                }
+            }
             return l;
+        }
+
+        /** The documents that go with the report (every one not set to "Not in the report"). */
+        public List<DayDoc> reportDocs() {
+            List<DayDoc> out = new ArrayList<>();
+            for (DayDoc d : docs) if (d.inReport()) out.add(d);
+            return out;
+        }
+    }
+
+    /**
+     * A document added to one day (a photo, PDF, Word, Excel or other file), named as you like, and how it goes
+     * with that day's report: NONE, NAME (just listed), PAGES (its pages added to the end of the PDF and Word
+     * report; photos and PDFs only) or FILE (sent as its own file with the report, and listed).
+     */
+    public static class DayDoc {
+        public static final String NONE = "none", NAME = "name", PAGES = "pages", FILE = "file";
+        public String id = newId();
+        public String title = "";
+        /** The file, in the photos folder. */
+        public String file = "";
+        public String kind = Document.OTHER;
+        public long addedAt = System.currentTimeMillis();
+        public String by = "";
+        public String report = NAME;
+        /** The page pictures put in the report: the photo itself, or a PDF's pages (made when PAGES is picked). */
+        public List<String> pages = new ArrayList<>();
+
+        /** Photos and PDFs can go in as pages; other files can't be drawn. */
+        public boolean canBePages() {
+            return Document.PHOTO.equals(kind) || Document.PDF.equals(kind);
+        }
+
+        public boolean inReport() {
+            return !NONE.equals(report);
+        }
+
+        /** What the report says about it, after the name. */
+        public String reportNote() {
+            switch (report) {
+                case PAGES: return "pages added at the end of this report";
+                case FILE: return "sent as a separate file with this report";
+                default: return "listed only";
+            }
+        }
+
+        /** The pictures drawn as its pages: its page pictures, or a photo itself. */
+        public List<String> pagePictures() {
+            if (pages.isEmpty() && Document.PHOTO.equals(kind)) return java.util.Collections.singletonList(file);
+            return pages;
+        }
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject();
+            o.put("id", id);
+            o.put("title", title);
+            o.put("file", file);
+            o.put("kind", kind);
+            o.put("addedAt", addedAt);
+            o.put("by", by);
+            o.put("report", report);
+            o.put("pages", toArray(pages));
+            return o;
+        }
+
+        static DayDoc fromJson(JSONObject o) {
+            DayDoc d = new DayDoc();
+            d.id = o.optString("id", newId());
+            d.title = o.optString("title", "");
+            d.file = o.optString("file", "");
+            d.kind = o.optString("kind", Document.OTHER);
+            d.addedAt = o.optLong("addedAt", 0L);
+            d.by = o.optString("by", "");
+            d.report = o.optString("report", NAME);
+            d.pages = fromArray(o.optJSONArray("pages"));
+            return d;
         }
     }
 

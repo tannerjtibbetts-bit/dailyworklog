@@ -121,8 +121,60 @@ final class ReportPdf {
         drawAttendance(p, false);
         drawTraining(p, log.date, false);
         drawSeaCans(p, false);
+        drawDocs(log);
         finishPage();
+        drawDocPages(log, photoDir);
     }
+
+    /** The day's documents that go with the report: each name, and how it's included. */
+    private void drawDocs(Models.DailyLog log) {
+        List<Models.DayDoc> list = log.reportDocs();
+        if (list.isEmpty()) return;
+        float w = W - 2 * M;
+        ensure(60);
+        y += 6;
+        text("Documents", heading, M, w, 8);
+        for (Models.DayDoc d : list) {
+            ensure(24);
+            text(d.title + "  (" + d.reportNote() + ")", body, M + INDENT, w - INDENT, 4);
+        }
+    }
+
+    /** Pages of documents set to "Pages in the report", one page each at the end, with the name on top. */
+    private void drawDocPages(Models.DailyLog log, File photoDir) {
+        float w = W - 2 * M;
+        for (Models.DayDoc d : log.docs) {
+            if (!Models.DayDoc.PAGES.equals(d.report)) continue;
+            List<String> pics = d.pagePictures();
+            for (int i = 0; i < pics.size(); i++) {
+                newPage();
+                text(pics.size() > 1 ? d.title + " (page " + (i + 1) + " of " + pics.size() + ")" : d.title, heading, M, w, 8);
+                float boxH = H - M - 30 - y;
+                Bitmap bm = ImageLoader.decode(new File(photoDir, pics.get(i)), 2400);
+                if (bm == null) {
+                    text("(Document page missing)", smallRed, M, w, 4);
+                } else {
+                    float scale = Math.min(w / bm.getWidth(), boxH / bm.getHeight());
+                    float dw = bm.getWidth() * scale, dh = bm.getHeight() * scale;
+                    // Resized to about 150 dpi for its printed size, then placed with a plain scale (see drawPhoto).
+                    int pw = Math.max(1, Math.min(bm.getWidth(), Math.round(dw * DOC_DPI / 72f)));
+                    int ph = Math.max(1, Math.min(bm.getHeight(), Math.round(dh * DOC_DPI / 72f)));
+                    Bitmap sized = (pw == bm.getWidth() && ph == bm.getHeight()) ? bm : Bitmap.createScaledBitmap(bm, pw, ph, true);
+                    c.save();
+                    c.translate(M + (w - dw) / 2f, y);
+                    c.scale(dw / sized.getWidth(), dh / sized.getHeight());
+                    c.drawBitmap(sized, 0, 0, null);
+                    c.restore();
+                    if (sized != bm) sized.recycle();
+                    bm.recycle();
+                }
+                finishPage();
+            }
+        }
+    }
+
+    /** Resolution of document pages in the PDF report. */
+    private static final float DOC_DPI = 150f;
 
     /** Just the Sea Can Movements tab as its own PDF. */
     static void writeSeaCans(Models.Project p, String generatedBy, long generatedAt, OutputStream out) throws IOException {

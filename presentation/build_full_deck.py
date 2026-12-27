@@ -107,6 +107,19 @@ def phone(slide, file, x, y, h, caption=None, dark=False):
     """A manual screenshot in a dark rounded phone frame, with an optional caption under it."""
     w = h * 720 / 1560
     pad = 0.08
+    from PIL import Image
+    iw, ih = Image.open(os.path.join(MAN, file)).size
+    if iw > ih:
+        # A computer screenshot: keep its shape, centred in the phone's space, in a thin frame.
+        sh = w * ih / iw
+        sy = y + (h - sh) / 2
+        box(slide, x - pad, sy - pad, w + 2 * pad, sh + 2 * pad, fill=RGBColor(0x22, 0x2B, 0x38),
+            shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+        slide.shapes.add_picture(os.path.join(MAN, file), Inches(x), Inches(sy), Inches(w), Inches(sh))
+        if caption:
+            text(slide, x - 0.35, sy + sh + 0.14, w + 0.7, 0.45, caption, size=11, color=PALE if dark else GREY,
+                 align=PP_ALIGN.CENTER, italic=True)
+        return w
     box(slide, x - pad, y - pad, w + 2 * pad, h + 2 * pad, fill=RGBColor(0x22, 0x2B, 0x38),
         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
     slide.shapes.add_picture(os.path.join(MAN, file), Inches(x), Inches(y), Inches(w), Inches(h))

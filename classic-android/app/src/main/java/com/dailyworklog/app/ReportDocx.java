@@ -27,6 +27,11 @@ final class ReportDocx {
 
     interface ImageEncoder {
         Encoded encode(File f);
+
+        /** A document page for "Pages in the report" (a whole page, so it can be sharper than a photo). */
+        default Encoded encodePage(File f) {
+            return encode(f);
+        }
     }
 
     private static final long EMU_PER_INCH = 914400L;
@@ -102,6 +107,63 @@ final class ReportDocx {
                 if (!e.photos.isEmpty()) photoTable(e.photos, photoDir);
             }
         }
+        renderDocs(log, photoDir);
+    }
+
+    /** The day's documents that go with the report (names and how), then pages set to "Pages in the report". */
+    private void renderDocs(Models.DailyLog log, File photoDir) throws IOException {
+        List<Models.DayDoc> list = log.reportDocs();
+        if (list.isEmpty()) return;
+        body.append("<w:p><w:pPr><w:keepNext/><w:spacing w:before=\"360\" w:after=\"80\"/></w:pPr>");
+        run("Documents", true, 13, NAVY, null);
+        body.append("</w:p>");
+        for (Models.DayDoc d : list) para(d.title + "  (" + d.reportNote() + ")", false, 11, TEXT, 30, true, null);
+        for (Models.DayDoc d : list) {
+            if (!Models.DayDoc.PAGES.equals(d.report)) continue;
+            List<String> pics = d.pagePictures();
+            for (int i = 0; i < pics.size(); i++) {
+                // Each page picture on its own page, with the document's name on top.
+                body.append("<w:p><w:pPr><w:pageBreakBefore/><w:keepNext/><w:spacing w:before=\"0\" w:after=\"120\"/></w:pPr>");
+                run(pics.size() > 1 ? d.title + " (page " + (i + 1) + " of " + pics.size() + ")" : d.title, true, 13, NAVY, null);
+                body.append("</w:p>");
+                Encoded e = encoder.encodePage(new File(photoDir, pics.get(i)));
+                if (e == null) {
+                    para("(Document page missing)", false, 9, RED, 40, false, null);
+                    continue;
+                }
+                final float maxW = 500f, maxH = 620f;
+                float scale = Math.min(maxW / e.width, maxH / e.height);
+                pageImage(e, e.width * scale, e.height * scale);
+            }
+        }
+    }
+
+    /** A document page picture, centred, in its own paragraph. */
+    private void pageImage(Encoded e, float wPt, float hPt) throws IOException {
+        imageCount++;
+        int id = imageCount;
+        String rid = "rIdImg" + id;
+        String name = "image" + id + ".jpeg";
+        zip.putNextEntry(new ZipEntry("word/media/" + name));
+        zip.write(e.jpeg);
+        zip.closeEntry();
+        rels.append("<Relationship Id=\"").append(rid)
+                .append("\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/")
+                .append(name).append("\"/>");
+        long cx = Math.round(wPt / 72.0 * EMU_PER_INCH);
+        long cy = Math.round(hPt / 72.0 * EMU_PER_INCH);
+        body.append("<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:before=\"0\" w:after=\"0\"/></w:pPr><w:r><w:drawing>")
+                .append("<wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\">")
+                .append("<wp:extent cx=\"").append(cx).append("\" cy=\"").append(cy).append("\"/>")
+                .append("<wp:docPr id=\"").append(id).append("\" name=\"Document page ").append(id).append("\"/>")
+                .append("<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect=\"1\"/></wp:cNvGraphicFramePr>")
+                .append("<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">")
+                .append("<pic:pic><pic:nvPicPr><pic:cNvPr id=\"").append(id).append("\" name=\"").append(name).append("\"/>")
+                .append("<pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"").append(rid).append("\"/>")
+                .append("<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/>")
+                .append("<a:ext cx=\"").append(cx).append("\" cy=\"").append(cy).append("\"/></a:xfrm>")
+                .append("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>")
+                .append("</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>");
     }
 
     private void renderOvertime(Models.Project p) {

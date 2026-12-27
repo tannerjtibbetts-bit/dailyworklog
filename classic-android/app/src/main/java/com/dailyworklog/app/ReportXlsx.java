@@ -260,6 +260,19 @@ final class ReportXlsx {
                 else s.text(4, w, NUM);
             }
         }
+
+        // The day's documents that go with the report, and how each is included.
+        List<Models.DayDoc> docs = log.reportDocs();
+        if (!docs.isEmpty()) {
+            s.blank();
+            s.row().text(0, "Documents", SECTION);
+            s.header("Document", "In the report");
+            for (Models.DayDoc d : docs) {
+                s.row();
+                s.text(0, d.title, CELL);
+                s.text(1, d.reportNote(), CELL);
+            }
+        }
         s.end();
 
         StringBuilder cols = new StringBuilder("<cols>");

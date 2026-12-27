@@ -3577,7 +3577,7 @@
           "type": "steps",
           "items": [
             "Open the daily log and tap \"Documents\".",
-            "Tap the big \"+\" at the bottom.",
+            "Tap the big \"+\" at the bottom (in the classic app, tap \"+  Add a document\").",
             "Tap \"Take a photo of a document\", \"Upload a picture\" or \"Upload a file\", and take or pick it.",
             "Type a name in \"Name this document\", for example \"Hot work permit\", and tap \"Next\".",
             "Choose how it goes in the report (below)."

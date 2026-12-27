@@ -153,10 +153,10 @@ public class LogsActivity extends AppCompatActivity {
     }
 
     /** Tab ids for "Show or hide tabs"; Checklists can't be hidden. */
-    static final String[] TAB_IDS = {"notify", "links", "contacts", "overtime", "attendance", "training", "notes", "seacans"};
-    static final String[] TAB_NAMES = {"Notify", "Links", "Contacts", "Overtime", "Attendance", "Training", "Notes", "Sea Can Movements"};
-    /** Training only ever lives in the daily log, so it has no project-screen mode or pill. */
-    private static final int[] TAB_MODES = {MODE_NOTIFY, MODE_LINKS, MODE_CONTACTS, MODE_OVERTIME, MODE_ATTENDANCE, MODE_LOGS, MODE_NOTES, MODE_SEACANS};
+    static final String[] TAB_IDS = {"notify", "links", "contacts", "overtime", "attendance", "training", "daydocs", "notes", "seacans"};
+    static final String[] TAB_NAMES = {"Notify", "Links", "Contacts", "Overtime", "Attendance", "Training", "Documents (in each day)", "Notes", "Sea Can Movements"};
+    /** Training and the day's Documents only ever live in the daily log, so they have no project-screen mode or pill. */
+    private static final int[] TAB_MODES = {MODE_NOTIFY, MODE_LINKS, MODE_CONTACTS, MODE_OVERTIME, MODE_ATTENDANCE, MODE_LOGS, MODE_LOGS, MODE_NOTES, MODE_SEACANS};
 
     /** Pills per row: up to 6 tabs in rows of three, 7 as 4 + 3, 8 as 4 + 4, 9 or more in rows of three. */
     static int[] tabRowSizes(int shown) {
@@ -176,7 +176,7 @@ public class LogsActivity extends AppCompatActivity {
     /** Puts the tabs that aren't hidden into rows, in their usual order. */
     private void layoutTabs() {
         LinearLayout[] tabRows = {findViewById(R.id.tabRow1), findViewById(R.id.tabRow2), findViewById(R.id.tabRow3)};
-        TextView[] pills = {pillNotify, pillLinks, pillContacts, pillOvertime, pillAttendance, null, pillNotes, pillSeaCans};
+        TextView[] pills = {pillNotify, pillLinks, pillContacts, pillOvertime, pillAttendance, null, null, pillNotes, pillSeaCans};
         for (LinearLayout r : tabRows) {
             r.removeAllViews();
             // Line the bubbles up by their edges, not by their text: tabs whose text shrinks to fit would
@@ -186,7 +186,7 @@ public class LogsActivity extends AppCompatActivity {
         List<TextView> shown = new ArrayList<>();
         shown.add(pillLogs);
         for (int i = 0; i < TAB_IDS.length; i++) {
-            // Overtime, Attendance and Training live in each daily log; hiding them there still works.
+            // Overtime, Attendance, Training and Documents live in each daily log; hiding them there still works.
             boolean hidden = store.hiddenTabs.contains(TAB_IDS[i]) || isDaySheet(TAB_IDS[i]);
             if (!hidden) shown.add(pills[i]);
             if (hidden && mode == TAB_MODES[i]) mode = MODE_LOGS;
@@ -206,12 +206,12 @@ public class LogsActivity extends AppCompatActivity {
         for (int r = 1; r < tabRows.length; r++) tabRows[r].setVisibility(tabRows[r].getChildCount() == 0 ? View.GONE : View.VISIBLE);
     }
 
-    /** The "tabs" that live inside each daily log (Overtime, Attendance and Training), not on the project screen. */
+    /** The "tabs" that live inside each daily log (Overtime, Attendance, Training and Documents), not on the project screen. */
     static boolean isDaySheet(String tabId) {
-        return "overtime".equals(tabId) || "attendance".equals(tabId) || "training".equals(tabId);
+        return "overtime".equals(tabId) || "attendance".equals(tabId) || "training".equals(tabId) || "daydocs".equals(tabId);
     }
 
-    /** Whether a day's Overtime, Attendance or Training button is shown (they can be hidden like tabs). */
+    /** Whether a day's Overtime, Attendance, Training or Documents button is shown (they can be hidden like tabs). */
     static boolean daySheetShown(Store store, String tabId) {
         return !store.hiddenTabs.contains(tabId);
     }

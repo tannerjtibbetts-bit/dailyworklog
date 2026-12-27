@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * A daily log's own Overtime, Attendance or Training sheet. Each day keeps its own copy (made from the day before
- * when the day is started), so an old day's report shows what was entered on that day.
+ * when the day is started), so an old day's report shows what was entered on that day. Also the day's Documents.
  */
 public class DaySheetActivity extends FormScreen {
     private Models.Project project;
@@ -27,12 +27,22 @@ public class DaySheetActivity extends FormScreen {
     private androidx.activity.result.ActivityResultLauncher<android.net.Uri> trainCamera;
     private androidx.activity.result.ActivityResultLauncher<String> trainGallery;
     private String pendingPhoto;
+    /** The day's Documents instead (the "documents" extra). */
+    private boolean documents;
+    /** Documents: a photo taken with the camera, a picture from the gallery, or any file. */
+    private androidx.activity.result.ActivityResultLauncher<android.net.Uri> docCamera;
+    private androidx.activity.result.ActivityResultLauncher<String> docPicture;
+    private androidx.activity.result.ActivityResultLauncher<String[]> docFile;
+    private String pendingDoc;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         exporter = new ExportHelper(this);
-        if (savedInstanceState != null) pendingPhoto = savedInstanceState.getString("pendingPhoto");
+        if (savedInstanceState != null) {
+            pendingPhoto = savedInstanceState.getString("pendingPhoto");
+            pendingDoc = savedInstanceState.getString("pendingDoc");
+        }
         trainCamera = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.TakePicture(), ok -> {
             if (pendingPhoto == null) return;
             File f = store.photoFile(pendingPhoto);
@@ -59,6 +69,7 @@ public class DaySheetActivity extends FormScreen {
                 });
             });
         });
+        registerDocPickers();
         project = store.project(getIntent().getStringExtra("project"));
         log = project == null ? null : project.findLog(getIntent().getStringExtra("log"));
         if (log == null) {
@@ -67,7 +78,9 @@ public class DaySheetActivity extends FormScreen {
         }
         overtime = getIntent().getBooleanExtra("overtime", true);
         training = getIntent().getBooleanExtra("training", false);
-        if (training) overtime = false;
+        documents = getIntent().getBooleanExtra("documents", false);
+        if (training || documents) overtime = false;
+        if (documents) training = false;
         if (log.overtime == null || log.attendance == null || log.training == null) {
             project.ensureSheets(log);  // a day from before sheets moved into the day
             store.save();
@@ -84,6 +97,7 @@ public class DaySheetActivity extends FormScreen {
     protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         out.putString("pendingPhoto", pendingPhoto);
+        out.putString("pendingDoc", pendingDoc);
     }
 
     @Override
@@ -93,11 +107,12 @@ public class DaySheetActivity extends FormScreen {
     }
 
     private String title() {
-        return training ? "Training" : overtime ? "Overtime" : "Attendance";
+        return documents ? "Documents" : training ? "Training" : overtime ? "Overtime" : "Attendance";
     }
 
     private void render() {
-        if (training) TrainingPane.render(this, store, project, log, body);
+        if (documents) DayDocsPane.render(this, store, log, body);
+        else if (training) TrainingPane.render(this, store, project, log, body);
         else if (overtime) OvertimePane.render(this, store, project, log, body);
         else AttendancePane.render(this, store, project, log, body);
     }
@@ -115,6 +130,92 @@ public class DaySheetActivity extends FormScreen {
         if (training) exporter.exportTraining(project, log, excel);
         else if (overtime) exporter.exportOvertime(project, log, excel);
         else exporter.exportAttendance(project, log, excel);
+    }
+
+    /** Documents: the camera, gallery and file pickers. Must run in onCreate. */
+    private void registerDocPickers() {
+        docCamera = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.TakePicture(), ok -> {
+            String name = pendingDoc;
+            pendingDoc = null;
+            if (name == null) return;
+            File f = store.photoFile(name);
+            if (!Boolean.TRUE.equals(ok) || !f.exists() || f.length() == 0) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+                return;
+            }
+            PhotoUtil.BG.execute(() -> {
+                PhotoUtil.normalize(f);
+                runOnUiThread(() -> CropView.show(this, f, () -> newDocument(name, "")));
+            });
+        });
+        docPicture = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+            if (uri == null) return;
+            String name = Store.newDocFile("jpg");
+            File f = store.photoFile(name);
+            PhotoUtil.BG.execute(() -> {
+                boolean ok = PhotoUtil.copyFrom(this, uri, f);  // upright and a sensible size, like other photos
+                runOnUiThread(() -> {
+                    if (ok) newDocument(name, "");
+                    else {
+                        //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+                        Toast.makeText(this, "Couldn't open that picture", Toast.LENGTH_LONG).show();
+                    }
+                });
+            });
+        });
+        docFile = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri == null) return;
+            String original = Docs.displayName(this, uri);
+            PhotoUtil.BG.execute(() -> {
+                String name = Docs.copyIn(this, store, uri, original);
+                runOnUiThread(() -> {
+                    if (name == null) {
+                        Toast.makeText(this, "Couldn't copy that file", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    newDocument(name, Docs.withoutExtension(original));
+                });
+            });
+        });
+    }
+
+    private void newDocument(String file, String suggested) {
+        if (isFinishing() || log == null) {
+            Docs.deleteFiles(store, Collections.singletonList(file));
+            return;
+        }
+        DayDocsPane.nameNew(this, store, log, file, suggested, this::render);
+    }
+
+    /** The Documents pane's "+  Add a document": take a photo, upload a picture or upload a file. */
+    void addDocument() {
+        List<Ui.SheetItem> items = new ArrayList<>();
+        items.add(new Ui.SheetItem(R.drawable.ic_camera, "Take a photo of a document", () -> {
+            pendingDoc = Store.newDocFile("jpg");
+            try {
+                docCamera.launch(FileProvider.getUriForFile(this, getPackageName() + ".files", store.photoFile(pendingDoc)));
+            } catch (ActivityNotFoundException e) {
+                pendingDoc = null;
+                Toast.makeText(this, "No camera app on this phone", Toast.LENGTH_LONG).show();
+            }
+        }));
+        items.add(new Ui.SheetItem(R.drawable.ic_gallery, "Upload a picture", () -> {
+            try {
+                docPicture.launch("image/*");
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "No gallery app found", Toast.LENGTH_LONG).show();
+            }
+        }));
+        items.add(new Ui.SheetItem(R.drawable.ic_folder, "Upload a file", () -> {
+            try {
+                docFile.launch(new String[]{"*/*"});
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "No app on this phone can pick a file", Toast.LENGTH_LONG).show();
+            }
+        }));
+        Ui.menu(this, null, items);
     }
 
     /** The Training sheet's "Read a photo of the list": take a photo or choose one, then read its rows. */
