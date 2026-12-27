@@ -28,7 +28,7 @@ import 'documents_screen.dart';
 import 'seacan_pane.dart';
 import 'projects_screen.dart' show AddPill;
 
-enum ProjectTab { checklists, notify, links, contacts, overtime, attendance, training, notes, seaCans }
+enum ProjectTab { checklists, notify, links, contacts, overtime, attendance, training, documents, notes, seaCans }
 
 const _tabLabels = {
   ProjectTab.checklists: 'Checklists',
@@ -38,6 +38,7 @@ const _tabLabels = {
   ProjectTab.overtime: 'Overtime',
   ProjectTab.attendance: 'Attendance',
   ProjectTab.training: 'Training',
+  ProjectTab.documents: 'Documents (in each day)',
   ProjectTab.notes: 'Notes',
   ProjectTab.seaCans: 'Sea Can Movements',
 };
@@ -50,6 +51,7 @@ const tabIds = {
   ProjectTab.overtime: 'overtime',
   ProjectTab.attendance: 'attendance',
   ProjectTab.training: 'training',
+  ProjectTab.documents: 'daydocs',
   ProjectTab.notes: 'notes',
   ProjectTab.seaCans: 'seacans',
 };
@@ -63,7 +65,7 @@ List<ProjectTab> visibleTabs(Set<String> hidden) => [
 ];
 
 /// The "tabs" that live inside each daily log.
-const daySheetTabs = {ProjectTab.overtime, ProjectTab.attendance, ProjectTab.training};
+const daySheetTabs = {ProjectTab.overtime, ProjectTab.attendance, ProjectTab.training, ProjectTab.documents};
 
 /// Whether the day's Overtime or Attendance button is shown (they can be hidden like tabs).
 bool daySheetShown(ProjectTab t) => !Store.instance.hiddenTabs.contains(tabIds[t]);

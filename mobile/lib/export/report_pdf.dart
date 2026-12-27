@@ -213,7 +213,46 @@ class ReportPdf {
     _drawAttendance(p, false);
     _drawTraining(p, log.date, false);
     _drawSeaCans(p, false);
+    _drawDocs(log);
     _finishPage();
+    _drawDocPages(log);
+  }
+
+  /// The day's documents that go with the report: each name, and how it's included.
+  void _drawDocs(DailyLog log) {
+    final list = log.docs.where((d) => d.inReport).toList();
+    if (list.isEmpty) return;
+    const w = _w - 2 * _m;
+    _ensure(60);
+    _y += 6;
+    _text('Documents', _heading, _m, w, 8);
+    for (final d in list) {
+      _ensure(24);
+      _text('${d.title}  (${d.reportNote()})', _body, _m + _indent, w - _indent, 4);
+    }
+  }
+
+  /// Pages of documents set to "Pages in the report", one page each at the end, with the name on top.
+  void _drawDocPages(DailyLog log) {
+    for (final d in log.docs.where((d) => d.report == DayDoc.pages)) {
+      final pics = d.pagePictures.isEmpty && d.kind == DayDoc.photo ? [d.fileName] : d.pagePictures;
+      for (var i = 0; i < pics.length; i++) {
+        _newPage();
+        const w = _w - 2 * _m;
+        _text(pics.length > 1 ? '${d.title} (page ${i + 1} of ${pics.length})' : d.title, _heading, _m, w, 8);
+        final boxH = _h - _m - 30 - _y;
+        final e = PhotoLayout.encode(File('$_photoDir/${pics[i]}'), (w * 150 / 72).round(), (boxH * 150 / 72).round());
+        if (e == null) {
+          _text('(Document page missing)', _smallRed, _m, w, 4);
+        } else {
+          final scale = math.min(w / e.width, boxH / e.height);
+          final dw = e.width * scale, dh = e.height * scale;
+          final im = PdfImage.jpeg(_doc, image: e.jpeg, orientation: PdfImageOrientation.topLeft);
+          _g!.drawImage(im, _m + (w - dw) / 2, _h - (_y + dh), dw, dh);
+        }
+        _finishPage();
+      }
+    }
   }
 
   /// Weekend overtime table. In the daily report only when ticked; force draws it regardless.

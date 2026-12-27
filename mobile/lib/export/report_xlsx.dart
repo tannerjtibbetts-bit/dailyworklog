@@ -166,6 +166,15 @@ class ReportXlsx {
         ]);
       }
     }
+    final docs = log.docs.where((d) => d.inReport).toList();
+    if (docs.isNotEmpty) {
+      b.skip();
+      b.row(['Documents'], _section);
+      b.row(const ['Document', 'In the report'], _head);
+      for (final d in docs) {
+        b.cells([_c(d.title, _cell), _c(d.reportNote(), _cell)]);
+      }
+    }
     return _zip(b.xml());
   }
 

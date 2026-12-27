@@ -8,6 +8,7 @@ import '../export/export.dart';
 import '../ui/common.dart';
 import '../ui/theme.dart';
 import 'attendance_pane.dart';
+import 'day_docs_pane.dart';
 import 'note_screen.dart' show SmallTopBar;
 import 'overtime_pane.dart';
 import 'training_pane.dart';
@@ -21,15 +22,19 @@ class DaySheetScreen extends StatefulWidget {
   /// The Training sheet instead.
   final bool training;
 
+  /// The day's Documents instead.
+  final bool documents;
+
   const DaySheetScreen({
     super.key,
     required this.projectId,
     required this.logId,
     this.overtime = false,
     this.training = false,
+    this.documents = false,
   });
 
-  String get _title => training ? 'Training' : overtime ? 'Overtime' : 'Attendance';
+  String get _title => documents ? 'Documents' : training ? 'Training' : overtime ? 'Overtime' : 'Attendance';
 
   @override
   State<DaySheetScreen> createState() => _DaySheetScreenState();
@@ -78,7 +83,9 @@ class _DaySheetScreenState extends State<DaySheetScreen> {
           child: Column(children: [
             SmallTopBar(l.displayTitle(), widget._title),
             Expanded(
-              child: widget.training
+              child: widget.documents
+                  ? DayDocsPane(log: l)
+                  : widget.training
                   ? TrainingPane(project: p, sheet: l.training!, onExport: () => _export(p, l))
                   : widget.overtime
                   ? OvertimePane(project: p, sheet: l.overtime!, onExport: () => _export(p, l))

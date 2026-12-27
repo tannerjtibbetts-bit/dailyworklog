@@ -110,6 +110,63 @@ class ReportDocx {
         if (e.photos.isNotEmpty) _photoTable(e.photos, photoDir);
       }
     }
+    _renderDocs(log, photoDir);
+  }
+
+  /// The day's documents that go with the report (names and how), then pages set to "Pages in the report".
+  void _renderDocs(DailyLog log, String photoDir) {
+    final list = log.docs.where((d) => d.inReport).toList();
+    if (list.isEmpty) return;
+    _body.write('<w:p><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="80"/></w:pPr>');
+    _run('Documents', true, 13, _navy);
+    _body.write('</w:p>');
+    for (final d in list) {
+      _para('${d.title}  (${d.reportNote()})', false, 11, _text, 30, true);
+    }
+    for (final d in list.where((d) => d.report == DayDoc.pages)) {
+      final pics = d.pagePictures.isEmpty && d.kind == DayDoc.photo ? [d.fileName] : d.pagePictures;
+      for (var i = 0; i < pics.length; i++) {
+        _body.write('<w:p><w:pPr><w:pageBreakBefore/><w:keepNext/><w:spacing w:before="0" w:after="120"/></w:pPr>');
+        _run(pics.length > 1 ? '${d.title} (page ${i + 1} of ${pics.length})' : d.title, true, 13, _navy);
+        _body.write('</w:p>');
+        const maxW = 500.0, maxH = 620.0;
+        final e = PhotoLayout.encode(File('$photoDir/${pics[i]}'), (maxW * 150 / 72).round(), (maxH * 150 / 72).round());
+        if (e == null) {
+          _para('(Document page missing)', false, 9, _red, 40, false);
+          continue;
+        }
+        final scale = math.min(maxW / e.width, maxH / e.height);
+        _inlineImage(e, e.width * scale, e.height * scale, 'Document page');
+      }
+    }
+  }
+
+  void _inlineImage(Encoded e, double wPt, double hPt, String label) {
+    _imageCount++;
+    final id = _imageCount;
+    final rid = 'rIdImg$id';
+    final name = 'image$id.jpeg';
+    _media.addFile(ArchiveFile.bytes('word/media/$name', e.jpeg));
+    _rels.write(
+      '<Relationship Id="$rid" '
+      'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/$name"/>',
+    );
+    final cx = (wPt / 72.0 * _emuPerInch).round();
+    final cy = (hPt / 72.0 * _emuPerInch).round();
+    _body.write(
+      '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:drawing>'
+      '<wp:inline distT="0" distB="0" distL="0" distR="0">'
+      '<wp:extent cx="$cx" cy="$cy"/>'
+      '<wp:docPr id="$id" name="$label $id"/>'
+      '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+      '<pic:pic><pic:nvPicPr><pic:cNvPr id="$id" name="$name"/>'
+      '<pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="$rid"/>'
+      '<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/>'
+      '<a:ext cx="$cx" cy="$cy"/></a:xfrm>'
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+      '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>',
+    );
   }
 
   void _renderOvertime(Project p) {

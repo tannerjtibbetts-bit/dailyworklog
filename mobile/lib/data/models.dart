@@ -348,6 +348,9 @@ class DailyLog {
   /// This day's training sheet (who has done which course), copied from the day before.
   Training? training;
 
+  /// Documents added to this day (the day's Documents button), each with how it goes in the report.
+  List<DayDoc> docs = [];
+
   Extra? findExtra(String refId) {
     for (final e in extras) {
       if (e.refId == refId) return e;
@@ -390,6 +393,7 @@ class DailyLog {
         if (overtime != null) 'overtime': overtime!.toJson(),
         if (attendance != null) 'attendance': attendance!.toJson(),
         if (training != null) 'training': training!.toJson(),
+        if (docs.isNotEmpty) 'docs': [for (final d in docs) d.toJson()],
       };
 
   static DailyLog fromJson(Map<String, dynamic> o) => DailyLog()
@@ -402,7 +406,62 @@ class DailyLog {
     ..createdAt = _i(o, 'createdAt')
     ..crew = _strings(o['crew'])
     ..tasks = _objects(o['tasks'], Task.fromJson)
-    ..extras = _objects(o['extras'], Extra.fromJson);
+    ..extras = _objects(o['extras'], Extra.fromJson)
+    ..docs = _objects(o['docs'], DayDoc.fromJson);
+}
+
+/// A document added to one day (a photo, PDF, Word, Excel or other file), named as you like, and how it
+/// goes with that day's report: [none], [name] (just listed), [pages] (its pages added to the end of the
+/// PDF and Word report; photos and PDFs only) or [file] (sent as its own file with the report, and listed).
+class DayDoc {
+  static const none = 'none', name = 'name', pages = 'pages', file = 'file';
+  static const photo = 'photo', pdf = 'pdf', docx = 'docx', xlsx = 'xlsx', other = 'other';
+
+  String id = newId();
+  String title = '';
+
+  /// The file, in the photos folder.
+  String fileName = '';
+  String kind = other;
+  int addedAt = nowMs();
+  String by = '';
+  String report = name;
+
+  /// The page pictures put in the report: the photo itself, or a PDF's pages (made when [pages] is picked).
+  List<String> pagePictures = [];
+
+  /// Photos and PDFs can go in as pages; other files can't be drawn.
+  bool get canBePages => kind == photo || kind == pdf;
+
+  bool get inReport => report != none;
+
+  /// What the report says about it, after the name.
+  String reportNote() => switch (report) {
+        pages => 'pages added at the end of this report',
+        file => 'sent as a separate file with this report',
+        _ => 'listed only',
+      };
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'file': fileName,
+        'kind': kind,
+        'addedAt': addedAt,
+        'by': by,
+        'report': report,
+        'pages': pagePictures,
+      };
+
+  static DayDoc fromJson(Map<String, dynamic> o) => DayDoc()
+    ..id = _s(o, 'id', newId())
+    ..title = _s(o, 'title')
+    ..fileName = _s(o, 'file')
+    ..kind = _s(o, 'kind', other)
+    ..addedAt = _i(o, 'addedAt')
+    ..by = _s(o, 'by')
+    ..report = _s(o, 'report', name)
+    ..pagePictures = _strings(o['pages']);
 }
 
 class Template {

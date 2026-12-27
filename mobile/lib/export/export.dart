@@ -57,7 +57,7 @@ class Export {
             await _sendEmail(context, f, project, log);
           },
         ),
-      SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
+      SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime, extra: separateFiles(log))),
       SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
@@ -341,6 +341,33 @@ class Export {
 
   // ----- sending -----
 
+  /// Copies of [files] under their document names (the saved files have made-up names), so the email shows
+  /// "Lifting plan.pdf".
+  static Future<List<XFile>> _named(List<XFile> files) async {
+    final dir = Directory('${(await getTemporaryDirectory()).path}/exports/docs');
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+      await dir.create(recursive: true);
+    } catch (_) {}
+    final out = <XFile>[];
+    final used = <String>{};
+    for (final x in files) {
+      var name = x.name.isEmpty ? x.path.split(Platform.pathSeparator).last : x.name;
+      var n = 2;
+      final dot = name.lastIndexOf('.');
+      while (!used.add(name.toLowerCase())) {
+        name = dot < 0 ? '${x.name} ($n)' : '${x.name.substring(0, dot)} ($n)${x.name.substring(dot)}';
+        n++;
+      }
+      try {
+        out.add(XFile((await File(x.path).copy('${dir.path}/$name')).path));
+      } catch (_) {
+        out.add(x);
+      }
+    }
+    return out;
+  }
+
   static String _name(File f) => f.uri.pathSegments.last;
 
   static Rect? _origin(BuildContext context) {
@@ -350,11 +377,31 @@ class Export {
     return null;
   }
 
-  static Future<void> _share(BuildContext context, File f, String mime) async {
+  /// The day's documents set to "Separate file", to send along with its report.
+  static List<XFile> separateFiles(DailyLog log) => [
+    for (final d in log.docs)
+      if (d.report == DayDoc.file && Store.instance.photoFile(d.fileName).existsSync())
+        XFile(Store.instance.photoFile(d.fileName).path, name: docFileName(d)),
+  ];
+
+  /// "Lifting plan.pdf": the document's name with its file's ending.
+  static String docFileName(DayDoc d) {
+    final dot = d.fileName.lastIndexOf('.');
+    final ext = dot < 0 ? '' : d.fileName.substring(dot);
+    var title = d.title.trim().isEmpty ? 'Document' : d.title.trim();
+    if (ext.isNotEmpty && title.toLowerCase().endsWith(ext.toLowerCase())) {
+      title = title.substring(0, title.length - ext.length);
+    }
+    return '${Fmt.fileSafe(title)}$ext';
+  }
+
+  static Future<void> _share(BuildContext context, File f, String mime, {List<XFile> extra = const []}) async {
+    if (extra.isNotEmpty) extra = await _named(extra);
+    if (!context.mounted) return;
     try {
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(f.path, mimeType: mime)],
+          files: [XFile(f.path, mimeType: mime), ...extra],
           subject: _name(f).replaceFirst(RegExp(r'\.[a-z]+$'), ''),
           sharePositionOrigin: _origin(context),
         ),
@@ -373,7 +420,7 @@ class Export {
     try {
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(f.path, mimeType: pdf)],
+          files: [XFile(f.path, mimeType: pdf), ...await _named(separateFiles(log))],
           subject: emailSubject(p, log),
           text: 'To: $to\n\n${emailBody(p, log, Store.instance.me())}',
           sharePositionOrigin: context.mounted ? _origin(context) : null,

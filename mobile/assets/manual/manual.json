@@ -775,7 +775,7 @@
         },
         {
           "type": "tip",
-          "text": "Overtime, Attendance and Training are not project tabs. They are inside each daily log, so every day keeps its own. Open a daily log and tap \"Overtime\", \"Attendance\" or \"Training\"."
+          "text": "Overtime, Attendance, Training and the day's Documents are not project tabs. They are inside each daily log, so every day keeps its own. Open a daily log and tap \"Overtime\", \"Attendance\", \"Training\" or \"Documents\"."
         },
         {
           "type": "text",
@@ -3542,6 +3542,89 @@
       ]
     },
     {
+      "id": "day-documents",
+      "title": "Documents in a day: attach files to the report",
+      "group": "Tabs",
+      "summary": "Each daily log has a Documents button. Add a file, picture or photo, name it, and choose how it goes with that day's report.",
+      "keywords": [
+        "documents",
+        "day documents",
+        "attach",
+        "attachment",
+        "upload",
+        "upload a file",
+        "upload a picture",
+        "report",
+        "separate file",
+        "pages",
+        "name only",
+        "permit",
+        "pdf"
+      ],
+      "newAppOnly": false,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Next to Overtime, Attendance and Training, each daily log has a \"Documents\" button. Documents you add there belong to that day, and you choose how each one goes with the day's report."
+        },
+        {
+          "type": "image",
+          "file": "day_docs_button.png",
+          "caption": "The Documents button in a daily log"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the daily log and tap \"Documents\".",
+            "Tap the big \"+\" at the bottom.",
+            "Tap \"Take a photo of a document\", \"Upload a picture\" or \"Upload a file\", and take or pick it.",
+            "Type a name in \"Name this document\", for example \"Hot work permit\", and tap \"Next\".",
+            "Choose how it goes in the report (below)."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "day_docs_choice.png",
+          "caption": "Choosing how a document goes in the report"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "\"Not in the report\": kept here only.",
+            "\"Name only\": the report lists its name under \"Documents\".",
+            "\"Pages in the report\": its pages are added at the end of the PDF and Word report, one page each, with the name on top. Only photos and PDFs can do this.",
+            "\"Separate file\": the file is sent as its own attachment when you tap \"Share or email\" or \"Email report\", under the name you gave it. Its name is listed in the report too."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "day_docs.png",
+          "caption": "A day's documents"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "To change the choice later, tap \"In the report: …\" under the document.",
+            "Tap a document to open it. Tap ⋮ (or press and hold) for \"Open\", \"In the report…\", \"Rename\", \"Share\" and \"Delete document\".",
+            "The Documents button shows how many documents the day has and how many are in the report.",
+            "The Excel report lists the documents and how each is included.",
+            "These are different from the \"Documents\" on the Links tab, which are shared by every project and never go in a report."
+          ]
+        },
+        {
+          "type": "see",
+          "id": "whats-in-the-report",
+          "text": "Related: What goes in the report"
+        },
+        {
+          "type": "see",
+          "id": "documents",
+          "text": "Related: Documents on the Links tab"
+        }
+      ]
+    },
+    {
       "id": "notes-tab",
       "title": "Notes: writing and deleting notes",
       "group": "Tabs",
@@ -3917,6 +4000,10 @@
         },
         {
           "type": "text",
+          "text": "Documents in that day set to \"Separate file\" are attached to the email too."
+        },
+        {
+          "type": "text",
           "text": "The subject is the checklist name and project. The message says how many fields were completed and \"Report attached.\""
         },
         {
@@ -3953,7 +4040,8 @@
         "also today",
         "overtime",
         "attendance",
-        "pdf"
+        "pdf",
+        "documents"
       ],
       "newAppOnly": false,
       "classicOnly": false,
@@ -3975,7 +4063,8 @@
             "The sea can list, after the fields, only when \"Include in my reports (PDF, Word and email)\" is ticked on the Sea Can Movements tab. It shows the sea cans that have a number, with Moves, Can #, From location and Current location.",
             "\"Also today\": only the items you ticked, with the time and any photos.",
             "\"Weekend overtime\": the table and notes, only when \"Include in my reports\" is ticked on the Overtime tab.",
-            "\"Attendance\" with the date: each person's answer and comment, and the count of each answer, only when \"Include in my reports\" is ticked on the Attendance tab."
+            "\"Attendance\" with the date: each person's answer and comment, and the count of each answer, only when \"Include in my reports\" is ticked on the Attendance tab.",
+            "\"Documents\": the day's documents that aren't set to \"Not in the report\", each with how it's included. Documents set to \"Pages in the report\" are added as pages at the very end."
           ]
         },
         {
