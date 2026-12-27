@@ -1,6 +1,6 @@
 # "Live sharing" (parked idea, not built yet)
 
-Tanner's name for it: **live sharing** (sharing between devices). Raised 2026-12-27; he said park it.
+Tanner's name for it: **live sharing** (sharing between devices). Raised 2026-12-27; parked, then picked up again the same day.
 
 ## What he wants
 Information entered on one device shows up on the others: iPhones, Android phones (Samsung included) and
@@ -20,3 +20,12 @@ the Windows and Mac computer versions, all on the same projects.
 - The classic Android (Termux) app is separate code: it would need the sharing built again, or the crew
   moves to the new app for this.
 - Size: the biggest change so far.
+
+## Decided (2026-12-27)
+- Shared projects: people work together on the same projects and share the data (logs, fields, notes,
+  photos, attendance, overtime, training, documents, sea cans, yearly report).
+- Contacts stay private on each person's own device (Contacts tab, crew phone numbers, Employee/BP/DISN
+  numbers). The one exception: when a crew member is assigned to a field or task, others can see the
+  assigned person's name on it.
+- New app only (iPhone, Android, Windows, Mac), all exactly the same. The classic Termux app stays separate
+  for now: it is Tanner's master copy, no sharing in it.
