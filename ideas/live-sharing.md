@@ -29,3 +29,6 @@ the Windows and Mac computer versions, all on the same projects.
   assigned person's name on it.
 - New app only (iPhone, Android, Windows, Mac), all exactly the same. The classic Termux app stays separate
   for now: it is Tanner's master copy, no sharing in it.
+- Joining: every shared project has its own unique join code. Anyone given the code can join that project
+  (and only that project). Proposed: the person who shared it can make a new code (the old one stops
+  working) and remove people.
