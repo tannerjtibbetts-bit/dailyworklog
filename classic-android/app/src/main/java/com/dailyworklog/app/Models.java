@@ -1779,6 +1779,72 @@ public final class Models {
         }
     }
 
+    /** An overtime day added by hand on the Yearly Report tab: the date and how many people worked. */
+    public static class OvertimeDay {
+        public String date = "";
+        public int people;
+        public String note = "";
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject();
+            o.put("date", date);
+            o.put("people", people);
+            if (!note.isEmpty()) o.put("note", note);
+            return o;
+        }
+
+        static OvertimeDay fromJson(JSONObject o) {
+            OvertimeDay d = new OvertimeDay();
+            d.date = o.optString("date", "");
+            d.people = o.optInt("people", 0);
+            d.note = o.optString("note", "");
+            return d;
+        }
+    }
+
+    /** The Yearly Report tab: which sections go in, and overtime days added by hand. */
+    public static class YearSettings {
+        public boolean overtime = true, attendance = true, training = true;
+        public List<OvertimeDay> extraOvertime = new ArrayList<>();
+
+        /** All ticked and nothing added: not written to the file. */
+        public boolean isDefault() {
+            return overtime && attendance && training && extraOvertime.isEmpty();
+        }
+
+        JSONObject toJson() throws JSONException {
+            JSONObject o = new JSONObject();
+            o.put("overtime", overtime);
+            o.put("attendance", attendance);
+            o.put("training", training);
+            JSONArray a = new JSONArray();
+            for (OvertimeDay d : extraOvertime) a.put(d.toJson());
+            o.put("extraOvertime", a);
+            return o;
+        }
+
+        /** Missing or unknown values are the defaults (all ticked, no days added). */
+        static YearSettings fromJson(JSONObject o) {
+            YearSettings y = new YearSettings();
+            if (o == null) return y;
+            y.overtime = bool(o.opt("overtime"));
+            y.attendance = bool(o.opt("attendance"));
+            y.training = bool(o.opt("training"));
+            JSONArray a = o.optJSONArray("extraOvertime");
+            if (a != null) {
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject d = a.optJSONObject(i);
+                    if (d != null) y.extraOvertime.add(OvertimeDay.fromJson(d));
+                }
+            }
+            return y;
+        }
+
+        private static boolean bool(Object v) {
+            return v instanceof Boolean ? (Boolean) v : true;
+        }
+    }
+
     public static class Project {
         public String id = newId();
         public String name = "";
@@ -1900,6 +1966,8 @@ public final class Models {
         public List<SeaCanMove> seaCans = new ArrayList<>();
         /** Print the sea can list on the daily report. */
         public boolean seaCanInclude;
+        /** Yearly Report tab settings (saved as "yearReport", only when changed from the defaults). */
+        public YearSettings year = new YearSettings();
 
         /** Sea cans that have a number, in order (what exports and reports show). */
         public List<SeaCanMove> filledSeaCans() {
@@ -2309,6 +2377,7 @@ public final class Models {
             for (SeaCanMove m : seaCans) sc.put(m.toJson());
             o.put("seaCans", sc);
             o.put("seaCanInclude", seaCanInclude);
+            if (!year.isDefault()) o.put("yearReport", year.toJson());
             return o;
         }
 
@@ -2397,6 +2466,7 @@ public final class Models {
                 }
             }
             p.seaCanInclude = o.optBoolean("seaCanInclude", false);
+            p.year = YearSettings.fromJson(o.optJSONObject("yearReport"));
             JSONArray sc = o.optJSONArray("seaCans");
             if (sc != null) {
                 for (int i = 0; i < sc.length(); i++) {

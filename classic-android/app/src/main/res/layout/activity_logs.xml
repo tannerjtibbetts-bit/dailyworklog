@@ -209,6 +209,22 @@
                 android:paddingEnd="8dp"
                 android:text="Sea Can Movements"
                 android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/pillYearly"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1.3"
+                android:layout_marginStart="4dp"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="10sp"
+                app:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="Yearly Report"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout

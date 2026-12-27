@@ -106,6 +106,20 @@ final class ExportHelper {
                 f -> offer(f, excel ? XLSX : PDF, excel ? saveXlsx : savePdf));
     }
 
+    /** The Yearly Report tab for a period (a year, month or week), as a PDF or an Excel workbook, then Share / Open / Save to phone. */
+    void exportYear(Models.Project p, YearReport.Period period, boolean excel) {
+        Store store = Store.get(activity);
+        final String by = store.me();
+        final long at = System.currentTimeMillis();
+        String name = Fmt.fileSafe(period.title() + (p.name.isEmpty() ? "" : " " + p.name)) + (excel ? ".xlsx" : ".pdf");
+        buildFile(excel ? "Building Excel sheet\u2026" : "Building PDF\u2026", name,
+                os -> {
+                    if (excel) YearXlsx.write(p, period, by, at, os);
+                    else ReportPdf.writeYear(p, period, by, at, os);
+                },
+                f -> offer(f, excel ? XLSX : PDF, excel ? saveXlsx : savePdf));
+    }
+
     /** Just the Sea Can Movements tab: format is "pdf", "xlsx", "csv" or "docx". */
     void exportSeaCans(Models.Project p, String format) {
         Store store = Store.get(activity);

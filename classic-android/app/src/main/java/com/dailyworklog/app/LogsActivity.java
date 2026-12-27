@@ -39,7 +39,7 @@ import java.util.Locale;
 public class LogsActivity extends AppCompatActivity {
     private Store store;
     private Models.Project project;
-    private static final int MODE_LOGS = 0, MODE_TEMPLATES = 1, MODE_LINKS = 2, MODE_NOTIFY = 3, MODE_OVERTIME = 4, MODE_NOTES = 5, MODE_SEACANS = 6, MODE_ATTENDANCE = 7, MODE_CONTACTS = 8;
+    private static final int MODE_LOGS = 0, MODE_TEMPLATES = 1, MODE_LINKS = 2, MODE_NOTIFY = 3, MODE_OVERTIME = 4, MODE_NOTES = 5, MODE_SEACANS = 6, MODE_ATTENDANCE = 7, MODE_CONTACTS = 8, MODE_YEARLY = 9;
     private static final int TYPE_CARD = 0, TYPE_LINK = 1, TYPE_NOTICE = 2, TYPE_NOTE = 3, TYPE_CONTACT = 4, TYPE_REPORT_CARDS = 5, TYPE_HEADING = 6, TYPE_DOC = 7;
     private int mode = MODE_LOGS;
     /** Asking for calendar access for a link's reminder: that link's id. */
@@ -59,9 +59,11 @@ public class LogsActivity extends AppCompatActivity {
         }
     }
     private RowAdapter adapter;
-    private TextView empty, title, location, pillLogs, pillOvertime, pillAttendance, pillLinks, pillNotify, pillNotes, pillSeaCans, pillContacts;
+    private TextView empty, title, location, pillLogs, pillOvertime, pillAttendance, pillLinks, pillNotify, pillNotes, pillSeaCans, pillContacts, pillYearly;
     private EditText search;
     private ExportHelper exporter;
+    /** The Yearly Report tab (keeps the year picked while the project is open). */
+    private YearPane yearPane;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +96,7 @@ public class LogsActivity extends AppCompatActivity {
         pillOvertime = findViewById(R.id.pillOvertime);
         pillAttendance = findViewById(R.id.pillAttendance);
         pillSeaCans = findViewById(R.id.pillSeaCans);
+        pillYearly = findViewById(R.id.pillYearly);
         pillLinks = findViewById(R.id.pillLinks);
         pillNotify = findViewById(R.id.pillNotify);
         pillNotes = findViewById(R.id.pillNotes);
@@ -120,6 +123,7 @@ public class LogsActivity extends AppCompatActivity {
         pillOvertime.setOnClickListener(v -> setMode(MODE_OVERTIME));
         pillAttendance.setOnClickListener(v -> setMode(MODE_ATTENDANCE));
         pillSeaCans.setOnClickListener(v -> setMode(MODE_SEACANS));
+        pillYearly.setOnClickListener(v -> setMode(MODE_YEARLY));
         pillLinks.setOnClickListener(v -> setMode(MODE_LINKS));
         pillNotify.setOnClickListener(v -> setMode(MODE_NOTIFY));
         pillNotes.setOnClickListener(v -> setMode(MODE_NOTES));
@@ -153,10 +157,10 @@ public class LogsActivity extends AppCompatActivity {
     }
 
     /** Tab ids for "Show or hide tabs"; Checklists can't be hidden. */
-    static final String[] TAB_IDS = {"notify", "links", "contacts", "overtime", "attendance", "training", "daydocs", "notes", "seacans"};
-    static final String[] TAB_NAMES = {"Notify", "Links", "Contacts", "Overtime", "Attendance", "Training", "Documents (in each day)", "Notes", "Sea Can Movements"};
+    static final String[] TAB_IDS = {"notify", "links", "contacts", "overtime", "attendance", "training", "daydocs", "notes", "seacans", "yearly"};
+    static final String[] TAB_NAMES = {"Notify", "Links", "Contacts", "Overtime", "Attendance", "Training", "Documents (in each day)", "Notes", "Sea Can Movements", "Yearly Report"};
     /** Training and the day's Documents only ever live in the daily log, so they have no project-screen mode or pill. */
-    private static final int[] TAB_MODES = {MODE_NOTIFY, MODE_LINKS, MODE_CONTACTS, MODE_OVERTIME, MODE_ATTENDANCE, MODE_LOGS, MODE_LOGS, MODE_NOTES, MODE_SEACANS};
+    private static final int[] TAB_MODES = {MODE_NOTIFY, MODE_LINKS, MODE_CONTACTS, MODE_OVERTIME, MODE_ATTENDANCE, MODE_LOGS, MODE_LOGS, MODE_NOTES, MODE_SEACANS, MODE_YEARLY};
 
     /** Pills per row: up to 6 tabs in rows of three, 7 as 4 + 3, 8 as 4 + 4, 9 or more in rows of three. */
     static int[] tabRowSizes(int shown) {
@@ -176,7 +180,7 @@ public class LogsActivity extends AppCompatActivity {
     /** Puts the tabs that aren't hidden into rows, in their usual order. */
     private void layoutTabs() {
         LinearLayout[] tabRows = {findViewById(R.id.tabRow1), findViewById(R.id.tabRow2), findViewById(R.id.tabRow3)};
-        TextView[] pills = {pillNotify, pillLinks, pillContacts, pillOvertime, pillAttendance, null, null, pillNotes, pillSeaCans};
+        TextView[] pills = {pillNotify, pillLinks, pillContacts, pillOvertime, pillAttendance, null, null, pillNotes, pillSeaCans, pillYearly};
         for (LinearLayout r : tabRows) {
             r.removeAllViews();
             // Line the bubbles up by their edges, not by their text: tabs whose text shrinks to fit would
@@ -197,8 +201,9 @@ public class LogsActivity extends AppCompatActivity {
             LinearLayout row = tabRows[Math.min(r, tabRows.length - 1)];
             for (int k = 0; k < sizes[r] && next < shown.size(); k++) {
                 TextView pill = shown.get(next++);
-                boolean wide = pill == pillSeaCans;
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(this, 46), wide ? 1.6f : 1f);
+                // Longer names get more room (as in the new app: Sea Can Movements 1.6, Yearly Report 1.3).
+                float weight = pill == pillSeaCans ? 1.6f : pill == pillYearly ? 1.3f : 1f;
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(this, 46), weight);
                 if (row.getChildCount() > 0) lp.setMarginStart(Ui.dp(this, 4));
                 row.addView(pill, lp);
             }
@@ -255,12 +260,13 @@ public class LogsActivity extends AppCompatActivity {
         stylePill(pillOvertime, mode == MODE_OVERTIME);
         stylePill(pillAttendance, mode == MODE_ATTENDANCE);
         stylePill(pillSeaCans, mode == MODE_SEACANS);
+        stylePill(pillYearly, mode == MODE_YEARLY);
         stylePill(pillLinks, mode == MODE_LINKS);
         stylePill(pillNotify, mode == MODE_NOTIFY);
         stylePill(pillNotes, mode == MODE_NOTES);
         stylePill(pillContacts, mode == MODE_CONTACTS);
-        // Sea Can Movements is a full page in its own scroller, not a list.
-        boolean ot = mode == MODE_SEACANS;
+        // Sea Can Movements and Yearly Report are full pages in their own scroller, not lists.
+        boolean ot = mode == MODE_SEACANS || mode == MODE_YEARLY;
         findViewById(R.id.overtimePane).setVisibility(ot ? View.VISIBLE : View.GONE);
         findViewById(R.id.list).setVisibility(ot ? View.GONE : View.VISIBLE);
         findViewById(R.id.searchBox).setVisibility(ot ? View.GONE : View.VISIBLE);
@@ -269,7 +275,12 @@ public class LogsActivity extends AppCompatActivity {
         if (ot) {
             findViewById(R.id.reportCards).setVisibility(View.GONE);
             empty.setVisibility(View.GONE);
-            SeaCanPane.render(this, store, project, findViewById(R.id.overtimeContent));
+            if (mode == MODE_YEARLY) {
+                if (yearPane == null) yearPane = new YearPane(this, store, project);
+                yearPane.render(findViewById(R.id.overtimeContent));
+            } else {
+                SeaCanPane.render(this, store, project, findViewById(R.id.overtimeContent));
+            }
             return;
         }
         search.setHint(mode == MODE_NOTIFY ? "Search sent notes" : mode == MODE_NOTES ? "Search notes" : mode == MODE_LINKS ? "Search links" : mode == MODE_CONTACTS ? "Search contacts"
@@ -937,6 +948,11 @@ public class LogsActivity extends AppCompatActivity {
     // ----- sea cans -----
 
     /** Sea Can Movements tab's Export button: just the list, as PDF, Excel, CSV or Word. */
+    /** Yearly Report tab: the year, month or week picked, as a PDF or an Excel workbook. */
+    void exportYear(YearReport.Period period, boolean excel) {
+        exporter.exportYear(project, period, excel);
+    }
+
     void exportSeaCans() {
         List<Ui.SheetItem> items = new ArrayList<>();
         items.add(new Ui.SheetItem(R.drawable.ic_pdf, "Export sea cans to PDF", () -> exporter.exportSeaCans(project, "pdf")));

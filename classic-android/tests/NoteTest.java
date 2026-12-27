@@ -347,7 +347,7 @@ class ManualTest { public static void main(String[] a) throws Exception {
   System.out.println("MANUAL PASS"); } }
 class HiddenTabsTest { public static void main(String[] a) throws Exception {
   NoteTest.check(LogsActivity.TAB_IDS.length == LogsActivity.TAB_NAMES.length && java.util.Arrays.asList(LogsActivity.TAB_IDS).contains("seacans"), "tab ids");
-  NoteTest.check(String.join(",", LogsActivity.TAB_IDS).equals("notify,links,contacts,overtime,attendance,training,daydocs,notes,seacans")
+  NoteTest.check(String.join(",", LogsActivity.TAB_IDS).equals("notify,links,contacts,overtime,attendance,training,daydocs,notes,seacans,yearly")
       && LogsActivity.TAB_NAMES[4].equals("Attendance") && LogsActivity.TAB_NAMES[2].equals("Contacts"), "contacts after links, attendance after overtime");
   NoteTest.check(LogsActivity.TAB_NAMES[6].equals("Documents (in each day)") && LogsActivity.isDaySheet("daydocs"), "day documents hide like the other day sheets");
   NoteTest.check(LogsActivity.firstRowCount(7)==4 && LogsActivity.firstRowCount(6)==3 && LogsActivity.firstRowCount(2)==2, "pill rows");

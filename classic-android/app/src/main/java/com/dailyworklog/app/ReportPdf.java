@@ -176,6 +176,259 @@ final class ReportPdf {
     /** Resolution of document pages in the PDF report. */
     private static final float DOC_DPI = 150f;
 
+    /** The Yearly Report tab as a PDF (a year, month or week): trends, fields, the breakdown, then overtime, attendance and training when ticked. */
+    static void writeYear(Models.Project p, YearReport.Period period, String generatedBy, long generatedAt, OutputStream out) throws IOException {
+        YearReport y = YearReport.forPeriod(p, period);
+        ReportPdf r = new ReportPdf(period.title() + (p.name.isEmpty() ? "" : " - " + p.name));
+        try {
+            r.newPage();
+            float w = W - 2 * M;
+            if (!p.name.isEmpty()) r.text(p.name.toUpperCase(Locale.ROOT), r.caps, M, w, 4);
+            r.text(period.title(), r.title, M, w, 6);
+            if (!p.location.isEmpty()) r.text(p.location, r.meta, M, w, 2);
+            r.text("Generated " + Fmt.longStamp(generatedAt) + " by " + generatedBy, r.meta, M, w, 14);
+
+            List<String> trends = y.trends();
+            if (!trends.isEmpty()) {
+                r.text("Trends", r.heading, M, w, 8);
+                for (String t : trends) {
+                    r.ensure(16);
+                    r.text("\u2022  " + t, r.body, M, w, 3);
+                }
+                r.y += 10;
+            }
+
+            Integer avg = y.averageCompletion();
+            r.text("Fields", r.heading, M, w, 8);
+            r.yearStats(new String[][]{
+                    {"Days logged", String.valueOf(y.days.size())},
+                    {"Average completion per day", avg == null ? "-" : avg + "%"},
+                    {"Fields completed", y.fieldsDone() + " of " + y.fieldsTotal()},
+                    {"Carried over to the next day", String.valueOf(y.carried())},
+                    {"Left unfinished", String.valueOf(y.unfinished())},
+                    {"Delays recorded", String.valueOf(y.delays())}});
+            if (avg != null) {
+                r.c.drawRoundRect(new RectF(M, r.y, M + w, r.y + 6), 3, 3, r.barTrack);
+                if (avg > 0) r.c.drawRoundRect(new RectF(M, r.y, M + w * avg / 100f, r.y + 6), 3, 3, r.green);
+                r.y += 16;
+            }
+
+            if (!y.isEmpty()) {
+                r.ensure(90);
+                r.text(period.breakdownTitle(), r.heading, M, w, 8);
+                boolean ot = p.year.overtime, att = p.year.attendance;
+                List<String> head = new java.util.ArrayList<>(java.util.Arrays.asList(period.partWord(), "Days", "Done %", "Carried", "Delays"));
+                List<Float> cw = new java.util.ArrayList<>(java.util.Arrays.asList(0f, 0.07f, 0.09f, 0.09f, 0.08f));
+                if (ot) {
+                    head.add("OT days");
+                    cw.add(0.09f);
+                }
+                if (att) {
+                    head.addAll(java.util.Arrays.asList("Attend. %", "Call-ins", "AWOL"));
+                    cw.addAll(java.util.Arrays.asList(0.1f, 0.09f, 0.08f));
+                }
+                float rest = 0;
+                for (int i = 1; i < cw.size(); i++) rest += cw.get(i);
+                float[] widths = new float[cw.size()];
+                widths[0] = 1 - rest;
+                for (int i = 1; i < widths.length; i++) widths[i] = cw.get(i);
+                List<String[]> rows = new java.util.ArrayList<>();
+                for (YearReport.Part x : y.breakdown()) {
+                    List<String> row = new java.util.ArrayList<>();
+                    row.add(x.label);
+                    row.add(String.valueOf(x.days.size()));
+                    row.add(x.averageCompletion() == null ? "-" : x.averageCompletion() + "%");
+                    row.add(String.valueOf(x.carried()));
+                    row.add(String.valueOf(x.delays()));
+                    if (ot) row.add(String.valueOf(x.overtimeDays()));
+                    if (att) {
+                        row.add(x.averageAttendance() == null ? "-" : x.averageAttendance() + "%");
+                        row.add(String.valueOf(x.calledIn()));
+                        row.add(String.valueOf(x.awol()));
+                    }
+                    rows.add(row.toArray(new String[0]));
+                }
+                r.yearTable(head.toArray(new String[0]), rows, widths, false);
+            }
+
+            if (p.year.overtime) {
+                r.ensure(90);
+                r.text("Overtime", r.heading, M, w, 8);
+                r.yearStats(new String[][]{
+                        {"Overtime days", String.valueOf(y.overtimeDays())},
+                        {"People on overtime (all days added up)", String.valueOf(y.overtimePeopleDays())}});
+                if (!y.overtime.isEmpty()) {
+                    List<String[]> rows = new java.util.ArrayList<>();
+                    for (YearReport.Overtime o : y.overtime) {
+                        rows.add(new String[]{Fmt.longDay(o.date), String.valueOf(o.people), YearXlsx.overtimeNote(o)});
+                    }
+                    r.yearTable(new String[]{"Day", "People", "Note"}, rows, new float[]{0.32f, 0.14f, 0.54f}, false);
+                }
+            }
+
+            if (p.year.attendance) {
+                r.ensure(140);
+                r.text("Attendance", r.heading, M, w, 8);
+                int[] bands = y.bandCounts();
+                String[][] stats = new String[1 + bands.length + 3][];
+                int k = 0;
+                stats[k++] = new String[]{"Days with attendance taken", String.valueOf(y.attendance.size())};
+                for (int i = 0; i < bands.length; i++) stats[k++] = new String[]{YearReport.BAND_LABELS[i], Fmt.plural(bands[i], "day", "days")};
+                stats[k++] = new String[]{"Call-ins", String.valueOf(y.calledIn())};
+                stats[k++] = new String[]{"AWOL", String.valueOf(y.awol())};
+                stats[k] = new String[]{"Days booked off (Vacation or Off)", String.valueOf(y.bookedOff())};
+                r.yearStats(stats);
+                if (!y.people.isEmpty()) {
+                    List<String[]> rows = new java.util.ArrayList<>();
+                    for (YearReport.Person x : y.people) {
+                        rows.add(new String[]{x.name, String.valueOf(x.bookedOff), String.valueOf(x.calledIn), String.valueOf(x.awol)});
+                    }
+                    r.yearTable(new String[]{"Name", "Days booked off", "Call-ins", "AWOL"}, rows, new float[]{0.43f, 0.21f, 0.18f, 0.18f}, false);
+                }
+                List<YearReport.Person> missed = new java.util.ArrayList<>();
+                for (YearReport.Person x : y.people) if (x.missed() > 0) missed.add(x);
+                if (!missed.isEmpty()) {
+                    r.ensure(80);
+                    r.text("Days missed by weekday", text(9.5f, 0xFF14233A, true), M, w, 6);
+                    List<Integer> ds = y.missedWeekdaysShown();
+                    int[] all = y.missedByWeekday();
+                    float cw = 0.6f / (ds.size() + 1);
+                    String[] head = new String[ds.size() + 2];
+                    float[] widths = new float[ds.size() + 2];
+                    head[0] = "Name";
+                    widths[0] = 0.4f;
+                    for (int i = 0; i < ds.size(); i++) {
+                        head[i + 1] = YearReport.WEEKDAY_SHORT[ds.get(i)];
+                        widths[i + 1] = cw;
+                    }
+                    head[head.length - 1] = "Total";
+                    widths[widths.length - 1] = cw;
+                    List<String[]> rows = new java.util.ArrayList<>();
+                    int total = 0;
+                    for (YearReport.Person x : missed) {
+                        String[] row = new String[head.length];
+                        row[0] = x.name;
+                        for (int i = 0; i < ds.size(); i++) row[i + 1] = String.valueOf(x.missedByWeekday[ds.get(i)]);
+                        row[row.length - 1] = String.valueOf(x.missed());
+                        total += x.missed();
+                        rows.add(row);
+                    }
+                    String[] everyone = new String[head.length];
+                    everyone[0] = "Everyone";
+                    for (int i = 0; i < ds.size(); i++) everyone[i + 1] = String.valueOf(all[ds.get(i)]);
+                    everyone[everyone.length - 1] = String.valueOf(total);
+                    rows.add(everyone);
+                    r.yearTable(head, rows, widths, false);
+                    r.text("Missed: No, Called in or AWOL. Vacation and Off are booked off, not missed.", r.small, M, w, 4);
+                }
+                r.text("Counted as there: Yes, Late, Left early and Step up.", r.small, M, w, 10);
+            }
+
+            if (p.year.training) {
+                r.ensure(90);
+                r.text("Training", r.heading, M, w, 8);
+                if (y.trainingPeople.isEmpty()) {
+                    r.text("No training marked Completed, In progress or Failed in this " + period.kindName() + ".", r.body, M, w, 8);
+                } else {
+                    // Four courses side by side at most; more continue in another table with the names again.
+                    for (int c = 0; c < y.trainingCourses.size(); c += 4) {
+                        List<String> cs = y.trainingCourses.subList(c, Math.min(c + 4, y.trainingCourses.size()));
+                        String[] head = new String[1 + cs.size()];
+                        float[] widths = new float[1 + cs.size()];
+                        head[0] = "Name";
+                        widths[0] = 0.26f;
+                        for (int i = 0; i < cs.size(); i++) {
+                            head[i + 1] = cs.get(i);
+                            widths[i + 1] = 0.74f / cs.size();
+                        }
+                        List<String[]> rows = new java.util.ArrayList<>();
+                        for (String who : y.trainingPeople) {
+                            String[] row = new String[1 + cs.size()];
+                            row[0] = who;
+                            for (int i = 0; i < cs.size(); i++) row[i + 1] = YearReport.trainingCell(y.trainRow(who, cs.get(i)));
+                            rows.add(row);
+                        }
+                        r.yearTable(head, rows, widths, true);
+                    }
+                }
+            }
+            r.finishPage();
+            r.doc.writeTo(out);
+        } finally {
+            r.doc.close();
+        }
+    }
+
+    /** Label and number lines for the yearly report. */
+    private void yearStats(String[][] lines) {
+        float w = W - 2 * M;
+        TextPaint bold = text(9.5f, 0xFF14233A, true);
+        for (String[] l : lines) {
+            ensure(18);
+            c.drawText(l[0], M, y + 11, body);
+            c.drawText(l[1], M + w - bold.measureText(l[1]), y + 11, bold);
+            y += 16;
+        }
+        y += 6;
+    }
+
+    /** A simple table with a grey heading row; widths are parts of the page width. wrapHead: headings take up to 3 lines. */
+    private void yearTable(String[] head, List<String[]> rows, float[] widths, boolean wrapHead) {
+        float w = W - 2 * M, rowH = 18;
+        float[] xs = new float[widths.length + 1];
+        xs[0] = M;
+        for (int i = 0; i < widths.length; i++) xs[i + 1] = xs[i] + widths[i] * w;
+        TextPaint bold = text(9.5f, 0xFF14233A, true);
+        TextPaint yes = text(9.5f, 0xFF148A3A, true);
+        TextPaint no = text(9.5f, 0xFFC9353A, true);
+        TextPaint amber = text(9.5f, 0xFFA15C00, true);
+        TextPaint cell = text(9f, 0xFF1B2533, false);
+        // The heading can take more lines (long course names).
+        StaticLayout[] heads = new StaticLayout[head.length];
+        int lines = 1;
+        for (int i = 0; i < head.length; i++) {
+            float cw = Math.max(1, xs[i + 1] - xs[i] - 8);
+            heads[i] = StaticLayout.Builder.obtain(head[i], 0, head[i].length(), bold, (int) cw)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setIncludePad(false)
+                    .setMaxLines(wrapHead ? 3 : 1)
+                    .setEllipsize(TextUtils.TruncateAt.END)
+                    .setEllipsizedWidth((int) cw)
+                    .build();
+            lines = Math.max(lines, Math.min(heads[i].getLineCount(), 3));
+        }
+        float headH = rowH + (lines - 1) * 11f;
+        Runnable heading = () -> {
+            c.drawRect(M, y, M + w, y + headH, barTrack);
+            for (int i = 0; i < head.length; i++) {
+                c.save();
+                c.translate(xs[i] + 4, y + 12.5f - heads[i].getLineBaseline(0));
+                heads[i].draw(c);
+                c.restore();
+            }
+            y += headH;
+        };
+        ensure(headH + rowH * 2);
+        heading.run();
+        for (String[] row : rows) {
+            if (y + rowH > H - M - 18) {
+                finishPage();
+                newPage();
+                heading.run();
+            }
+            c.drawLine(M, y, M + w, y, line);
+            for (int i = 0; i < row.length && i < head.length; i++) {
+                String v = row[i];
+                TextPaint st = v.startsWith(Models.Training.COMPLETED) ? yes
+                        : v.startsWith(Models.Training.FAILED) ? no
+                        : v.startsWith(Models.Training.IN_PROGRESS) ? amber : cell;
+                drawLine(v, st, xs[i] + 4, y + 12.5f, xs[i + 1] - xs[i] - 8);
+            }
+            y += rowH;
+        }
+        y += 12;
+    }
+
     /** Just the Sea Can Movements tab as its own PDF. */
     static void writeSeaCans(Models.Project p, String generatedBy, long generatedAt, OutputStream out) throws IOException {
         ReportPdf r = new ReportPdf("Sea can movements" + (p.name.isEmpty() ? "" : " - " + p.name));
