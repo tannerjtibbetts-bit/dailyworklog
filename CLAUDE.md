@@ -36,3 +36,4 @@ screenshot that no longer matches, copy the manual folder into the classic app's
 ## Parked ideas
 Ideas Tanner asked to hold for later are in `ideas/`. When he mentions one by name, read its file first.
 - "email report": `ideas/email-report.md` (report emailed automatically every day at a set time)
+- "live sharing": `ideas/live-sharing.md` (phones and computers sharing the same projects live)
