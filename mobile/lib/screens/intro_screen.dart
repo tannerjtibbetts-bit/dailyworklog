@@ -16,7 +16,7 @@ class IntroScreen extends StatefulWidget {
 
 class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
   // Logo pops in, then the name, underline, tagline and button follow.
-  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1350))
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1450))
     ..forward();
   bool _entering = false;
 
@@ -28,7 +28,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
 
   Animation<double> _part(int startMs, int ms, Curve curve) => CurvedAnimation(
     parent: _a,
-    curve: Interval(startMs / 1350, (startMs + ms) / 1350, curve: curve),
+    curve: Interval(startMs / 1450, ((startMs + ms) / 1450).clamp(0.0, 1.0), curve: curve),
   );
 
   Widget _rise(int delay, Widget child) {

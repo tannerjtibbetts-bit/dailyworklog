@@ -309,6 +309,22 @@ def overview_slide():
     footer(s, 'Overview')
 
 
+VIDEO = os.path.join(ROOT, 'presentation', 'Daily Work Log - Demo Video.mp4')
+POSTER = os.path.join(ROOT, 'presentation', 'demo-video-poster.png')
+
+
+def video_slide():
+    s = new_slide()
+    text(s, 0.6, 0.4, 12, 0.8, 'Watch it in action', size=32, bold=True, color=NAVY, font=HEAD)
+    text(s, 0.6, 1.15, 12, 0.5, 'A 3½-minute tour: the mouse pointer clicks through a normal day in the app. '
+         'Click the picture to play (in slide show, or in PowerPoint\'s normal view).', size=16, color=GREY)
+    vw = 9.2
+    vh = vw * 9 / 16
+    s.shapes.add_movie(VIDEO, Inches((W - vw) / 2), Inches(1.75), Inches(vw), Inches(vh),
+                       poster_frame_image=POSTER, mime_type='video/mp4')
+    footer(s, 'Demo video')
+
+
 def contents_slide(starts):
     s = new_slide()
     text(s, 0.6, 0.4, 12, 0.8, 'What\'s in this guide', size=32, bold=True, color=NAVY, font=HEAD)
@@ -424,13 +440,14 @@ def slides_for(sec):
     return len(pages) + (1 if left > 0 else 0)
 
 
-starts, k = {}, 4
+starts, k = {}, 5
 for g in groups:
     starts[g] = k
     k += 1 + sum(slides_for(x) for x in sections if x['group'] == g)
 
 title_slide()
 overview_slide()
+video_slide()
 contents_slide(starts)
 for i, g in enumerate(groups):
     assert count[0] + 1 == starts[g], (g, count[0], starts[g])
