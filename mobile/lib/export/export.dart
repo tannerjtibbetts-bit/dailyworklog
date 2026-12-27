@@ -21,6 +21,7 @@ import 'report_docx.dart';
 import 'report_pdf.dart';
 import 'seacan_xlsx.dart';
 import 'training_xlsx.dart';
+import '../ui/platform.dart';
 
 class Export {
   Export._();
@@ -57,7 +58,7 @@ class Export {
           },
         ),
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 
@@ -96,7 +97,7 @@ class Export {
     final mime = excel ? xlsx : pdf;
     await menu(context, '${_name(f)} is ready', [
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 
@@ -107,7 +108,7 @@ class Export {
     if (f == null || !context.mounted) return;
     await menu(context, '${_name(f)} is ready', [
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 
@@ -134,7 +135,7 @@ class Export {
     final mime = excel ? xlsx : pdf;
     await menu(context, '${_name(f)} is ready', [
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 
@@ -162,7 +163,7 @@ class Export {
     final mime = excel ? xlsx : pdf;
     await menu(context, '${_name(f)} is ready', [
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 
@@ -193,7 +194,7 @@ class Export {
     };
     await menu(context, '${_name(f)} is ready', [
       SheetItem(Icons.share, 'Share or email', () => _share(context, f, mime)),
-      SheetItem(Icons.download, 'Save to phone', () => _saveTo(context, f, mime)),
+      SheetItem(Icons.download, 'Save to $deviceWord', () => _saveTo(context, f, mime)),
     ]);
   }
 

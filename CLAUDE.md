@@ -14,6 +14,11 @@ plain words and give exact steps.
   format, same package id `com.dailyworklog.app` so it installs as an update). `flutter analyze`
   and `flutter test` must pass. CI (`.github/workflows/mobile.yml`) builds Android and iOS;
   `codemagic.yaml` makes signed iPhone builds for TestFlight.
+- The same `mobile/` app also builds for computers (`mobile/windows/`, `mobile/macos/`): CI makes
+  `DailyWorkLog-Windows` (a folder to unzip and run) and `DailyWorkLog-Mac` (a zipped .app).
+  Phone-only things (camera, texts, reading text in photos, speech, calendar) are swapped for
+  computer ones where `isDesktop` (`lib/ui/platform.dart`) is true. Work moves between phone and
+  computer with Backup / Restore; there is no live sync.
 
 Every feature change goes into BOTH versions unless Tanner says otherwise.
 

@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'forms.dart';
 import 'models.dart';
+import '../ui/platform.dart';
 
 class Store extends ChangeNotifier {
   Store._(this.dir);
@@ -67,12 +68,27 @@ class Store extends ChangeNotifier {
   /// On Android this is the app's "files" folder, the same place the earlier Android app kept
   /// worklog.json and photos, so installing this version as an update keeps everything.
   static Future<Store> open([Directory? base]) async {
-    final d = base ?? (Platform.isAndroid ? await getApplicationSupportDirectory() : await getApplicationDocumentsDirectory());
+    final d = base ??
+        (Platform.isAndroid
+            ? await getApplicationSupportDirectory()
+            : isDesktop
+            ? await _desktopFolder()
+            : await getApplicationDocumentsDirectory());
     final s = Store._(d);
     await s.photoDir.create(recursive: true);
     await s._load();
     instance = s;
     return s;
+  }
+
+  /// Computer: a "Daily Work Log" folder in Documents (or the app's own folder if there's no Documents folder).
+  static Future<Directory> _desktopFolder() async {
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      return Directory('${docs.path}${Platform.pathSeparator}Daily Work Log');
+    } catch (_) {
+      return getApplicationSupportDirectory();
+    }
   }
 
   /// Name stamped on completions and photos.

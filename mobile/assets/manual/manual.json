@@ -1,6 +1,6 @@
 {
   "title": "Daily Work Log — User manual",
-  "updated": "2026-11-30",
+  "updated": "2026-12-27",
   "sections": [
     {
       "id": "what-the-app-does",
@@ -51,6 +51,82 @@
           "type": "see",
           "id": "project-list",
           "text": "Related: Your project list"
+        }
+      ]
+    },
+    {
+      "id": "on-a-computer",
+      "title": "Using it on a computer (Windows and Mac)",
+      "group": "Getting started",
+      "summary": "The same app in a window on a Windows PC or a Mac. Move your work between phone and computer with a backup file.",
+      "keywords": [
+        "computer",
+        "desktop",
+        "windows",
+        "mac",
+        "pc",
+        "laptop",
+        "install",
+        "download"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "There is a computer version of the new app for Windows and Mac. It has the same screens and buttons as the phone app, in a window. Click where you would tap."
+        },
+        {
+          "type": "image",
+          "file": "desktop.png",
+          "caption": "The app on a computer"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Windows: unzip \"DailyWorkLog-Windows.zip\". Open the \"Daily Work Log\" folder and double-click \"DailyWorkLog\". The first time, Windows may say \"Windows protected your PC\": click \"More info\", then \"Run anyway\".",
+            "Mac: unzip \"DailyWorkLog-Mac.zip\" and drag \"Daily Work Log\" into Applications. The first time, right-click it and pick \"Open\", then \"Open\" again.",
+            "Tap \"Enter\" and fill in your profile, just like on the phone."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The computer keeps its own copy of your work, in a \"Daily Work Log\" folder in Documents. It doesn't sync with your phone by itself. To move your work across:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On the phone: person icon → \"More…\" → \"Back up all my work\". Send the .zip to yourself (email or Drive).",
+            "On the computer: person icon → \"More…\" → \"Restore from a backup\" and pick that .zip.",
+            "Going the other way works the same: back up on the computer (it asks where to save the file), then restore on the phone."
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "Restoring replaces everything on that device. Only work on one device at a time, then move the backup across."
+        },
+        {
+          "type": "text",
+          "text": "What's different on a computer:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Photos: \"Take photo\" lets you pick a picture file instead of using a camera.",
+            "Texts: a computer can't send texts. The text is copied instead, so you can paste it into a message or email.",
+            "Reading text from photos and screenshots, speaking an answer, and calendar reminders work in the phone app only. Type it in instead (for training, \"Paste from Excel\" also works).",
+            "\"Save to phone\" is called \"Save to computer\" and asks where to save the file."
+          ]
+        },
+        {
+          "type": "see",
+          "id": "backup",
+          "text": "Related: Backing up all your work"
+        },
+        {
+          "type": "see",
+          "id": "restore",
+          "text": "Related: Restoring from a backup"
         }
       ]
     },
@@ -4346,7 +4422,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "A backup puts all your work into one .zip file: projects, checklists, photos, crew, links, contacts and your profile. The same backup works in both apps, on Android and iPhone."
+          "text": "A backup puts all your work into one .zip file: projects, checklists, photos, crew, links, contacts and your profile. The same backup works in both apps, on Android, iPhone and the computer version."
         },
         {
           "type": "steps",
@@ -4354,7 +4430,8 @@
             "On the \"Projects\" screen, tap the person icon.",
             "Tap \"More…\", then \"Back up all my work\".",
             "Wait for \"Making your backup…\".",
-            "The share menu opens. Save the file somewhere safe (like Files or Drive), or send it to your new phone. The classic app also saves a copy in your Downloads folder (\"Backup saved to Downloads: …\")."
+            "The share menu opens. Save the file somewhere safe (like Files or Drive), or send it to your new phone. The classic app also saves a copy in your Downloads folder (\"Backup saved to Downloads: …\").",
+            "On a computer, it asks where to save the file instead."
           ]
         },
         {
@@ -4411,6 +4488,11 @@
           "type": "see",
           "id": "backup",
           "text": "Related: Backing up all your work"
+        },
+        {
+          "type": "see",
+          "id": "on-a-computer",
+          "text": "Related: Using it on a computer (Windows and Mac)"
         }
       ]
     },

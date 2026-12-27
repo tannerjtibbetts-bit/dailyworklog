@@ -12,6 +12,7 @@ import '../data/fmt.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../ui/common.dart';
+import '../ui/platform.dart';
 
 class Sms {
   Sms._();
@@ -42,6 +43,15 @@ class Sms {
   }) async {
     final hook = composeHook;
     if (hook != null) return hook(numbers, body);
+    if (isDesktop) {
+      // A computer can't send texts: copy the text so it can be pasted into a message.
+      await Clipboard.setData(ClipboardData(text: body));
+      if (context.mounted) {
+        toast(context, 'Texts are sent from the phone app. The text is copied: paste it into a message or email.',
+            long: true);
+      }
+      return;
+    }
     final files = [
       for (final f in photos)
         if (f.existsSync()) f,

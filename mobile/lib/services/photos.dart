@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 
 import '../data/store.dart';
 import '../ui/common.dart';
+import '../ui/platform.dart';
 
 final _random = Random();
 
@@ -84,7 +85,8 @@ class Photos {
   static Future<String?> take(BuildContext context) async {
     XFile? x;
     try {
-      x = await _picker.pickImage(source: ImageSource.camera, imageQuality: _quality, requestFullMetadata: true);
+      // A computer has no camera app: pick a picture file instead.
+      x = await _picker.pickImage(source: isDesktop ? ImageSource.gallery : ImageSource.camera, imageQuality: _quality, requestFullMetadata: true);
     } catch (_) {
       if (context.mounted) toast(context, 'No camera app found', long: true);
       return null;

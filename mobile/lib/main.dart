@@ -7,6 +7,7 @@ import 'data/training_import.dart';
 import 'screens/intro_screen.dart';
 import 'ui/common.dart';
 import 'ui/theme.dart';
+import 'ui/platform.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,15 @@ class DailyWorkLogApp extends StatelessWidget {
         navigatorKey: appNavigator,
         debugShowCheckedModeBanner: false,
         theme: appTheme(),
+        // On a computer the window can be wide: keep the screens at a comfortable width, centred.
+        builder: isDesktop
+            ? (context, child) => ColoredBox(
+                  color: const Color(0xFF0F1A2B),
+                  child: Center(
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: child),
+                  ),
+                )
+            : null,
         home: const IntroScreen(),
       );
 }

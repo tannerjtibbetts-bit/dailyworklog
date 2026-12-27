@@ -1,6 +1,6 @@
-# Builds the Flutter app (mobile/) for Android and iPhone on every push, to check it compiles.
-# The Android APK is kept as a download on the run's page. The iPhone build here is unsigned;
-# signed App Store builds are made by Codemagic.
+# Builds the Flutter app (mobile/) for Android, iPhone, Windows and Mac on every push, to check it compiles.
+# The Android APK and the Windows and Mac apps are kept as downloads on the run's page. The iPhone build here
+# is unsigned; signed App Store builds are made by Codemagic.
 name: Mobile app
 
 on:
@@ -69,3 +69,55 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+      # One folder to unzip and run: the app, plus the Visual C++ runtime so it starts on any Windows PC.
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "build/DailyWorkLog-Windows/Daily Work Log"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item -Recurse -Path "build/windows/x64/runner/Release/*" -Destination $out
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR/System32/$dll" $out
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DailyWorkLog-Windows
+          path: mobile/build/DailyWorkLog-Windows
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get
+      - run: flutter build macos --release
+      # Zipped with ditto so the app keeps its signature and permissions.
+      - run: ditto -c -k --keepParent "build/macos/Build/Products/Release/Daily Work Log.app" "build/DailyWorkLog-Mac.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DailyWorkLog-Mac
+          path: mobile/build/DailyWorkLog-Mac.zip

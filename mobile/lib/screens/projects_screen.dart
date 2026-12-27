@@ -17,6 +17,7 @@ import 'approvals_screen.dart';
 import 'intro_screen.dart';
 import 'load_secure_sheet.dart' show emailSetupDialog;
 import 'project_screen.dart';
+import '../ui/platform.dart';
 
 /// 12265550123 -> 1-226-555-0123; 2265550123 -> 226-555-0123; anything else as typed.
 String formatPhone(String phone) {
@@ -267,6 +268,22 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (!mounted) return;
     if (zip == null) {
       toast(context, "Couldn't make the backup. Please try again.", long: true);
+      return;
+    }
+    if (isDesktop) {
+      // Computer: save the backup file where you choose (to copy to your phone or keep safe).
+      bool saved;
+      try {
+        saved = await FilePicker.saveFile(
+              dialogTitle: 'Save your backup',
+              fileName: zip.uri.pathSegments.last,
+              bytes: await zip.readAsBytes(),
+            ) !=
+            null;
+      } catch (_) {
+        saved = false;
+      }
+      if (mounted && saved) toast(context, 'Backup saved');
       return;
     }
     final box = context.findRenderObject() as RenderBox?;

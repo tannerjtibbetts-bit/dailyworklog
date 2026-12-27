@@ -4,6 +4,7 @@
 import 'package:flutter/services.dart';
 
 import '../data/models.dart';
+import '../ui/platform.dart';
 
 class CalendarReminders {
   CalendarReminders._();
@@ -15,6 +16,7 @@ class CalendarReminders {
   static Future<String?> save(Link l) async {
     final r = l.reminder;
     if (r == null) return null;
+    if (isDesktop) return 'Calendar reminders are added from the phone app. The link is saved.';
     try {
       final id = await _channel.invokeMethod<String>('save', {
         'eventId': r.eventId,

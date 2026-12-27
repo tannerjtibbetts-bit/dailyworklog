@@ -34,7 +34,7 @@ class Access {
   /// Unlocked for as long as the app stays open.
   static bool _unlocked = false;
 
-  static const _secure = FlutterSecureStorage(aOptions: AndroidOptions());
+  static const _secure = _SafeStorage();
   static const _legacy = MethodChannel('dailyworklog/legacy_access');
 
   static Future<SharedPreferences> _prefs() async {
@@ -528,4 +528,32 @@ Future<Widget?> screenForSharedText(String? t) async {
     return await Access.need() == Need.none ? ApprovalsScreen(passedText: t) : SignInScreen(passedText: t);
   }
   return null;
+}
+
+/// The phone's (or computer's) secure storage, but a storage problem (say, no password vault on a computer)
+/// never stops the app: a read gives nothing and a write is skipped.
+class _SafeStorage {
+  const _SafeStorage();
+
+  static const _s = FlutterSecureStorage(aOptions: AndroidOptions());
+
+  Future<String?> read({required String key}) async {
+    try {
+      return await _s.read(key: key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> write({required String key, required String? value}) async {
+    try {
+      await _s.write(key: key, value: value);
+    } catch (_) {}
+  }
+
+  Future<void> delete({required String key}) async {
+    try {
+      await _s.delete(key: key);
+    } catch (_) {}
+  }
 }

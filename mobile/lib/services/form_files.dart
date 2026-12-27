@@ -15,6 +15,7 @@ import '../data/form_lines.dart';
 import '../data/forms.dart';
 import '../data/store.dart';
 import '../ui/common.dart';
+import '../ui/platform.dart';
 
 class FormFiles {
   FormFiles._();
@@ -80,6 +81,7 @@ class FormFiles {
 
   /// The text lines in pictures (in page order), read on the phone, with where each line is on its page.
   static Future<List<FormLine>> readPictures(List<String> names) async {
+    if (isDesktop) throw UnsupportedError(phoneOnlyOcr);
     final rec = TextRecognizer(script: TextRecognitionScript.latin);
     final lines = <FormLine>[];
     try {
@@ -174,7 +176,11 @@ class Mic {
       _ready = false;
     }
     if (_ready != true) {
-      if (context.mounted) toast(context, "Speech isn't available on this phone. Use the mic on your keyboard.", long: true);
+      if (context.mounted) {
+        toast(context,
+            isDesktop ? 'Speaking works in the phone app. Type it in here.' : "Speech isn't available on this phone. Use the mic on your keyboard.",
+            long: true);
+      }
       return false;
     }
     await _speech.listen(

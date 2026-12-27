@@ -17,6 +17,7 @@ import 'assignment_text.dart';
 import 'import_review.dart';
 import 'scan_reader.dart';
 import 'sheet_import.dart';
+import '../ui/platform.dart';
 
 /// How the import starts: a photo of a list, the North/South zone sheet photo, a file,
 /// or a screenshot of an assignment text.
@@ -87,7 +88,7 @@ class _ImportScreenState extends State<ImportScreen> {
     switch (widget.source) {
       case ImportSource.camera:
       case ImportSource.zoneCamera:
-        await _photo(ImageSource.camera);
+        await _photo(isDesktop ? ImageSource.gallery : ImageSource.camera);
       case ImportSource.gallery:
       case ImportSource.zoneGallery:
       case ImportSource.textScreenshot:

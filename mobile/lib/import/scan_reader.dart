@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'sheet_import.dart';
 import 'zone_sheet.dart';
+import '../ui/platform.dart';
 
 /// What a photo turned out to be: rows of a table, the zone task sheet, or an error message.
 class ScanResult {
@@ -50,6 +51,7 @@ class ScanReader {
 
   /// Reads the photo at [path]. Runs the photo work in the background.
   static Future<ScanResult> read(String path) async {
+    if (isDesktop) return const ScanResult.error(phoneOnlyOcr);
     final _Prepared? prepared;
     try {
       final bytes = await File(path).readAsBytes();
