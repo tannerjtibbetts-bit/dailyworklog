@@ -172,6 +172,7 @@
         {
           "type": "bullets",
           "items": [
+            "Daily Work Flow first asks you to sign in to your account (see \"Your account\").",
             "If you are signed in, you go straight to your projects.",
             "If the app needs your PIN, you see the \"Sign in\" screen.",
             "If this phone is not approved yet, you see the steps to ask for access."
@@ -183,6 +184,11 @@
         },
         {
           "type": "see",
+          "id": "account-sign-in",
+          "text": "Related: Your account: signing in"
+        },
+        {
+          "type": "see",
           "id": "requesting-access",
           "text": "Related: Asking for access the first time"
         },
@@ -190,6 +196,246 @@
           "type": "see",
           "id": "signing-in-with-pin",
           "text": "Related: Signing in with your PIN"
+        }
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "title": "Your account: signing in",
+      "group": "Getting started",
+      "summary": "Every copy of Daily Work Flow needs an approved account. Sign in with your email and password.",
+      "keywords": [
+        "account",
+        "sign in",
+        "login",
+        "log in",
+        "email",
+        "password",
+        "approval password",
+        "members"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Daily Work Flow can only be used with an approved account. One account works on all your phones and computers. The app needs the internet the first time; after that it also opens without internet until your approval runs out."
+        },
+        {
+          "type": "image",
+          "file": "account_signin.png",
+          "caption": "The \"Sign in\" screen"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the app and tap \"Enter\".",
+            "Type your \"Email\" and \"Password\".",
+            "Tap \"Sign in\"."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "New here? Tap \"Create an account\" (you need the approval password from the admin).",
+            "Forgot your password? Tap \"Forgot password?\"."
+          ]
+        },
+        {
+          "type": "see",
+          "id": "account-create",
+          "text": "Related: Creating your account"
+        },
+        {
+          "type": "see",
+          "id": "account-forgot",
+          "text": "Related: Forgot password"
+        }
+      ]
+    },
+    {
+      "id": "account-create",
+      "title": "Creating your account",
+      "group": "Getting started",
+      "summary": "Ask the admin for the approval password, fill in your details, then choose your own password.",
+      "keywords": [
+        "create account",
+        "new account",
+        "sign up",
+        "register",
+        "approval password",
+        "join"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The admin gives you the approval password. It lets you create an account once. Your approval lasts 1 or 2 years (the admin chooses) and starts the day you join."
+        },
+        {
+          "type": "image",
+          "file": "account_create.png",
+          "caption": "\"Create an account\""
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On the \"Sign in\" screen tap \"Create an account\".",
+            "Fill in \"Your name\", \"Your phone number\" and \"Email\".",
+            "Type the \"Approval password\" from the admin.",
+            "Tap \"Create account\".",
+            "On \"Choose your password\" type your own password twice (at least 8 letters or numbers) and tap \"Save password\"."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "account_password.png",
+          "caption": "\"Choose your password\""
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "\"That isn't the current approval password\": check it with the admin. After 5 wrong tries, wait 15 minutes.",
+            "Use your own password from then on to sign in on your other phones and computers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account-forgot",
+      "title": "Forgot password",
+      "group": "Getting started",
+      "summary": "Get a code by email and choose a new password.",
+      "keywords": [
+        "forgot password",
+        "reset password",
+        "code",
+        "new password"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "On the \"Sign in\" screen tap \"Forgot password?\".",
+            "Type your \"Email\" and tap \"Send code\".",
+            "Open the email (also look in Junk or Spam) and type the \"Code from the email\".",
+            "Type your new password twice and tap \"Set new password\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account-renew",
+      "title": "Renewing your approval",
+      "group": "Getting started",
+      "summary": "When your approval runs out, enter the current approval password and choose a new password.",
+      "keywords": [
+        "renew",
+        "expired",
+        "ran out",
+        "approval",
+        "1 year",
+        "2 years"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "From 30 days before your approval runs out, a yellow note at the top of your projects tells you the date. When it has run out, the app shows \"Renew your approval\"."
+        },
+        {
+          "type": "image",
+          "file": "account_renew.png",
+          "caption": "\"Renew your approval\""
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Ask the admin for the current approval password.",
+            "Type it in \"Current approval password\".",
+            "Type a new password for your account twice.",
+            "Tap \"Renew\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account-menu",
+      "title": "My account: change password, sign out, delete",
+      "group": "Getting started",
+      "summary": "Change your password, sign out, or delete your account.",
+      "keywords": [
+        "my account",
+        "change password",
+        "sign out",
+        "log out",
+        "delete account"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "On the projects screen tap your profile, then \"More…\".",
+            "Tap \"My account\".",
+            "Choose \"Change my password\", \"Sign out of my account\" or \"Delete my account\"."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "\"Delete my account\" deletes your account and its approval. Your projects on this device stay.",
+            "To use the app again after deleting, you need a new account and the approval password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account-admin",
+      "title": "Admin: approval password and members",
+      "group": "Getting started",
+      "summary": "For the admin: set the yearly approval password, choose 1 or 2 years, and see everyone's renewal dates.",
+      "keywords": [
+        "admin",
+        "approval password",
+        "members",
+        "renewal",
+        "remove",
+        "1 year",
+        "2 years",
+        "reminder"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The admin's account opens \"Admin\" in profile → \"More…\". The approval password works for 1 year. From 30 days before it runs out (and at 7 days, and on the day) a yellow note on the projects screen reminds you to set a new one."
+        },
+        {
+          "type": "image",
+          "file": "account_admin.png",
+          "caption": "\"Admin\""
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Tap your profile, then \"More…\", then \"Admin\".",
+            "To set a new approval password: type it under \"New approval password\" (at least 6) and tap \"Set new approval password\". The old one stops working straight away.",
+            "Under \"New members are approved for\" choose \"1 year\" or \"2 years\".",
+            "Tap a member to change them to \"1 year\" or \"2 years\", or to \"Remove approval\" (\"Give approval back\" undoes it)."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "People who already joined keep their approval when you change the approval password; they need the new one only when they renew."
+          ]
         }
       ]
     },

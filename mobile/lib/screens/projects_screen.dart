@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../account/account.dart';
+import '../account/account_screens.dart';
 import '../support/support_screens.dart';
 import '../access/access.dart';
 import '../data/backup.dart';
@@ -232,7 +234,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final pin =
         await Access.hasPin(); // Sign out only means something with a PIN set
     if (!mounted) return;
+    final admin = Account.enabled && (Account.status?.admin ?? false);
     await menu(context, null, [
+      if (Account.enabled)
+        SheetItem(Icons.account_circle_outlined, 'My account', () => accountMenu(context, _signedOut)),
+      if (admin) SheetItem(Icons.admin_panel_settings_outlined, 'Admin', _openAdmin),
       if (locked)
         SheetItem(
         Icons.person_add_alt_1,
@@ -257,6 +263,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           );
         }),
     ]);
+  }
+
+  void _openAdmin() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScreen())).then((_) {
+        if (mounted) setState(() {});
+      });
+
+  void _signedOut() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const IntroScreen()), (_) => false);
   }
 
   /// Everything (projects and photos) in one .zip, shared so it can be saved or sent to a new phone.
@@ -593,6 +609,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     style: const TextStyle(color: C.grey, fontSize: 16),
                   ),
                 ),
+                accountBanner(context, _openAdmin),
                 Expanded(
                   child: store.projects.isEmpty
                       ? const Center(

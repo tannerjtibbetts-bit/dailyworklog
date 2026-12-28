@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../account/account_screens.dart';
 import '../screens/approvals_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/sign_in_screen.dart';
@@ -507,7 +508,10 @@ List<Object>? _open(List<String> a) {
 }
 
 /// Opens the home screen if this phone may use the app, otherwise the sign-in screen.
-Future<void> enterApp(BuildContext context) async {
+Future<void> enterApp(BuildContext context) => accountGate(context, _afterAccount);
+
+/// Once the account is in order (or sign-in is off): the PIN / approval-code step, or straight to Projects.
+Future<void> _afterAccount(BuildContext context) async {
   final n = await Access.need();
   if (!context.mounted) return;
   Navigator.of(
