@@ -63,3 +63,12 @@ the Windows and Mac computer versions, all on the same projects.
   Proposed: a member can "Leave project"; the owner can remove members.
   Confirmed: a project's directory holds only that project's members (the owner and people who entered
   its code), each with their own profile phone and email. Nobody's own contacts list is ever added.
+
+## Sign-in comes first (decided 2026-12-28)
+- No copy of Daily Work Flow may be used without signing in: iPhone, Samsung / Android, Windows and Mac.
+  Today the Daily Work Flow builds have no owner key, so they open straight in; the GitHub repo and its
+  downloads page are public. Until sign-in ships: don't share the download link, and keep the iPhone app to
+  TestFlight internal testing (no external beta review, no App Store submission).
+- Tanner chose the approval-password design above (accounts with email + password, generic approval
+  password from the admin, 1- or 2-year renewals), on Supabase. Build this sign-in part first, then sharing.
+
