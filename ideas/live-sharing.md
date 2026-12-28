@@ -55,3 +55,9 @@ the Windows and Mac computer versions, all on the same projects.
   approval password always lasts 1 year (whatever the renewal period), so there is a new one by the time
   renewals come due. Proposed: the person is warned in the app 30 and 7 days before; the Admin screen
   shows each person's renewal date.
+- Starting and joining (asked 2026-12-28): anyone (phone or desktop) can start a new project. The person
+  who starts it is the project's owner and the only one who gets its join code to hand out. There is a
+  "Join a project" button: a pop-up asks for the code. When someone joins, the phone number and email from
+  their own profile are added to that project's member directory (seen by the project's members).
+  This is separate from the private Contacts tab and the crew numbers each person typed themselves.
+  Proposed: a member can "Leave project"; the owner can remove members.
