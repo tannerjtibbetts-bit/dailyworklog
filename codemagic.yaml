@@ -30,10 +30,13 @@ workflows:
       - name: Install pods
         script: cd ios && pod install --repo-update
       - name: Set up signing
+        # set -e stops right here, with Apple's own message, if a signing step fails.
         script: |
+          set -euxo pipefail
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
           keychain add-certificates
+          keychain list-certificates
           xcode-project use-profiles
       - name: Build
         # PROJECT_BUILD_NUMBER goes up by one with every Codemagic build, as Apple requires.
