@@ -290,8 +290,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(zip.path, mimeType: 'application/zip')],
-        subject: 'Daily Work Log backup',
-        text: 'Daily Work Log backup. Save it somewhere safe, or send it to your new phone.',
+        subject: 'Daily Work Flow backup',
+        text: 'Daily Work Flow backup. Save it somewhere safe, or send it to your new phone.',
         sharePositionOrigin: box == null
             ? null
             : box.localToGlobal(Offset.zero) & box.size,
@@ -316,7 +316,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final info = await Backup.inspect(zip);
     if (!mounted) return;
     if (info == null) {
-      toast(context, "That file isn't a Daily Work Log backup", long: true);
+      toast(context, "That file isn't a Daily Work Flow or Daily Work Flow backup", long: true);
       return;
     }
     final from = info.userName.isEmpty ? '' : ' from ${info.userName}';

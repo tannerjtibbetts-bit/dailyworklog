@@ -1,7 +1,7 @@
 # App Store listing text (copy and paste into App Store Connect)
 
-**App name** (30 characters max): Daily Work Log
-(If Apple says the name is taken, try: Daily Work Log – Field Crew, or Field Work Log)
+**App name** (30 characters max): Daily Work Flow
+(If Apple says the name is taken, try: Daily Work Flow – Field Crew, or Field Work Log)
 
 **Subtitle** (30 max): Field checklists, crew & notes
 
@@ -15,7 +15,7 @@
 Log the day's field work in minutes: checklists with photos, crew assignments, overtime sign-ups, attendance, notes and sea can moves, then send a clean report.
 
 **Description:**
-Daily Work Log keeps a foreman's whole day in one place and turns it into a clean report.
+Daily Work Flow keeps a foreman's whole day in one place and turns it into a clean report.
 
 • Daily checklists – tick off each field or task, add photos, mark delays and who completed it.
 • Crew – manage your crew in groups, with phone numbers, trade, level and union local. Text a crew member when you assign them.

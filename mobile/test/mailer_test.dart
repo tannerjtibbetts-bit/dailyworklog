@@ -147,7 +147,7 @@ void main() {
     expect(CanNumber.checkDigit('CSQU305438'), 3);
     final b = LoadEmail.body(p, l, t, 'Tanner', DateTime(2026, 10, 30, 9, 5).millisecondsSinceEpoch, 3);
     expect(b, 'Load securement photos\nField: Pack up sea can 317503\nChecklist: Daily work log 30/10/2026 (B44)\n'
-        'Secured by Tanner, 10/30/2026 at 9:05 AM\n3 photos attached.\n\nSent from Daily Work Log');
+        'Secured by Tanner, 10/30/2026 at 9:05 AM\n3 photos attached.\n\nSent from Daily Work Flow');
   });
 
   test('load securement photos are saved, not copied to new checklists', () {

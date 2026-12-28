@@ -93,10 +93,10 @@ class Access {
   /// mailto: link for an access request to [email].
   static Uri requestEmail(String email, String name, String code) {
     String enc(String s) => Uri.encodeComponent(s);
-    final body = 'Daily Work Log access request from $name:\n$code\n\n'
-        'To approve: copy this whole email, open Daily Work Log, tap the person icon, More…, '
+    final body = 'Daily Work Flow access request from $name:\n$code\n\n'
+        'To approve: copy this whole email, open Daily Work Flow, tap the person icon, More…, '
         'Approvals / hand over, and paste it.';
-    return Uri.parse('mailto:$email?subject=${enc('Daily Work Log access request from $name')}&body=${enc(body)}');
+    return Uri.parse('mailto:$email?subject=${enc('Daily Work Flow access request from $name')}&body=${enc(body)}');
   }
 
   /// This phone's owner signing key (created here or handed over), or null.

@@ -1,6 +1,8 @@
-# Builds the Flutter app (mobile/) for Android, iPhone, Windows and Mac on every push, to check it compiles.
-# The Android APK and the Windows and Mac apps are kept as downloads on the run's page. The iPhone build here
-# is unsigned; signed App Store builds are made by Codemagic.
+# Builds the Flutter app (mobile/), "Daily Work Flow", for Android, iPhone, Windows and Mac on every push, to
+# check it compiles. The Android APK and the Windows and Mac apps are kept as downloads on the run's page, and
+# a push to the work branch or main also puts them on the "Daily Work Flow downloads" release, whose
+# releases/latest/download/... links are what people use to download them. The iPhone build here is
+# unsigned; signed App Store builds are made by Codemagic.
 name: Mobile app
 
 on:
@@ -45,13 +47,24 @@ jobs:
           flutter-version: 3.47.7
           cache: true
       - run: flutter pub get
+      # Without the saved signing key every build is signed differently, and phones won't take it as an update.
+      - name: Check the signing key
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set: this APK can't update an earlier download."
+          else
+            echo "Signing with the saved key."
+          fi
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       - run: flutter build apk --release
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      - run: cp build/app/outputs/flutter-apk/app-release.apk build/DailyWorkFlow-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: DailyWorkLog-android
-          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          name: DailyWorkFlow-Android
+          path: mobile/build/DailyWorkFlow-Android.apk
 
   ios:
     needs: test
@@ -89,7 +102,7 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $out = "build/DailyWorkLog-Windows/Daily Work Log"
+          $out = "build/DailyWorkFlow-Windows/Daily Work Flow"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           Copy-Item -Recurse -Path "build/windows/x64/runner/Release/*" -Destination $out
           foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
@@ -97,8 +110,8 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: DailyWorkLog-Windows
-          path: mobile/build/DailyWorkLog-Windows
+          name: DailyWorkFlow-Windows
+          path: mobile/build/DailyWorkFlow-Windows
 
   macos:
     needs: test
@@ -116,8 +129,47 @@ jobs:
       - run: flutter pub get
       - run: flutter build macos --release
       # Zipped with ditto so the app keeps its signature and permissions.
-      - run: ditto -c -k --keepParent "build/macos/Build/Products/Release/Daily Work Log.app" "build/DailyWorkLog-Mac.zip"
+      - run: ditto -c -k --keepParent "build/macos/Build/Products/Release/Daily Work Flow.app" "build/DailyWorkFlow-Mac.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: DailyWorkLog-Mac
-          path: mobile/build/DailyWorkLog-Mac.zip
+          name: DailyWorkFlow-Mac
+          path: mobile/build/DailyWorkFlow-Mac.zip
+
+  # The download links: the newest Android, Windows and Mac builds on one release page.
+  release:
+    needs: [android, windows, macos]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ccr-464ae73f-9ni66t')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Gather the files
+        run: |
+          mkdir out
+          cp dl/DailyWorkFlow-Android/DailyWorkFlow-Android.apk out/
+          cp dl/DailyWorkFlow-Mac/DailyWorkFlow-Mac.zip out/
+          (cd dl/DailyWorkFlow-Windows && zip -qr ../../out/DailyWorkFlow-Windows.zip "Daily Work Flow")
+          ls -l out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: daily-work-flow
+          target_commitish: ${{ github.sha }}
+          name: Daily Work Flow downloads
+          make_latest: true
+          files: out/*
+          body: |
+            The newest Daily Work Flow for Samsung / Android phones and for Windows and Mac computers.
+            iPhone: get it from the App Store.
+
+            **Samsung / Android:** tap DailyWorkFlow-Android.apk below. When it's downloaded, open it and tap Install
+            (allow installs from your browser if the phone asks).
+
+            **Windows:** download DailyWorkFlow-Windows.zip, right-click it, Extract All, then open the
+            "Daily Work Flow" folder and double-click DailyWorkFlow.exe. If Windows shows "Windows protected your PC",
+            tap More info, then Run anyway.
+
+            **Mac:** download DailyWorkFlow-Mac.zip, double-click it, and drag Daily Work Flow into Applications.
+            The first time, right-click the app and choose Open, then Open again.

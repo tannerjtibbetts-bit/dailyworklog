@@ -17,9 +17,9 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.dailyworklog.app
+        bundle_identifier: com.dailyworkflow.app
       vars:
-        BUNDLE_ID: com.dailyworklog.app
+        BUNDLE_ID: com.dailyworkflow.app
     scripts:
       - name: Get packages
         script: flutter pub get

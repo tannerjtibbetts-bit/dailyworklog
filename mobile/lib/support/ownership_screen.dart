@@ -60,7 +60,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
       final box = context.findRenderObject() as RenderBox?;
       await SharePlus.instance.share(ShareParams(
         text: text,
-        subject: 'Daily Work Log ownership proof',
+        subject: 'Daily Work Flow ownership proof',
         sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       ));
     } catch (e) {
@@ -120,7 +120,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
         const Text(Ownership.notice, style: TextStyle(color: C.navy, fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         const Text(
-          'Daily Work Log was created by ${Ownership.owner}. Its code, screens, manual and pictures are his '
+          'Daily Work Flow was created by ${Ownership.owner}. Its code, screens, manual and pictures are his '
           'work and may not be copied.',
           style: para,
         ),
@@ -133,7 +133,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
         const SizedBox(height: 6),
         Text(
           _owner
-              ? "This phone holds the app's owner key, so it can sign a proof that you own Daily Work Log. "
+              ? "This phone holds the app's owner key, so it can sign a proof that you own Daily Work Flow. "
                   'Keep a copy somewhere safe, and send it to anyone who needs to see it.'
               : "Only the owner's phone can make one.",
           style: para,

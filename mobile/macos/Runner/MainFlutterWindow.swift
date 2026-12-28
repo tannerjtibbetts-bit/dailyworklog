@@ -9,7 +9,7 @@ class MainFlutterWindow: NSWindow {
     // A comfortable size for the app's screens, centred on the screen.
     self.setContentSize(NSSize(width: 1000, height: 860))
     self.minSize = NSSize(width: 420, height: 600)
-    self.title = "Daily Work Log"
+    self.title = "Daily Work Flow"
     self.center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)

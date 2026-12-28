@@ -38,7 +38,7 @@ class ReportFormPdf {
   /// The form's own pages with the answers written on their blanks (see Place the answers). [pictures] are the
   /// page pictures' bytes, in page order. Answers that have no place go on a last page, "More answers".
   static Future<Uint8List> writeOnForm(ReportForm form, FilledReport r, List<Uint8List> pictures) async {
-    final doc = pw.Document(title: plain(form.name), author: 'Daily Work Log');
+    final doc = pw.Document(title: plain(form.name), author: 'Daily Work Flow');
     final font = PdfFont.helvetica(doc.document);
     double at1(String t) => t.isEmpty ? 0 : font.stringMetrics(t).advanceWidth;
     for (var page = 0; page < pictures.length; page++) {
@@ -114,7 +114,7 @@ class ReportFormPdf {
   }
 
   static Future<Uint8List> write(ReportForm form, FilledReport r, DateTime made) async {
-    final doc = pw.Document(title: plain(form.name), author: 'Daily Work Log');
+    final doc = pw.Document(title: plain(form.name), author: 'Daily Work Flow');
     pw.TextStyle st(double size, {bool bold = false, PdfColor color = _navy}) =>
         pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color);
     String a(ReportQuestion q) {
@@ -215,7 +215,7 @@ class ReportFormPdf {
       pageFormat: PdfPageFormat.letter.copyWith(
           marginLeft: 43, marginRight: 43, marginTop: 43, marginBottom: 43),
       footer: (c) => pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-        pw.Text('Filled in with Daily Work Log on $made0', style: st(8, color: _grey)),
+        pw.Text('Filled in with Daily Work Flow on $made0', style: st(8, color: _grey)),
         pw.Text('Page ${c.pageNumber} of ${c.pagesCount}', style: st(8, color: _grey)),
       ]),
       build: (c) => [

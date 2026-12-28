@@ -24,7 +24,7 @@ class DailyWorkLogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Daily Work Log',
+        title: 'Daily Work Flow',
         navigatorKey: appNavigator,
         debugShowCheckedModeBanner: false,
         theme: appTheme(),

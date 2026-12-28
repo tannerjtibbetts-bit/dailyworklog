@@ -27,7 +27,7 @@ void main() {
       expect(uri.scheme, 'mailto');
       expect(uri.path, 'boss@example.com');
       expect(uri.toString(), isNot(contains('+')));
-      expect(uri.queryParameters['subject'], 'Daily Work Log access request from Sam Maint');
+      expect(uri.queryParameters['subject'], 'Daily Work Flow access request from Sam Maint');
       final body = uri.queryParameters['body']!;
       expect(body, contains(code));
       final pasted = 'From: Sam <sam@example.com>\nSubject: Daily Work Log access request from Sam Maint\n\n$body';

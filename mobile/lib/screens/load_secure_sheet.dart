@@ -65,7 +65,7 @@ Future<bool> emailSetupDialog(BuildContext context) async {
                 const Text(
                   'The app sends load securement photos from your Gmail. You need a Gmail "app password" '
                   '(not your normal password). Turn on 2-Step Verification in your Google account, then go to '
-                  "myaccount.google.com/apppasswords (it isn't in the menus), make one named Daily Work Log, "
+                  "myaccount.google.com/apppasswords (it isn't in the menus), make one named Daily Work Flow, "
                   'and paste the 16 letters here.',
                   style: TextStyle(color: C.grey, fontSize: 15),
                 ),

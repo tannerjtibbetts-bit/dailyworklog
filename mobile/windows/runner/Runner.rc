@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Daily Work Log" "\0"
-            VALUE "FileDescription", "Daily Work Log" "\0"
+            VALUE "FileDescription", "Daily Work Flow" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "DailyWorkLog" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Tanner Tibbetts. All rights reserved." "\0"
             VALUE "OriginalFilename", "DailyWorkLog.exe" "\0"
-            VALUE "ProductName", "Daily Work Log" "\0"
+            VALUE "ProductName", "Daily Work Flow" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

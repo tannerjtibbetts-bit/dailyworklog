@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         // Same id as the earlier Android app, so this installs as an update and keeps its data.
-        applicationId = "com.dailyworklog.app"
+        applicationId = "com.dailyworkflow.app"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

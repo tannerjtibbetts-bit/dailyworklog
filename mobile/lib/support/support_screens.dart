@@ -50,7 +50,7 @@ class SupportScreen extends StatelessWidget {
           context,
           Icons.verified_outlined,
           'Ownership proof',
-          'Who owns Daily Work Log, and a signed proof of it. Make one on the owner\'s phone, or check one you were sent.',
+          'Who owns Daily Work Flow, and a signed proof of it. Make one on the owner\'s phone, or check one you were sent.',
           () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OwnershipScreen())),
         ),
         const SizedBox(height: 24),

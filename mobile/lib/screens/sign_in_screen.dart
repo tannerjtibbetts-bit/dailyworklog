@@ -132,7 +132,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     await SharePlus.instance.share(
       ShareParams(
-        text: 'Daily Work Log access request from $n:\n$code',
+        text: 'Daily Work Flow access request from $n:\n$code',
         title: 'Send your request to the app owner',
         sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       ),

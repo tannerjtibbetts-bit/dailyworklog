@@ -84,10 +84,14 @@
           "caption": "The app on a computer"
         },
         {
+          "type": "text",
+          "text": "The new app is called Daily Work Flow. Download the computer version (and the Samsung / Android version) from github.com/tannerjtibbetts-bit/dailyworklog/releases/latest"
+        },
+        {
           "type": "steps",
           "items": [
-            "Windows: unzip \"DailyWorkLog-Windows.zip\". Open the \"Daily Work Log\" folder and double-click \"DailyWorkLog\". The first time, Windows may say \"Windows protected your PC\": click \"More info\", then \"Run anyway\".",
-            "Mac: unzip \"DailyWorkLog-Mac.zip\" and drag \"Daily Work Log\" into Applications. The first time, the Mac may say it can't check the app: open System Settings → Privacy & Security, scroll down and click \"Open Anyway\".",
+            "Windows: download \"DailyWorkFlow-Windows.zip\", unzip it, open the \"Daily Work Flow\" folder and double-click \"DailyWorkFlow\". The first time, Windows may say \"Windows protected your PC\": click \"More info\", then \"Run anyway\".",
+            "Mac: download \"DailyWorkFlow-Mac.zip\", unzip it and drag \"Daily Work Flow\" into Applications. The first time, the Mac may say it can't check the app: open System Settings → Privacy & Security, scroll down and click \"Open Anyway\".",
             "Tap \"Enter\" and fill in your profile, just like on the phone."
           ]
         },

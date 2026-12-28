@@ -84,10 +84,10 @@ class ReportPdf {
     PdfInfo(
       _doc,
       title: _footerTitle,
-      creator: 'Daily Work Log',
+      creator: 'Daily Work Flow',
       subject: Ownership.notice,
-      keywords: 'Daily Work Log ${Ownership.mark}',
-      producer: 'Daily Work Log',
+      keywords: 'Daily Work Flow ${Ownership.mark}',
+      producer: 'Daily Work Flow',
     );
   }
 

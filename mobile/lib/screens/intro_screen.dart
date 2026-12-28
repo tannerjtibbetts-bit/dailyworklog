@@ -70,13 +70,16 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                             child: Transform.scale(scale: 0.6 + 0.4 * logo.value, child: c),
                           ),
                         ),
-                        child: const SizedBox(width: 230, height: 230, child: CustomPaint(painter: LogoPainter())),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(36),
+                          child: Image.asset('assets/brand/dwf_logo.png', width: 230, height: 230),
+                        ),
                       ),
                       const SizedBox(height: 26),
                       _rise(
                         280,
                         const Text(
-                          'Daily Work Log',
+                          'Daily Work Flow',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 42,

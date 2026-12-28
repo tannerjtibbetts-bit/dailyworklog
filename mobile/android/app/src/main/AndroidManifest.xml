@@ -10,7 +10,7 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
-        android:label="Daily Work Log"
+        android:label="Daily Work Flow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

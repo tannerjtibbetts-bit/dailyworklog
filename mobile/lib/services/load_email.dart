@@ -56,7 +56,7 @@ class LoadEmail {
         'Secured by $me, ${Fmt.stamp(at)}\n'
         '${Fmt.plural(count, 'photo', 'photos')} attached.\n'
         '\n'
-        'Sent from Daily Work Log';
+        'Sent from Daily Work Flow';
   }
 
   /// Sends the photos (shrunk to 1600 px) to [to], split into several emails if they're large.
@@ -103,7 +103,7 @@ class LoadEmail {
       fromName: Store.instance.me(),
       from: from,
       to: [from],
-      subject: 'Daily Work Log test',
+      subject: 'Daily Work Flow test',
       body: 'Email sending works.',
     );
     await Mailer.send(user: from, password: password.replaceAll(RegExp(r'\s'), ''), to: [from], message: message);

@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(60, 30);
   Win32Window::Size size(1000, 900);
-  if (!window.Create(L"Daily Work Log", origin, size)) {
+  if (!window.Create(L"Daily Work Flow", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

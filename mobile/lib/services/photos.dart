@@ -69,7 +69,7 @@ class Photos {
   static const _gallery = MethodChannel('dailyworklog/gallery');
 
   /// Album that photos taken in the app are copied to in the phone's gallery.
-  static const galleryAlbum = 'Daily Work Log';
+  static const galleryAlbum = 'Daily Work Flow';
 
   /// Puts a copy of a photo in the phone's gallery. It's a separate copy: deleting it from the
   /// gallery leaves the app's photo, and deleting in the app leaves the gallery copy.
@@ -82,7 +82,7 @@ class Photos {
   }
 
   /// Takes a photo with the camera; returns the saved file name, or null.
-  /// A copy also goes in the phone's gallery, in the "Daily Work Log" album.
+  /// A copy also goes in the phone's gallery, in the "Daily Work Flow" album.
   static Future<String?> take(BuildContext context) async {
     if (isDesktop) return _takeOnComputer(context);
     XFile? x;

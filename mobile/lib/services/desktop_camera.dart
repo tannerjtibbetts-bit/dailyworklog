@@ -77,7 +77,7 @@ class _CameraScreenState extends State<_CameraScreen> {
       if (mounted) {
         setState(() => _problem =
             "Couldn't start the camera. Check no other program is using it, and that camera access is allowed "
-            'for Daily Work Log in your computer\'s privacy settings.');
+            'for Daily Work Flow in your computer\'s privacy settings.');
       }
     }
   }

@@ -170,7 +170,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       await _show();
       await SharePlus.instance.share(
         ShareParams(
-          text: 'Your Daily Work Log approval. Copy this whole text, then paste it on the sign-in screen:\n$code',
+          text: 'Your Daily Work Flow approval. Copy this whole text, then paste it on the sign-in screen:\n$code',
           title: 'Send the approval to ${r.name}',
           sharePositionOrigin: origin,
         ),
@@ -241,7 +241,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Future<void> _sendHandover(String number, String code, String text) async {
     await _show();
     final msg =
-        'Daily Work Log owner handover. On your new phone, copy this whole text, open the app and tap '
+        'Daily Work Flow owner handover. On your new phone, copy this whole text, open the app and tap '
         '"Take over as the app owner":\n$text';
     await Clipboard.setData(ClipboardData(text: msg));
     if (!mounted) return;

@@ -22,7 +22,7 @@ class CalendarReminders {
         'eventId': r.eventId,
         'title': l.title,
         'url': l.url,
-        'notes': 'Daily Work Log link: ${l.title}\n${l.url}',
+        'notes': 'Daily Work Flow link: ${l.title}\n${l.url}',
         'start': r.start,
         'repeat': r.repeat,
         'alert': r.alert,
@@ -33,7 +33,7 @@ class CalendarReminders {
       return null;
     } on PlatformException catch (e) {
       return switch (e.code) {
-        'denied' => 'Calendar access is off. Turn on Calendar for Daily Work Log in your phone Settings, then try again.',
+        'denied' => 'Calendar access is off. Turn on Calendar for Daily Work Flow in your phone Settings, then try again.',
         'no_calendar' => 'No calendar was found on this phone to add the reminder to.',
         _ => "Couldn't save the reminder in your calendar.",
       };
