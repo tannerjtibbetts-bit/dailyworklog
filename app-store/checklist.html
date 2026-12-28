@@ -138,7 +138,7 @@ Everything stays on your phone. No account and no sign-up needed.`,
 keywords: 'foreman,daily log,field report,construction,crew,checklist,overtime,attendance,site,jobsite',
 review: `No account or sign-in is needed. Open the app, tap + to make a project (type any name), then tap + inside it to start today's daily log. The tabs along the top (Notify, Links, Contacts, Overtime, Attendance, Notes, Sea Can Movements) are the other parts of the app. All data is stored on the device only. The user manual is under Support → User manual.`,
 bundle: 'com.dailyworkflow.app',
-keyname: 'DailyWorkLog App Store',
+keyname: 'DailyWorkFlow App Store',
 branch: 'ccr-464ae73f-9ni66t'
 };
 const cp = (k, label) => `<button type="button" class="copy" data-copy="${k}">Copy ${label}</button>`;
@@ -162,10 +162,10 @@ const STAGES = [
  ]},
  {title:'Codemagic: build the iPhone app online', why:'Codemagic turns the project into an iPhone app and sends it to Apple. The settings file is already in your project.', steps:[
   ['cm-signup','Sign up at Codemagic with GitHub',`Go to ${a('https://codemagic.io/signup')}, tap <b>Sign up with GitHub</b>, and allow access to the <b>dailyworklog</b> repository.`],
-  ['cm-key','Add the Apple key to Codemagic',`<ol><li>In Codemagic open <b>Teams</b> (or your personal account), then <b>Integrations</b>, then <b>Developer Portal</b>, then <b>Manage keys</b>, then <b>Add key</b>.</li><li>App Store Connect API key name: type exactly <code>DailyWorkLog App Store</code> ${cp('keyname','name')}</li><li>Enter the Issuer ID and Key ID, upload the <code>.p8</code> file, and tap <b>Save</b>.</li></ol>`],
+  ['cm-key','Add the Apple key to Codemagic',`<ol><li>In Codemagic open <b>Teams</b> (or your personal account), then <b>Integrations</b>, then <b>Developer Portal</b>, then <b>Manage keys</b>, then <b>Add key</b>.</li><li>App Store Connect API key name: type exactly <code>DailyWorkFlow App Store</code> ${cp('keyname','name')}</li><li>Enter the Issuer ID and Key ID, upload the <code>.p8</code> file, and tap <b>Save</b>.</li></ol>`],
   ['cm-cert','Make the signing certificate',`In Codemagic open <b>Code signing identities</b>, then <b>iOS certificates</b>, then <b>Generate certificate</b>. Type: <b>Apple Distribution</b>. Pick the key you just added. Give it a reference name and save.`],
-  ['profile','Make the App Store profile',`<ol><li>Back on ${a('https://developer.apple.com/account/resources/profiles/list')} tap <b>+</b>.</li><li>Under Distribution pick <b>App Store Connect</b>. Tap Continue.</li><li>App ID: <b>com.dailyworkflow.app</b>. Certificate: the one Codemagic just made.</li><li>Profile name: <code>DailyWorkLog App Store</code>. Tap <b>Generate</b>.</li></ol>`],
-  ['cm-fetch','Load the profile into Codemagic','In Codemagic open <b>Code signing identities</b>, then <b>iOS provisioning profiles</b>, then <b>Fetch profiles</b>. Tick <b>DailyWorkLog App Store</b> and tap <b>Download selected</b>.'],
+  ['profile','Make the App Store profile',`<ol><li>Back on ${a('https://developer.apple.com/account/resources/profiles/list')} tap <b>+</b>.</li><li>Under Distribution pick <b>App Store Connect</b>. Tap Continue.</li><li>App ID: <b>com.dailyworkflow.app</b>. Certificate: the one Codemagic just made.</li><li>Profile name: <code>DailyWorkFlow App Store</code>. Tap <b>Generate</b>.</li></ol>`],
+  ['cm-fetch','Load the profile into Codemagic','In Codemagic open <b>Code signing identities</b>, then <b>iOS provisioning profiles</b>, then <b>Fetch profiles</b>. Tick <b>DailyWorkFlow App Store</b> and tap <b>Download selected</b>.'],
   ['cm-app','Add the project in Codemagic','Open <b>Applications</b>, tap <b>Add application</b>, pick <b>GitHub</b>, then <b>dailyworklog</b>. If asked for the project type, pick <b>Flutter App</b>. Codemagic finds the settings file (codemagic.yaml) by itself.'],
   ['cm-build','Start the first build',`<ol><li>Tap <b>Start new build</b>.</li><li>Branch: <code>ccr-464ae73f-9ni66t</code> ${cp('branch','branch')} (that's where all the app's work is).</li><li>Workflow: <b>iPhone app to TestFlight</b>. Tap <b>Start new build</b>.</li><li>It takes about 20 to 40 minutes. Green means it's uploaded to Apple.</li></ol>If it turns red, take a screenshot of the red step and send it to Claude.`]
  ]},
