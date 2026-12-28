@@ -68,7 +68,7 @@ jobs:
 
   ios:
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-15-intel  # the Apple-silicon Macs are often all busy
     defaults:
       run:
         working-directory: mobile
@@ -115,7 +115,7 @@ jobs:
 
   macos:
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-15-intel  # the Apple-silicon Macs are often all busy
     defaults:
       run:
         working-directory: mobile
@@ -138,7 +138,8 @@ jobs:
   # The download links: the newest Android, Windows and Mac builds on one release page.
   release:
     needs: [android, windows, macos]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ccr-464ae73f-9ni66t')
+    # Goes ahead without the Mac app if no Mac was free; the Samsung and Windows downloads still go up.
+    if: always() && github.event_name == 'push' && needs.android.result == 'success' && needs.windows.result == 'success' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ccr-464ae73f-9ni66t')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -150,7 +151,7 @@ jobs:
         run: |
           mkdir out
           cp dl/DailyWorkFlow-Android/DailyWorkFlow-Android.apk out/
-          cp dl/DailyWorkFlow-Mac/DailyWorkFlow-Mac.zip out/
+          if [ -f dl/DailyWorkFlow-Mac/DailyWorkFlow-Mac.zip ]; then cp dl/DailyWorkFlow-Mac/DailyWorkFlow-Mac.zip out/; fi
           (cd dl/DailyWorkFlow-Windows && zip -qr ../../out/DailyWorkFlow-Windows.zip "Daily Work Flow")
           ls -l out
       - uses: softprops/action-gh-release@v2
