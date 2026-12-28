@@ -48,3 +48,9 @@ the Windows and Mac computer versions, all on the same projects.
     who is approved, and remove someone's approval.
   - Replaces the Android-only owner key in the new app (the classic app keeps its own).
   - Apple review needs a working test account (and the approval password) in the review notes.
+- Renewal (asked 2026-12-28): replaces "approved for good". The administrator picks a renewal period of
+  1 year or 2 years. When a person's approval runs out they are timed out (can't use the shared data) until
+  they get the current approval password from the administrator, enter it, and set a new account password.
+  Proposed: counted from each person's own approval date; the person is warned in the app 30 and 7 days
+  before; the Admin screen shows each person's renewal date; the approval password itself also lasts the
+  same period (1 or 2 years) with the reminders to the administrator. Waiting for him to confirm.
