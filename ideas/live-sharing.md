@@ -32,3 +32,8 @@ the Windows and Mac computer versions, all on the same projects.
 - Joining: every shared project has its own unique join code. Anyone given the code can join that project
   (and only that project). A person can join as many projects as they have codes for. Proposed: the person who shared it can make a new code (the old one stops
   working) and remove people.
+- Sign-in (asked 2026-12-28): one account per person, signed in on phone, desktop and laptop at once.
+  Proposed: email + password (works the same on all four), optional Apple / Google buttons later (Apple
+  requires "Sign in with Apple" on iPhone if Google is offered). Proposed: everything of yours follows your
+  account to your own devices, including private things (contacts, crew numbers, unshared projects),
+  which still never show to anyone else. Waiting for him to confirm.
