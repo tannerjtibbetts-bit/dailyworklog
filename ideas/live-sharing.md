@@ -61,3 +61,5 @@ the Windows and Mac computer versions, all on the same projects.
   their own profile are added to that project's member directory (seen by the project's members).
   This is separate from the private Contacts tab and the crew numbers each person typed themselves.
   Proposed: a member can "Leave project"; the owner can remove members.
+  Confirmed: a project's directory holds only that project's members (the owner and people who entered
+  its code), each with their own profile phone and email. Nobody's own contacts list is ever added.
