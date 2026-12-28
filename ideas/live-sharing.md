@@ -37,3 +37,14 @@ the Windows and Mac computer versions, all on the same projects.
   requires "Sign in with Apple" on iPhone if Google is offered). Proposed: everything of yours follows your
   account to your own devices, including private things (contacts, crew numbers, unshared projects),
   which still never show to anyone else. Waiting for him to confirm.
+- Approval to use the app (asked 2026-12-28): one-time approval with a generic approval password that the
+  app owner/administrator hands out. A new person signs up with it, and is then straight away asked to set
+  their own account password. The administrator must change the generic password every year; the app
+  reminds the administrator (proposed: 30 days and 7 days before, and on the day). Proposed details:
+  - Checked on the online server, never stored in the app, so it can't be read out of the app.
+  - The yearly change only affects new sign-ups: people already approved stay approved. If it runs out
+    before it's changed, nobody new can join until the administrator sets a new one.
+  - The administrator (Tanner, maybe more later) has an Admin screen: set the new approval password, see
+    who is approved, and remove someone's approval.
+  - Replaces the Android-only owner key in the new app (the classic app keeps its own).
+  - Apple review needs a working test account (and the approval password) in the review notes.
