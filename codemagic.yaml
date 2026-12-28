@@ -1,38 +1,50 @@
-# Codemagic builds the iPhone app online (no Mac needed) and sends it to TestFlight / the App Store.
-# Start a build from the Codemagic website (Start new build > iPhone app to TestFlight).
-# One-time setup in Codemagic: add this repository, then under Teams > Integrations add an
-# App Store Connect API key named "DailyWorkFlow App Store". Codemagic then creates the signing
-# certificate and profile itself.
+# Codemagic builds the iPhone app (Daily Work Flow) online (no Mac needed) and sends it to TestFlight.
+# Start a build from the Codemagic website: Start new build > branch > "iPhone app to TestFlight".
+# One-time setup in Codemagic, on this app's "Environment variables" tab, in a group named app_store
+# (all ticked "Secret"):
+#   APP_STORE_CONNECT_ISSUER_ID       the Issuer ID on App Store Connect > Users and Access > Integrations
+#   APP_STORE_CONNECT_KEY_IDENTIFIER  the Key ID of the "Codemagic" API key there
+#   APP_STORE_CONNECT_PRIVATE_KEY     the whole text of that key's AuthKey_....p8 file
+#   CERTIFICATE_PRIVATE_KEY           an RSA private key (PEM) kept for the signing certificate; keep the
+#                                     same one, or Apple's limit on certificates runs out
+# Codemagic then makes (or reuses) the signing certificate and App Store profile itself.
 workflows:
   ios-release:
     name: iPhone app to TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m2
     working_directory: mobile
-    integrations:
-      app_store_connect: DailyWorkFlow App Store
     environment:
+      groups:
+        - app_store
       flutter: 3.47.7
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.dailyworkflow.app
       vars:
         BUNDLE_ID: com.dailyworkflow.app
+        # The version people see on the App Store ("1.0" in App Store Connect).
+        APP_VERSION: 1.0.0
     scripts:
       - name: Get packages
         script: flutter pub get
       - name: Install pods
         script: cd ios && pod install --repo-update
       - name: Set up signing
-        script: xcode-project use-profiles
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Build
         # PROJECT_BUILD_NUMBER goes up by one with every Codemagic build, as Apple requires.
-        script: flutter build ipa --release --build-number=$PROJECT_BUILD_NUMBER --export-options-plist=/Users/builder/export_options.plist
+        script: |
+          flutter build ipa --release --build-name=$APP_VERSION --build-number=$PROJECT_BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
-        auth: integration
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
