@@ -1,6 +1,6 @@
 {
-  "title": "Daily Work Log — User manual",
-  "updated": "2026-12-27",
+  "title": "Daily Work Flow — User manual",
+  "updated": "2026-12-28",
   "sections": [
     {
       "id": "what-the-app-does",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "Daily Work Log keeps your daily work lists on your phone. It replaces the paper checklist."
+          "text": "Daily Work Flow keeps your daily work lists on your phone or computer. It replaces the paper checklist."
         },
         {
           "type": "bullets",
@@ -40,7 +40,7 @@
         },
         {
           "type": "tip",
-          "text": "There are two versions of the app with the same features: the classic Android app and the new app for iPhone and Android. Where they work differently, this manual says so."
+          "text": "There are two apps with the same features and the same backup file: Daily Work Log, the classic Android app, and Daily Work Flow, the new app for iPhone, Samsung / Android, Windows and Mac. Where they work differently, this manual says so."
         },
         {
           "type": "see",
@@ -155,7 +155,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "When you open the app you see the opening screen. It shows the logo, \"Daily Work Log\", \"FIELD WORK · CREW · REPORTS\" and the mission."
+          "text": "When you open the app you see the opening screen. It shows the logo, \"Daily Work Flow\", \"FIELD WORK · CREW · REPORTS\" and the mission."
         },
         {
           "type": "image",
@@ -165,7 +165,7 @@
         {
           "type": "steps",
           "items": [
-            "Open Daily Work Log.",
+            "Open Daily Work Flow.",
             "Tap the yellow \"Enter\" button at the bottom."
           ]
         },
@@ -271,7 +271,7 @@
           "type": "steps",
           "items": [
             "In Messages, press and hold the owner's text and choose Copy.",
-            "Go back to Daily Work Log. You are still on the \"Sign in\" screen.",
+            "Go back to Daily Work Flow. You are still on the \"Sign in\" screen.",
             "Under \"2. Enter the approval code\", tap \"Paste\". The text appears in the box.",
             "Tap \"Sign in\".",
             "You see \"Approved. Welcome!\". Next you choose a PIN."
@@ -1835,7 +1835,7 @@
       "id": "photos-in-gallery",
       "title": "Your photos in the phone's gallery",
       "group": "Fields",
-      "summary": "Photos you take in the app are also saved to a \"Daily Work Log\" album in your gallery. Deleting one there doesn't delete it from the app.",
+      "summary": "Photos you take in the app are also saved to a \"Daily Work Flow\" album in your gallery. Deleting one there doesn't delete it from the app.",
       "keywords": [
         "gallery",
         "camera roll",
@@ -1852,13 +1852,13 @@
       "blocks": [
         {
           "type": "text",
-          "text": "Every photo you take with the camera in the app (on a field, a note or a Notify message) is also saved to your phone's gallery, in an album called \"Daily Work Log\"."
+          "text": "Every photo you take with the camera in the app (on a field, a note or a Notify message) is also saved to your phone's gallery, in an album called \"Daily Work Flow\"."
         },
         {
           "type": "bullets",
           "items": [
-            "Android: open your Gallery or Google Photos app and look for the \"Daily Work Log\" album (under Albums, or Pictures/Daily Work Log).",
-            "iPhone: open the Photos app, tap \"Albums\", then \"Daily Work Log\". The first time, the app asks to use your photos. Tap \"Allow Full Access\" so it can make the album. With limited access, the photos go in Recents instead."
+            "Android: open your Gallery or Google Photos app and look for the \"Daily Work Flow\" album (under Albums, or Pictures/Daily Work Flow).",
+            "iPhone: open the Photos app, tap \"Albums\", then \"Daily Work Flow\". The first time, the app asks to use your photos. Tap \"Allow Full Access\" so it can make the album. With limited access, the photos go in Recents instead."
           ]
         },
         {
@@ -2096,9 +2096,9 @@
           "items": [
             "The app sends from your Gmail. On a computer or in the Google app, open your Google Account, then \"Security\".",
             "Turn on \"2-Step Verification\" if it isn't on.",
-            "In your phone's browser, go to myaccount.google.com/apppasswords (it isn't in Google's menus). Make one called Daily Work Log. Google shows 16 letters.",
+            "In your phone's browser, go to myaccount.google.com/apppasswords (it isn't in Google's menus). Make one called Daily Work Flow. Google shows 16 letters.",
             "In the app, tap \"Set up\" in the pop-up (or profile → \"More…\" → \"Email sending\").",
-            "Type your Gmail address, the 16 letters, and who gets the photos in \"Send load securement photos to\". Tap \"Send a test\". You should get a \"Daily Work Log test\" email.",
+            "Type your Gmail address, the 16 letters, and who gets the photos in \"Send load securement photos to\". Tap \"Send a test\". You should get a \"Daily Work Flow test\" email.",
             "Tap \"Save\"."
           ]
         },
@@ -2314,7 +2314,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "When someone assigns you a field from their Daily Work Log, you get a text that starts with \"Assigned to you:\". You can turn that text into a field in your own app."
+          "text": "When someone assigns you a field from their Daily Work Log or Daily Work Flow app, you get a text that starts with \"Assigned to you:\". You can turn that text into a field in your own app."
         },
         {
           "type": "steps",
@@ -2933,7 +2933,7 @@
             "Tap \"Date\" and \"Time\" to pick when. For a repeating reminder, this is the first one.",
             "Under \"Repeat\", pick \"One time only\", \"Every day\", \"Every week\", \"Every month\" or \"Every year\".",
             "Under \"Alert\", pick when your phone alerts you: \"At the time\", or 5, 15 or 30 minutes, 1 or 2 hours, 1 or 2 days, or 1 week before. For a second reminder, pick one under \"Second alert\" too, for example 1 day before and again at the time.",
-            "Tap \"Save\". The first time, allow Daily Work Log to use your calendar. You see \"Reminder saved in your calendar\"."
+            "Tap \"Save\". The first time, allow Daily Work Flow to use your calendar. You see \"Reminder saved in your calendar\"."
           ]
         },
         {
@@ -2952,7 +2952,7 @@
         },
         {
           "type": "tip",
-          "text": "If you see \"Calendar access is off\", open your phone's Settings, find Daily Work Log, turn on Calendar, then tap \"Save\" on the link again."
+          "text": "If you see \"Calendar access is off\", open your phone's Settings, find Daily Work Flow, turn on Calendar, then tap \"Save\" on the link again."
         },
         {
           "type": "see",
@@ -4342,7 +4342,7 @@
         {
           "type": "steps",
           "items": [
-            "When an access request arrives by email (\"Daily Work Log access request from …\") or by text, open it and copy the whole message.",
+            "When an access request arrives by email (\"Daily Work Flow access request from …\") or by text, open it and copy the whole message.",
             "In the app, tap the person icon on the \"Projects\" screen, then \"More…\", then \"Approvals / hand over\".",
             "Tap \"Paste\". The request appears in the box.",
             "Tap \"Approve\".",
@@ -4537,7 +4537,7 @@
       "id": "ownership-proof",
       "title": "Copyright and ownership proof",
       "group": "App owner",
-      "summary": "Daily Work Log belongs to Tanner Tibbetts. Make a signed ownership proof on the owner's phone, or check one you were sent.",
+      "summary": "Daily Work Flow belongs to Tanner Tibbetts. Make a signed ownership proof on the owner's phone, or check one you were sent.",
       "keywords": [
         "copyright",
         "owner",
@@ -4555,7 +4555,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "Daily Work Log was created by Tanner Tibbetts. © 2026 Tanner Tibbetts. All rights reserved. The notice shows at the bottom of the opening screen, the sign-in screen and Support."
+          "text": "Daily Work Flow was created by Tanner Tibbetts. © 2026 Tanner Tibbetts. All rights reserved. The notice shows at the bottom of the opening screen, the sign-in screen and Support."
         },
         {
           "type": "bullets",
@@ -4745,7 +4745,7 @@
         },
         {
           "type": "text",
-          "text": "If you see \"That file isn't a Daily Work Log backup\", pick the right .zip file."
+          "text": "If you see \"That file isn't a Daily Work Log or Daily Work Flow backup\", pick the right .zip file."
         },
         {
           "type": "see",
@@ -4882,7 +4882,7 @@
             "For assignment texts: is \"This contact will receive texts when assigned to a field or task\" ticked? Without it, no assignment text is sent. (Notify still texts anyone you pick.)",
             "Only newly assigned people get a text. To send again, open the field and tap \"Text it\".",
             "You never get a text for assigning yourself.",
-            "Android: the app needs permission to send SMS. If you said no, open the phone's Settings, Apps, Daily Work Log, Permissions, and allow SMS.",
+            "Android: the app needs permission to send SMS. If you said no, open the phone's Settings, Apps, Daily Work Flow, Permissions, and allow SMS.",
             "iPhone: the app can't send texts by itself. Messages opens. Make sure you tap Send.",
             "Did you tap \"Undo\" by mistake? Use \"Text it\" to send it again.",
             "With photos, pick Messages in the share menu, then choose who to send it to."

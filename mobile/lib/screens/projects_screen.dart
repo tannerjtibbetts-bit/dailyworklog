@@ -316,7 +316,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final info = await Backup.inspect(zip);
     if (!mounted) return;
     if (info == null) {
-      toast(context, "That file isn't a Daily Work Flow or Daily Work Flow backup", long: true);
+      toast(context, "That file isn't a Daily Work Log or Daily Work Flow backup", long: true);
       return;
     }
     final from = info.userName.isEmpty ? '' : ' from ${info.userName}';
