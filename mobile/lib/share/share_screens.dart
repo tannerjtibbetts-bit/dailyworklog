@@ -168,8 +168,9 @@ class _SharingScreenState extends State<SharingScreen> {
     ),
     const SizedBox(height: 8),
     const Text(
-      'Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans and the '
-      'yearly report. Not shared: your Contacts tab, crew phone numbers and emails, and Employee / BP / DISN numbers.',
+      'Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans, the '
+      'yearly report, and the crew list with their phone numbers and the report email list. Not shared: your '
+      'Contacts tab, Employee / BP / DISN numbers, and who gets texts when assigned.',
       style: _t,
     ),
     const SizedBox(height: 16),

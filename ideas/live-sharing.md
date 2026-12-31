@@ -83,3 +83,6 @@ the Windows and Mac computer versions, all on the same projects.
   BP / DISN numbers, assignTexts) never leave the device.
 - Not done yet: everything of yours following your account to your own devices (unshared projects, contacts);
   instant push (Supabase Realtime) instead of checking every 10 s.
+- Changed 2026-12-31 (Tanner): the project's crew phone numbers and the report email list ARE shared with the
+  project's members (sub-foremen join; most of the crew don't have the app). Only numbers of people on that
+  project's crew go; the Contacts tab, Employee / BP / DISN numbers and who-gets-texts stay on the device.
