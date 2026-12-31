@@ -334,12 +334,16 @@ class Account {
     String name = '',
     String phone = '',
   }) async {
-    final s = await api.signUp(email, _tempPassword());
-    await _save(s);
-    await store.write(_kSetPassword, 'yes');
+    // A second try after a wrong approval password: the account was already made on this device, so keep it.
+    final had = await _load();
+    if (had == null || had.email.toLowerCase() != email.trim().toLowerCase()) {
+      final s = await api.signUp(email, _tempPassword());
+      await _save(s);
+      await store.write(_kSetPassword, 'yes');
+    }
     var st = await refreshStatus();
     if (st.adminCanClaim) {
-      st = MemberStatus.fromJson(await api.rpc(s, 'dwf_claim_admin'));
+      st = MemberStatus.fromJson(await api.rpc(await _live(), 'dwf_claim_admin'));
       await _saveStatus(st);
     } else {
       await redeem(approvalPassword, name: name, phone: phone);

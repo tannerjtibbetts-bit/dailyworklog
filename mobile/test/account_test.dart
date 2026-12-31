@@ -104,8 +104,8 @@ class FakeServer {
       case '/rest/v1/rpc/dwf_admin_settings':
         return ok({'default_years': 1});
       case '/rest/v1/rpc/dwf_admin_set_default_years' ||
-            '/rest/v1/rpc/dwf_admin_set_years' ||
-            '/rest/v1/rpc/dwf_admin_set_removed':
+          '/rest/v1/rpc/dwf_admin_set_years' ||
+          '/rest/v1/rpc/dwf_admin_set_removed':
         return http.Response('', 204);
       case '/rest/v1/rpc/dwf_admin_members':
         return ok([
@@ -118,8 +118,8 @@ class FakeServer {
               'years': 1,
               'removed': false,
               'started_at': DateTime.now().toUtc().toIso8601String(),
-              'expires_at': members[e]!['expires_at'] ??
-                  DateTime.now().add(const Duration(days: 300)).toUtc().toIso8601String(),
+              'expires_at':
+                  members[e]!['expires_at'] ?? DateTime.now().add(const Duration(days: 300)).toUtc().toIso8601String(),
             },
         ]);
       case '/rest/v1/rpc/dwf_delete_my_account':
@@ -189,6 +189,8 @@ void main() {
     );
     // The account exists now; next time the app asks for the approval password again.
     expect(await Account.need(), AccountNeed.approval);
+    // Tapping "Create account" again with the right one works (doesn't say the email is taken).
+    expect(await Account.createAccount('crew@x.com', 'crew2027', name: 'Crew Guy'), AccountNeed.setPassword);
     await Account.redeem('crew2027', name: 'Crew Guy');
     expect(await Account.need(), AccountNeed.setPassword);
     await Account.setPassword('mypassword1');
