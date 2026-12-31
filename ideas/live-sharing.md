@@ -86,3 +86,5 @@ the Windows and Mac computer versions, all on the same projects.
 - Changed 2026-12-31 (Tanner): the project's crew phone numbers and the report email list ARE shared with the
   project's members (sub-foremen join; most of the crew don't have the app). Only numbers of people on that
   project's crew go; the Contacts tab, Employee / BP / DISN numbers and who-gets-texts stay on the device.
+- Changed again 2026-12-31 (Tanner): Employee / BP / DISN numbers are shared too (same rule: only people on that
+  project's crew). Only who-gets-texts-when-assigned and the Contacts tab stay on the device.

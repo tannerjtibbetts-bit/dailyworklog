@@ -222,7 +222,7 @@ void main() {
     });
   });
 
-  test('pieces: crew phones are shared; Employee numbers never leave the device', () {
+  test('pieces: crew phones and Employee numbers are shared, only for people on the crew', () {
     final p = Project()
       ..name = 'Plant A'
       ..crew = ['Al']
@@ -233,7 +233,7 @@ void main() {
     final text = jsonEncode(parts);
     expect(text, contains('5065550100'));
     expect(text, isNot(contains('5065550999'))); // not on this project's crew
-    expect(text, isNot(contains('30016159')));
+    expect(text, contains('30016159'));
     expect(parts.keys, containsAll([headPart, logPart(p.logs.first.id)]));
     final back = joinParts(jsonDecode(text) as Map<String, Object?>, p);
     expect(back.name, 'Plant A');
@@ -243,7 +243,8 @@ void main() {
     expect(back.phones['Old Bill'], '5065550999'); // kept on this device
     final elsewhere = joinParts(jsonDecode(text) as Map<String, Object?>, null);
     expect(elsewhere.phones['Al'], '5065550100'); // the crew's numbers reach everyone in the project
-    expect(elsewhere.employeeNumbers, isEmpty);
+    expect(elsewhere.employeeNumbers['Al'], '30016159');
+    expect(elsewhere.phones.containsKey('Old Bill'), isFalse);
   });
 
   group('two devices', () {
@@ -299,7 +300,7 @@ void main() {
       expect(LiveSync.info(p.id)!.owner, isTrue);
       expect(server.files['${p.id}/pic1.jpg'], [1, 2, 3]);
       expect(jsonEncode(server.parts), contains('5065550100'));
-      expect(jsonEncode(server.parts), isNot(contains('30016159')));
+      expect(jsonEncode(server.parts), contains('30016159'));
 
       // Sam joins with the code (typed in small letters with a dash).
       await use(b);
@@ -310,7 +311,7 @@ void main() {
       expect(pb.id, p.id);
       expect(pb.logs.single.tasks.single.title, 'Pump 4');
       expect(pb.phones['Al'], '5065550100');
-      expect(pb.employeeNumbers, isEmpty);
+      expect(pb.employeeNumbers['Al'], '30016159');
       expect(b.store.photoFile('pic1.jpg').readAsBytesSync(), [1, 2, 3]);
       expect(LiveSync.info(p.id)!.owner, isFalse);
 
@@ -326,7 +327,7 @@ void main() {
       expect(t.map((x) => x.title), ['Pump 4B', 'Valve']);
       expect(t.first.done, isTrue);
       expect(p.location, 'Gate 3');
-      expect(p.employeeNumbers['Al'], '30016159'); // still here, never shared
+      expect(p.employeeNumbers['Al'], '30016159');
 
       // Sam adds a crew member's number: Tanner gets it.
       await use(b);

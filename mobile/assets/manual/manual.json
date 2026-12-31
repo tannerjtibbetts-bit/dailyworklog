@@ -931,8 +931,8 @@
         {
           "type": "bullets",
           "items": [
-            "Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans, the yearly report, the project's crew list with their phone numbers, and the report email list.",
-            "Not shared: your Contacts tab (only the people on this project's crew go to its members), Employee / BP / DISN numbers, and who gets texts when assigned. They stay on your own device.",
+            "Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans, the yearly report, the report email list, and the project's crew list with their phone numbers and Employee / BP / DISN numbers.",
+            "Not shared: your Contacts tab (only the people on this project's crew go to its members, with their details), and who gets texts when assigned. They stay on your own device.",
             "Crew members who don't have the app don't need to join: anyone in the project (a sub-foreman, say) gets the crew's phone numbers and can text them.",
             "A shared project has a green people icon on its card.",
             "No internet? Keep working: your changes are kept and sent when the internet is back.",
