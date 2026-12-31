@@ -63,12 +63,7 @@ class AddPill extends StatelessWidget {
         child: SizedBox(
           width: 156,
           height: 72,
-          child: Icon(
-            Icons.add,
-            color: Colors.white,
-            size: 34,
-            semanticLabel: label,
-          ),
+          child: Icon(Icons.add, color: Colors.white, size: 34, semanticLabel: label),
         ),
       ),
     ),
@@ -129,9 +124,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final position = TextEditingController(text: store.workPosition);
     final location = TextEditingController(text: store.workLocation);
     String? emailError;
-    final picked = {
-      for (final c in myColourChoices) c[0]: store.myColours.contains(c[0]),
-    };
+    final picked = {for (final c in myColourChoices) c[0]: store.myColours.contains(c[0])};
     String? error;
     final result = await showDialog<String>(
       context: context,
@@ -147,10 +140,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   controller: name,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: 'Your name',
-                    errorText: error,
-                  ),
+                  decoration: InputDecoration(labelText: 'Your name', errorText: error),
                 ),
                 TextField(
                   controller: email,
@@ -167,14 +157,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 TextField(
                   controller: location,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Work location', hintText: 'e.g. Main plant, Building 2'),
+                  decoration: const InputDecoration(
+                    labelText: 'Work location',
+                    hintText: 'e.g. Main plant, Building 2',
+                  ),
                 ),
                 TextField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Number crew should call or text you on',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Number crew should call or text you on'),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -184,10 +175,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
                 const Padding(
                   padding: EdgeInsets.only(top: 16, bottom: 2),
-                  child: Text(
-                    'My task colours on the zone sheet',
-                    style: TextStyle(color: C.navy, fontSize: 16),
-                  ),
+                  child: Text('My task colours on the zone sheet', style: TextStyle(color: C.navy, fontSize: 16)),
                 ),
                 for (final col in myColourChoices)
                   CheckboxListTile(
@@ -202,14 +190,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, 'more'),
-              child: const Text('More…'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(c, 'more'), child: const Text('More…')),
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
             TextButton(
               onPressed: () {
                 final e = email.text.trim();
@@ -250,8 +232,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final owner = await Access.isOwner();
     // Approvals only mean something when this copy has the owner's key built in.
     final locked = await Access.builtInOwnerKey() != null;
-    final pin =
-        await Access.hasPin(); // Sign out only means something with a PIN set
+    final pin = await Access.hasPin(); // Sign out only means something with a PIN set
     if (!mounted) return;
     final admin = Account.enabled && (Account.status?.admin ?? false);
     await menu(context, null, [
@@ -259,14 +240,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         SheetItem(Icons.account_circle_outlined, 'My account', () => accountMenu(context, _signedOut)),
       if (admin) SheetItem(Icons.admin_panel_settings_outlined, 'Admin', _openAdmin),
       if (locked)
-        SheetItem(
-        Icons.person_add_alt_1,
-        owner ? 'Approvals / hand over' : 'App owner / Approvals',
-        () {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ApprovalsScreen()));
-        },
-      ),
+        SheetItem(Icons.person_add_alt_1, owner ? 'Approvals / hand over' : 'App owner / Approvals', () {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApprovalsScreen()));
+        }),
       SheetItem(Icons.tab_outlined, 'Show or hide tabs', () => chooseTabs(context)),
       SheetItem(Icons.alternate_email, 'Email sending', () => emailSetupDialog(context)),
       SheetItem(Icons.menu_book_outlined, 'User manual', () => openSupport(context)),
@@ -276,18 +252,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         SheetItem(Icons.logout, 'Sign out', () async {
           await Access.signOut();
           if (!mounted) return;
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const IntroScreen()),
-            (_) => false,
-          );
+          Navigator.of(context)
+              .pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const IntroScreen()), (_) => false);
         }),
     ]);
   }
 
-  void _openAdmin() =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScreen())).then((_) {
-        if (mounted) setState(() {});
-      });
+  void _openAdmin() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScreen())).then((_) {
+    if (mounted) setState(() {});
+  });
 
   void _signedOut() {
     if (!mounted) return;
@@ -296,10 +269,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   /// Everything (projects and photos) in one .zip, shared so it can be saved or sent to a new phone.
   Future<void> _backup() async {
-    final zip = await _busy(
-      'Making your backup\u2026',
-      () => Backup.create(store),
-    );
+    final zip = await _busy('Making your backup\u2026', () => Backup.create(store));
     if (!mounted) return;
     if (zip == null) {
       toast(context, "Couldn't make the backup. Please try again.", long: true);
@@ -309,7 +279,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       // Computer: save the backup file where you choose (to copy to your phone or keep safe).
       bool saved;
       try {
-        saved = await FilePicker.saveFile(
+        saved =
+            await FilePicker.saveFile(
               dialogTitle: 'Save your backup',
               fileName: zip.uri.pathSegments.last,
               bytes: await zip.readAsBytes(),
@@ -327,9 +298,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         files: [XFile(zip.path, mimeType: 'application/zip')],
         subject: 'Daily Work Flow backup',
         text: 'Daily Work Flow backup. Save it somewhere safe, or send it to your new phone.',
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
+        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       ),
     );
   }
@@ -362,16 +331,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           'This replaces everything on this phone with the backup. It can\'t be undone.',
       'Restore',
       () async {
-        final ok = await _busy(
-          'Restoring\u2026',
-          () => Backup.restore(store, zip),
-        );
+        final ok = await _busy('Restoring\u2026', () => Backup.restore(store, zip));
         if (!mounted) return;
-        toast(
-          context,
-          ok == true ? 'Backup restored' : "Couldn't restore that backup",
-          long: true,
-        );
+        toast(context, ok == true ? 'Backup restored' : "Couldn't restore that backup", long: true);
       },
     );
   }
@@ -383,8 +345,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
-      builder: (_) =>
-          PopScope(canPop: false, child: AlertDialog(content: Text(message))),
+      builder: (_) => PopScope(canPop: false, child: AlertDialog(content: Text(message))),
     );
     T? result;
     try {
@@ -421,31 +382,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   controller: name,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    hintText: 'Project name, e.g. Warehouse expansion',
-                    errorText: error,
-                  ),
+                  decoration: InputDecoration(hintText: 'Project name, e.g. Warehouse expansion', errorText: error),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: loc,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    hintText: 'Location, e.g. Main plant, Building 2',
-                  ),
+                  decoration: const InputDecoration(hintText: 'Location, e.g. Main plant, Building 2'),
                   onSubmitted: (_) => submit(),
                 ),
               ],
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: submit,
-                child: Text(existing == null ? 'Create' : 'Save'),
-              ),
+              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+              TextButton(onPressed: submit, child: Text(existing == null ? 'Create' : 'Save')),
             ],
           );
         },
@@ -463,16 +413,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (existing == null) _open(p);
   }
 
-  void _open(Project p) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => ProjectScreen(projectId: p.id)));
+  void _open(Project p) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProjectScreen(projectId: p.id)));
 
   void _projectMenu(Project p) {
     menu(context, p.name, [
-      SheetItem(
-        Icons.edit_outlined,
-        'Edit name and location',
-        () => _editProject(p),
-      ),
+      SheetItem(Icons.edit_outlined, 'Edit name and location', () => _editProject(p)),
       if (Account.enabled)
         SheetItem(
           Icons.group_outlined,
@@ -529,15 +475,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(
-                    color: C.sky,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(
-                    Icons.folder_outlined,
-                    color: C.deepBlue,
-                    size: 26,
-                  ),
+                  decoration: BoxDecoration(color: C.sky, borderRadius: BorderRadius.circular(16)),
+                  child: const Icon(Icons.folder_outlined, color: C.deepBlue, size: 26),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -546,31 +485,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     children: [
                       Text(
                         p.name,
-                        style: const TextStyle(
-                          color: C.navy,
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(color: C.navy, fontSize: 21, fontWeight: FontWeight.bold),
                       ),
                       if (p.location.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.place_outlined,
-                                size: 16,
-                                color: C.grey,
-                              ),
+                              const Icon(Icons.place_outlined, size: 16, color: C.grey),
                               const SizedBox(width: 4),
                               Flexible(
-                                child: Text(
-                                  p.location,
-                                  style: const TextStyle(
-                                    color: C.grey,
-                                    fontSize: 15,
-                                  ),
-                                ),
+                                child: Text(p.location, style: const TextStyle(color: C.grey, fontSize: 15)),
                               ),
                             ],
                           ),
@@ -622,11 +547,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       const Expanded(
                         child: Text(
                           'Projects',
-                          style: TextStyle(
-                            color: C.navy,
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(color: C.navy, fontSize: 34, fontWeight: FontWeight.bold),
                         ),
                       ),
                       SizedBox(
@@ -637,10 +558,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                           shape: const CircleBorder(),
                           child: IconButton(
                             tooltip: 'Your name',
-                            icon: const Icon(
-                              Icons.person_outline,
-                              color: C.blue,
-                            ),
+                            icon: const Icon(Icons.person_outline, color: C.blue),
                             onPressed: _askName,
                           ),
                         ),
@@ -650,10 +568,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 2, 24, 0),
-                  child: Text(
-                    _subtitle(),
-                    style: const TextStyle(color: C.grey, fontSize: 16),
-                  ),
+                  child: Text(_subtitle(), style: const TextStyle(color: C.grey, fontSize: 16)),
                 ),
                 accountBanner(context, _openAdmin),
                 if (Account.enabled && LiveSync.problem.value.isNotEmpty)
@@ -681,9 +596,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             ),
                           ),
                         )
-                      : ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
-                          children: [for (final p in store.projects) _card(p)],
+                      : LayoutBuilder(
+                          builder: (context, box) {
+                            // Wide window (the computer version): projects side by side.
+                            final cols = box.maxWidth >= 1000 ? 3 : (box.maxWidth >= 700 ? 2 : 1);
+                            if (cols == 1) {
+                              return ListView(
+                                padding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
+                                children: [for (final p in store.projects) _card(p)],
+                              );
+                            }
+                            final w = (box.maxWidth - 40 - 14 * (cols - 1)) / cols;
+                            return ListView(
+                              padding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
+                              children: [
+                                Wrap(
+                                  spacing: 14,
+                                  children: [for (final p in store.projects) SizedBox(width: w, child: _card(p))],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                 ),
               ],

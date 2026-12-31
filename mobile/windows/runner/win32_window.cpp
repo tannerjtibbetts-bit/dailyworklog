@@ -150,7 +150,8 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  // Opens filling the screen (the app zooms itself to suit).
+  return ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
 
 // static

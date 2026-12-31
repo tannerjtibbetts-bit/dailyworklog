@@ -76,7 +76,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "There is a computer version of the new app for Windows and Mac. It has the same screens and buttons as the phone app, in a window. Click where you would tap."
+          "text": "There is a computer version of the new app for Windows and Mac. It has the same screens and buttons as the phone app. It opens filling the screen and makes everything bigger to suit the screen size, and your projects are shown side by side. Click where you would tap."
         },
         {
           "type": "image",
@@ -97,7 +97,7 @@
         },
         {
           "type": "text",
-          "text": "The computer keeps its own copy of your work, in a \"Daily Work Log\" folder in Documents. It doesn't sync with your phone by itself. To move your work across:"
+          "text": "The computer keeps its own copy of your work, in a \"Daily Work Log\" folder in Documents. Shared projects stay the same on your phone and computer by themselves when you sign in with the same account (see \"Live sharing\"). To move projects that aren't shared across:"
         },
         {
           "type": "steps",

@@ -1,6 +1,9 @@
 // Opening screen: logo, app name and an Enter button.
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../about/ownership.dart';
 
 import '../support/support_screens.dart';
@@ -56,7 +59,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
             builder: (context, box) => SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight),
+                constraints: BoxConstraints(minHeight: box.maxHeight, minWidth: box.maxWidth - 48),
                 child: IntrinsicHeight(
                   child: Column(
                     children: [
@@ -112,8 +115,10 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                               style: TextStyle(color: C.safetyYellow, fontSize: 12, letterSpacing: 2.4),
                             ),
                             const SizedBox(height: 8),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 340),
+                            // Padding, not a max width: the screen measures its height with Padding correctly
+                            // (with a max width it measured too short and spilled over in a short window).
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: max(0, (box.maxWidth - 48 - 340) / 2)),
                               child: const Text(
                                 'Increasing efficiency and flow in your workday, while maintaining coverage and documenting '
                                 'every task with accuracy and precision.',

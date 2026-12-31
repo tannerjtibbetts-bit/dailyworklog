@@ -6,11 +6,14 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
-    // A comfortable size for the app's screens, centred on the screen.
+    // Opens filling the screen (the app zooms itself to suit); a smaller centred window if there's no screen info.
     self.setContentSize(NSSize(width: 1000, height: 860))
     self.minSize = NSSize(width: 420, height: 600)
     self.title = "Daily Work Flow"
     self.center()
+    if let screen = NSScreen.main {
+      self.setFrame(screen.visibleFrame, display: true)
+    }
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     TextReader.register(flutterViewController.engine.binaryMessenger)
