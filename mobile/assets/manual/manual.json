@@ -931,9 +931,10 @@
         {
           "type": "bullets",
           "items": [
-            "Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans, the yearly report, the report email list, and the project's crew list with their phone numbers and Employee / BP / DISN numbers.",
-            "Not shared: your Contacts tab (only the people on this project's crew go to its members, with their details), and who gets texts when assigned. They stay on your own device.",
+            "Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans, the yearly report, the report email list, and the project's crew list with each person's phone number, Employee / BP / DISN numbers and whether they get a text when assigned.",
+            "Not shared: your Contacts tab. Only the people on this project's crew go to its members, with their details.",
             "Crew members who don't have the app don't need to join: anyone in the project (a sub-foreman, say) gets the crew's phone numbers and can text them.",
+            "Who gets a text when assigned is set by the foreman in \"Manage Crew\" (\"This contact will receive texts when assigned to a field or task\") and is the same for everyone in the project: when a sub-foreman assigns a field on their phone, the same people get texted.",
             "A shared project has a green people icon on its card.",
             "No internet? Keep working: your changes are kept and sent when the internet is back.",
             "When two people change the same project, both changes are kept. If both change the very same thing, the later change wins."
@@ -2980,6 +2981,10 @@
           "type": "see",
           "id": "assignment-texts",
           "text": "Related: How assignment texts work"
+        },
+        {
+          "type": "tip",
+          "text": "In a shared project, the crew list and each person's details (phone, Employee / BP / DISN numbers, and whether they get texts when assigned) are the same for everyone in the project. A change made by anyone in the project updates for all."
         }
       ]
     },

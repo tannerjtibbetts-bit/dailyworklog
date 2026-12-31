@@ -3,10 +3,13 @@
 import '../data/models.dart';
 import 'merge.dart';
 
-/// Kept only on this device: who gets texts when assigned.
-/// (The crew's phone numbers, Employee / BP / DISN numbers and the report email list ARE shared, so everyone
-/// in the project can reach the crew, most of whom don't have the app, and fill in their reports.)
-const privateKeys = ['assignTexts'];
+/// Kept only on this device (nothing at the moment: the Contacts tab isn't part of a project at all).
+/// The crew's phone numbers, Employee / BP / DISN numbers, who gets texts when assigned and the report email
+/// list ARE shared, so everyone in the project can reach the crew, most of whom don't have the app.
+const privateKeys = <String>[];
+
+/// Who gets a text when assigned: shared only for people on the project's crew, like [crewKeys].
+const crewListKeys = ['assignTexts'];
 
 /// Per-person details that are shared only for people on the project's crew.
 const crewKeys = ['phones', 'employeeNumbers', 'bpNumbers', 'disnNumbers'];
@@ -28,6 +31,12 @@ Map<String, Object?> splitProject(Project p) {
       for (final e in m.entries)
         if (crew.contains(e.key)) e.key: e.value,
     };
+  }
+  for (final k in crewListKeys) {
+    j[k] = [
+      for (final n in (j[k] as List?) ?? const [])
+        if (crew.contains('$n')) '$n',
+    ];
   }
   j['logOrder'] = [for (final l in logs) (l as Map)['id']];
   return {headPart: j, for (final l in logs) logPart('${(l as Map)['id']}'): l};
@@ -57,6 +66,13 @@ Project joinParts(Map<String, Object?> parts, Project? local) {
           if (!crew.contains(e.key)) e.key: e.value,
         ...Map<String, dynamic>.from((head[k] as Map?) ?? const {}),
       };
+    }
+    for (final k in crewListKeys) {
+      head[k] = {
+        for (final n in (lj[k] as List?) ?? const [])
+          if (!crew.contains('$n')) '$n',
+        for (final n in (head[k] as List?) ?? const []) '$n',
+      }.toList();
     }
   }
   return Project.fromJson(head);

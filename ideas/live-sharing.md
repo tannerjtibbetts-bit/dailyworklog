@@ -88,3 +88,5 @@ the Windows and Mac computer versions, all on the same projects.
   project's crew go; the Contacts tab, Employee / BP / DISN numbers and who-gets-texts stay on the device.
 - Changed again 2026-12-31 (Tanner): Employee / BP / DISN numbers are shared too (same rule: only people on that
   project's crew). Only who-gets-texts-when-assigned and the Contacts tab stay on the device.
+- Changed again 2026-12-31 (Tanner): who gets a text when assigned (set per crew member in Manage Crew) is shared
+  too, so the foreman's choice applies when sub-foremen assign. Most of the crew never has the app.

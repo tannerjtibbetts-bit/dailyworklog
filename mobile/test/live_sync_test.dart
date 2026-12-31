@@ -227,7 +227,8 @@ void main() {
       ..name = 'Plant A'
       ..crew = ['Al']
       ..phones = {'Al': '5065550100', 'Old Bill': '5065550999'}
-      ..employeeNumbers = {'Al': '30016159'};
+      ..employeeNumbers = {'Al': '30016159'}
+      ..assignTexts = {'Al', 'Old Bill'};
     p.logs.add(DailyLog()..date = '2026-12-31');
     final parts = splitProject(p);
     final text = jsonEncode(parts);
@@ -245,6 +246,8 @@ void main() {
     expect(elsewhere.phones['Al'], '5065550100'); // the crew's numbers reach everyone in the project
     expect(elsewhere.employeeNumbers['Al'], '30016159');
     expect(elsewhere.phones.containsKey('Old Bill'), isFalse);
+    expect(elsewhere.assignTexts, {'Al'}); // the foreman's choice of who gets texted reaches everyone
+    expect(back.assignTexts, {'Al', 'Old Bill'});
   });
 
   group('two devices', () {
