@@ -56,7 +56,7 @@ textarea.hidden-copy{position:absolute;left:-9999px}
 </style>
 
 <div class="wrap">
-  <h1>Daily Work Log on the App Store</h1>
+  <h1>Daily Work Flow on the App Store</h1>
   <p class="lede">Every step to get the iPhone app approved, in order. Tick each one as you finish it. Your ticks save on this page, so you can come back any day.</p>
 
   <div class="bar" id="bar">
@@ -90,27 +90,36 @@ try { state = JSON.parse(document.getElementById('state').textContent); } catch(
 state.done = state.done || {}; state.custom = state.custom || [];
 
 const TEXT = {
-policy: `# Daily Work Log — Privacy Policy
+policy: `# Daily Work Flow — Privacy Policy
 
-Last updated: November 19, 2026
+Last updated: December 31, 2026
 
-Daily Work Log is an app for logging daily field work: checklists, crew, notes, overtime, attendance, sea can movements, links, contacts and documents.
+Daily Work Flow is an app for foremen and field crews to log daily work: checklists, crew, notes, overtime, attendance, sea can movements, links, contacts and documents. It can share projects live between the people working on them.
 
-## What the app collects
-Nothing. Daily Work Log has no accounts and no servers. The developer does not collect, store, sell or share any of your information, and the app has no advertising or tracking.
+## Accounts
+To use the app you sign in with an account. An account needs an email address, a password and an approval password from the app's administrator. When you sign in, the app also sends the name and phone number from your profile, so the other people in your shared projects can see who you are and reach you.
 
-## Where your information is kept
-Everything you enter (projects, logs, crew names and phone numbers, notes, photos, documents, contacts) is saved only on your own phone, inside the app. It is removed if you delete the app. If you turn on iPhone backups (iCloud or computer), the app's data is included in your own backup.
+## What is stored online
+- Your account: email address, name, phone number, and the dates your membership started and ends.
+- Projects you share, or join with a project code: everything in those projects (daily logs, fields, notes, photos, documents, attendance, overtime, sea cans, the crew list with names, phone numbers and Employee / BP / DISN numbers, and the report email list). Only the members of that project can see it.
+- This is stored with Supabase (our database and file storage provider) and is used only to run the app. It is never sold, never used for advertising, and never shared with anyone outside your projects.
+
+## What stays on your device
+Projects you don't share, your Contacts tab, and your own settings are saved only on your device. They are removed if you delete the app. If you turn on device backups (iCloud or a computer), they are included in your own backup.
 
 ## Permissions the app asks for
-- Camera – to take photos of your work and of documents. Photos stay on your phone.
-- Photos – to add pictures you already have, and to save photos you take to a "Daily Work Log" album on your phone.
+- Camera – to take photos of your work and of documents.
+- Photos – to add pictures you already have, and to save photos you take to a "Daily Work Log" album.
 - Microphone and Speech Recognition – only when you tap the mic to speak instead of typing. Speech is turned into text by Apple's speech recognition service.
+- Calendar – only if you choose to add a reminder to your calendar.
 
 You can turn any of these off at any time in the iPhone Settings app.
 
-## Sharing
-The app only sends something when you choose to: for example when you text a crew member, email or share a report, or open a web link. These go through your phone's own Messages, Mail, share sheet or web browser, to the people and places you pick.
+## Sending things
+The app only texts, emails or shares when you choose to: for example when you text a crew member, email or share a report, or open a web link. These go through your phone's own Messages, Mail, share sheet or web browser, to the people and places you pick.
+
+## Deleting your account
+In the app, tap the person icon, then More…, My account, Delete my account. Your account and your membership in shared projects are deleted. Projects you shared stop being shared. You can also ask by email (below).
 
 ## Children
 The app is meant for work use by adults and does not knowingly collect anything from children.
@@ -122,21 +131,30 @@ If this policy changes, the new version will be posted at this same web address.
 Questions: YOUR-EMAIL-HERE`,
 subtitle: 'Field checklists, crew & notes',
 promo: "Log the day's field work in minutes: checklists with photos, crew assignments, overtime sign-ups, attendance, notes and sea can moves, then send a clean report.",
-description: `Daily Work Log keeps a foreman's whole day in one place and turns it into a clean report.
+description: `Daily Work Flow keeps a foreman's whole day in one place, shares it live with the crew leads, and turns it into a clean report.
 
 • Daily checklists – tick off each field or task, add photos, mark delays and who completed it.
-• Crew – manage your crew in groups, with phone numbers, trade, level and union local. Text a crew member when you assign them.
+• Live sharing – share a project with a code. Everyone who joins sees the same project on their iPhone, Android phone or computer, and changes show up for everyone.
+• Crew – manage your crew in groups, with phone numbers, trade, level and union local. Text a crew member when you assign them, even if they don't have the app.
 • Notify – send a note or photo to the crew, or a whole group at once.
-• Overtime – weekend sign-up sheet with Yes / No for each day, hours and confirmed. Confirmed people light up green (Yes) or red (No).
+• Overtime – weekend sign-up sheet with Yes / No for each day, hours and confirmed.
 • Attendance – who's here today, with comments.
 • Notes – tag notes as Safety concern, Training or Crew concern.
 • Sea can movements – log every move with can number, locations and weight.
-• Links, contacts and documents – keep web links, company contacts and photos or files of documents handy in every project.
-• Reports – export the day as PDF, Word or Excel and email or share it.
+• Links, contacts and documents – keep web links, company contacts and documents handy in every project.
+• Reports – daily, weekly, monthly and yearly reports as PDF, Word or Excel, to email or share.
 
-Everything stays on your phone. No account and no sign-up needed.`,
+Sign-in is required: accounts are approved by your crew's administrator.`,
 keywords: 'foreman,daily log,field report,construction,crew,checklist,overtime,attendance,site,jobsite',
-review: `No account or sign-in is needed. Open the app, tap + to make a project (type any name), then tap + inside it to start today's daily log. The tabs along the top (Notify, Links, Contacts, Overtime, Attendance, Notes, Sea Can Movements) are the other parts of the app. All data is stored on the device only. The user manual is under Support → User manual.`,
+review: `Sign-in is required. Please use the demo account above (it is already approved, so no approval password is needed).
+
+To try the app: tap Enter, then Sign in with the demo account. Tap + to make a project (type any name), then tap + inside it to start today's daily log. The tabs along the top (Notify, Links, Contacts, Overtime, Attendance, Notes, Sea Can Movements, Yearly Report) are the other parts of the app.
+
+Live sharing: on the Projects screen, tap the people icon on a project, then "Share this project" to get its project code. Others join with + → "Join a project".
+
+New accounts: "Create an account" needs an approval password from the crew's administrator, because the app is for approved crew members only. Accounts can be deleted in the app: person icon → More… → My account → Delete my account.
+
+The user manual is under Support → User manual.`,
 bundle: 'com.dailyworkflow.app',
 keyname: 'DailyWorkFlow App Store',
 branch: 'ccr-464ae73f-9ni66t'
@@ -184,18 +202,19 @@ const STAGES = [
  ]},
  {title:'Fill in the App Store page', why:'All in App Store Connect, under your app. The screenshots are the files Claude sent you (7 pictures).', steps:[
   ['l-info','App Information (left menu)',`<ul><li>Subtitle: ${cp('subtitle','subtitle')}</li><li>Category: Primary <b>Business</b>, Secondary <b>Productivity</b>.</li><li>Content Rights: <b>No, it does not contain third-party content</b>.</li><li>Age Rating: tap <b>Set up</b> and answer None or No to everything (4+).</li></ul>Tap <b>Save</b>.`],
-  ['l-privacy','App Privacy (left menu)',`<ol><li>Privacy Policy URL: paste the gist address. Save.</li><li>Under Data Collection tap <b>Get Started</b>, pick <b>No, we do not collect data from this app</b>, and Save.</li><li>Tap <b>Publish</b>.</li></ol>`],
+  ['l-privacy','App Privacy (left menu)',`<ol><li>Privacy Policy URL: paste the gist address. Save.</li><li>Under Data Collection tap <b>Get Started</b> (or <b>Edit</b>), pick <b>Yes, we collect data from this app</b>, and tick:<ul><li><b>Contact Info</b>: Name, Email Address, Phone Number</li><li><b>User Content</b>: Photos or Videos, Other User Content</li><li><b>Identifiers</b>: User ID</li></ul></li><li>For each one answer: used for <b>App Functionality</b> only; <b>linked to the user</b>: Yes; <b>used for tracking</b>: No.</li><li>Tap <b>Publish</b>.</li></ol>`],
   ['l-price','Pricing and Availability (left menu)','Pick <b>Free</b> (or a price), and the countries (all, or just Canada). Save.'],
   ['l-shots','Upload the screenshots','Open <b>iOS App</b>, the version marked Prepare for Submission. Under <b>iPhone 6.9" Display</b> upload the 7 pictures in order (1-projects to 7-notify).'],
   ['l-text','Paste the store text',`${cp('promo','promotional text')}${cp('description','description')}${cp('keywords','keywords')}<br>Support URL: the gist address. Copyright: <code>2026 Tanner Tibbetts</code>.`],
   ['l-build','Pick the build','Under <b>Build</b> tap <b>+</b> and pick the build you tested.'],
-  ['l-review','App Review Information',`Untick <b>Sign-in required</b>. Enter your name, phone and email. Notes: ${cp('review','reviewer notes')}`],
+  ['l-demo','Make a demo account for Apple\'s reviewer',`Apple has to sign in to test the app. On the laptop: person icon → <b>More…</b> → <b>My account</b> → <b>Sign out of my account</b>. Then <b>Create an account</b> with your Gmail address with <code>+review</code> added before the @ (Gmail delivers it to your normal inbox), a new password just for Apple, and your approval password. Then sign out and sign back in with your own Gmail. Write down the demo email and password.`],
+  ['l-review','App Review Information',`Tick <b>Sign-in required</b> and enter the demo account's email and password. Enter your name, phone and email. Notes: ${cp('review','reviewer notes')}`],
   ['l-release','Version Release','Pick <b>Manually release this version</b>, so the app only goes live when you tap Release.']
  ]},
  {title:'Send it to Apple', why:'', steps:[
   ['submit','Tap "Add for Review", then "Submit to App Review"','At the top right of the version page. Fix anything it lists as missing first.'],
   ['in-review','Wait for Apple\'s answer by email','Usually 1 to 3 days. If Apple rejects it, copy their message and send it to Claude. Most fixes are small.'],
-  ['release','Approved: tap "Release This Version"','The app shows up on the App Store within about a day. Search "Daily Work Log" to see it.']
+  ['release','Approved: tap "Release This Version"','The app shows up on the App Store within about a day. Search "Daily Work Flow" to see it.']
  ]},
  {title:'Later: sending an update', why:'Do these every time you want a new version on the App Store.', steps:[
   ['u-change','Ask Claude for the change','Claude updates the app and the version number.'],
