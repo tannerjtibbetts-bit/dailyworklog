@@ -106,6 +106,11 @@ class AccountApi {
       'too_short',
       'bad_years',
       'not_yourself',
+      'not_member',
+      'not_owner',
+      'not_approved',
+      'taken',
+      'bad_code',
     ];
     for (final w in ours) {
       if (text == w) return AccountError(w, text);
@@ -164,6 +169,38 @@ class AccountApi {
   }
 
   /// One of the dwf_ functions in setup.sql.
+  /// Uploads a photo or document to the project's folder in file storage. Already there counts as done.
+  Future<void> uploadFile(Session s, String path, List<int> bytes) async {
+    http.Response r;
+    try {
+      final req = http.Request('POST', Uri.parse('$url/storage/v1/object/project-files/$path'))
+        ..headers.addAll({'apikey': key, 'Authorization': 'Bearer ${s.accessToken}',
+          'Content-Type': 'application/octet-stream'})
+        ..bodyBytes = bytes;
+      r = await http.Response.fromStream(await client.send(req).timeout(const Duration(seconds: 120)));
+    } catch (e) {
+      throw AccountError('offline', '$e');
+    }
+    if (r.statusCode >= 200 && r.statusCode < 300) return;
+    if (r.statusCode == 409 || r.body.contains('Duplicate') || r.body.contains('already exists')) return;
+    throw AccountError(r.statusCode == 403 ? 'not_member' : 'server', r.body);
+  }
+
+  /// Downloads a photo or document; null when it isn't there (yet).
+  Future<List<int>?> downloadFile(Session s, String path) async {
+    http.Response r;
+    try {
+      final req = http.Request('GET', Uri.parse('$url/storage/v1/object/authenticated/project-files/$path'))
+        ..headers.addAll({'apikey': key, 'Authorization': 'Bearer ${s.accessToken}'});
+      r = await http.Response.fromStream(await client.send(req).timeout(const Duration(seconds: 120)));
+    } catch (e) {
+      throw AccountError('offline', '$e');
+    }
+    if (r.statusCode >= 200 && r.statusCode < 300) return r.bodyBytes;
+    if (r.statusCode == 400 || r.statusCode == 404) return null;
+    throw AccountError('server', r.body);
+  }
+
   Future<Object?> rpc(Session s, String name, [Map<String, Object?> params = const {}]) async {
     final j = await _send('POST', '/rest/v1/rpc/$name', params, token: s.accessToken);
     // Some answers say no without an error status ({"error": "wrong_password"}), so the try is still counted.

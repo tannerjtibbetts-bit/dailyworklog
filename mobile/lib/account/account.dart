@@ -272,7 +272,17 @@ class Account {
     }
   }
 
+  /// A working session for other parts of the app (sharing). Throws when signed out or offline.
+  static Future<Session> session() => _live();
+
+  /// True when signed in on this device (the app may still be offline).
+  static Future<bool> signedIn() async => await _load() != null;
+
+  /// Called when this device signs out or the account is gone (sharing forgets its state).
+  static Future<void> Function()? onForget;
+
   static Future<void> _forget() async {
+    await onForget?.call();
     await _save(null);
     await _saveStatus(null);
     await store.write(_kSetPassword, null);
@@ -440,6 +450,10 @@ class Account {
       'not_admin' => 'Only the admin can do that.',
       'too_short' => 'The approval password needs at least 6 letters or numbers.',
       'not_yourself' => "You can't remove your own approval.",
+      'not_member' => "You're not in that project any more.",
+      'not_owner' => 'Only the person who shared the project can do that.',
+      'not_approved' => 'Your approval has run out. Close and open the app to renew it.',
+      'taken' => 'This project is already shared by someone else.',
       'session_ended' || 'not_signed_in' => 'You were signed out. Please sign in again.',
       'email_not_confirmed' => 'This account still needs its email confirmed. Ask the admin to check the setup.',
       _ => 'Something went wrong on the server. Please try again in a minute.',

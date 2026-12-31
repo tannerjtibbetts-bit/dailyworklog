@@ -889,6 +889,142 @@
       ]
     },
     {
+      "id": "share-project",
+      "title": "Sharing a project",
+      "group": "Live sharing",
+      "summary": "Put a project online so others work on it with you; changes show on everyone's phones and computers.",
+      "keywords": [
+        "share",
+        "sharing",
+        "live",
+        "project code",
+        "code",
+        "online",
+        "together",
+        "sync"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Sharing puts one of your projects online. The people you give its project code to can work on it with you on their phones and computers. Changes show up on everyone's device within seconds. You are the project's owner: only you see its code."
+        },
+        {
+          "type": "image",
+          "file": "share_start.png",
+          "caption": "\"Share this project\""
+        },
+        {
+          "type": "steps",
+          "items": [
+            "On the projects screen tap the people icon on the project's card (or press and hold the card and tap \"Share this project\").",
+            "Tap \"Share this project\".",
+            "Give the code to the people who should join: tap \"Copy code\" or \"Send code\"."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "share_owner.png",
+          "caption": "The project code and members"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Shared: daily logs, fields, notes, photos, attendance, overtime, training, documents, sea cans and the yearly report.",
+            "Not shared: your Contacts tab, crew phone numbers and emails, and Employee / BP / DISN numbers. They stay on your own device.",
+            "A shared project has a green people icon on its card.",
+            "No internet? Keep working: your changes are kept and sent when the internet is back.",
+            "When two people change the same project, both changes are kept. If both change the very same thing, the later change wins."
+          ]
+        },
+        {
+          "type": "see",
+          "id": "join-project",
+          "text": "Related: Joining a project"
+        },
+        {
+          "type": "see",
+          "id": "project-members",
+          "text": "Related: Members, new code, leaving"
+        }
+      ]
+    },
+    {
+      "id": "join-project",
+      "title": "Joining a project",
+      "group": "Live sharing",
+      "summary": "Type the project code you were given to work on that project.",
+      "keywords": [
+        "join",
+        "join a project",
+        "project code",
+        "code",
+        "shared"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "On the projects screen tap the big \"+\" button at the bottom.",
+            "Tap \"Join a project\".",
+            "Type the \"Project code\" you were given (small letters and the dash are fine).",
+            "Tap \"Join\". The project appears in your list, with its photos."
+          ]
+        },
+        {
+          "type": "image",
+          "file": "share_join.png",
+          "caption": "\"Join a project\""
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "You can join as many projects as you have codes for.",
+            "When you join, the name, phone number and email from your profile are added to that project's member list. Nothing from your Contacts is added.",
+            "\"That code doesn't match a project\": check it with the person who shared it; they may have made a new code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-members",
+      "title": "Members, new code, leaving",
+      "group": "Live sharing",
+      "summary": "See who is in a shared project, make a new code, remove someone, leave or stop sharing.",
+      "keywords": [
+        "members",
+        "directory",
+        "remove",
+        "leave",
+        "stop sharing",
+        "new code"
+      ],
+      "newAppOnly": true,
+      "classicOnly": false,
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Tap the green people icon on a shared project's card.",
+            "The list shows everyone in the project, with the phone and email from their own profile."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Owner: \"Make a new code\" stops the old code working; people already in stay in.",
+            "Owner: the red icon next to someone removes them from the project. The copy on their device stays, but stops getting changes.",
+            "\"Leave this project\": you stop getting its changes; the copy on your device stays.",
+            "Owner: \"Stop sharing this project\": everyone stops getting changes and keeps their own copy.",
+            "Deleting a shared project from your device also leaves it (or, for the owner, stops sharing it)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "project-list",
       "title": "Your project list and adding a project",
       "group": "Projects & checklists",

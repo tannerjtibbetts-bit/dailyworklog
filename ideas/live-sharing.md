@@ -1,4 +1,4 @@
-# "Live sharing" (parked idea, not built yet)
+# "Live sharing" (built: sign-in in 6.1.0, shared projects in 6.2.0)
 
 Tanner's name for it: **live sharing** (sharing between devices). Raised 2026-12-27; parked, then picked up again the same day.
 
@@ -72,3 +72,14 @@ the Windows and Mac computer versions, all on the same projects.
 - Tanner chose the approval-password design above (accounts with email + password, generic approval
   password from the admin, 1- or 2-year renewals), on Supabase. Build this sign-in part first, then sharing.
 
+
+## Built (2026-12-31, version 6.2.0)
+- `supabase/sharing.sql`: shared_projects (owner, 8-letter join code), project_members (name / phone / email from
+  their profile), project_parts ('head' + one 'log:<id>' per day, version + seq), file storage bucket
+  "project-files" (one folder per project, members only). Only approved people can share or join.
+- App (`lib/share/`): every 10 s and 2 s after each save, fetch changed parts (since the last seq), merge
+  three-way (base / mine / theirs, item by item by id; same field changed on both: this device's change wins),
+  send changed parts with a version check, upload / download photos. Private keys (phones, emails, Employee /
+  BP / DISN numbers, assignTexts) never leave the device.
+- Not done yet: everything of yours following your account to your own devices (unshared projects, contacts);
+  instant push (Supabase Realtime) instead of checking every 10 s.

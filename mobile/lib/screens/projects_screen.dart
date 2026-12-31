@@ -7,6 +7,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../account/account.dart';
 import '../account/account_screens.dart';
+import '../share/live_sync.dart';
+import '../share/share_screens.dart';
 import '../support/support_screens.dart';
 import '../access/access.dart';
 import '../data/backup.dart';
@@ -89,12 +91,29 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   void initState() {
     super.initState();
+    LiveSync.changes.addListener(_synced);
+    LiveSync.problem.addListener(_synced);
+    if (Account.enabled) LiveSync.start();
     if (store.userName.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _askName();
       });
     }
   }
+
+  @override
+  void dispose() {
+    LiveSync.changes.removeListener(_synced);
+    LiveSync.problem.removeListener(_synced);
+    super.dispose();
+  }
+
+  void _synced() {
+    if (mounted) setState(() {});
+  }
+
+  void _openSharing(Project p) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => SharingScreen(projectId: p.id)));
 
   String _subtitle() => store.userName.isEmpty
       ? 'Tap the person icon to set your name'
@@ -455,13 +474,32 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         'Edit name and location',
         () => _editProject(p),
       ),
+      if (Account.enabled)
+        SheetItem(
+          Icons.group_outlined,
+          LiveSync.isShared(p.id) ? 'Sharing and members' : 'Share this project',
+          () => _openSharing(p),
+        ),
       SheetItem(Icons.delete_outline, 'Delete project', () {
+        final shared = LiveSync.info(p.id);
         confirm(
           context,
           'Delete ${p.name}?',
-          "This removes all of its daily logs and photos. It can't be undone.",
+          shared == null
+              ? "This removes all of its daily logs and photos. It can't be undone."
+              : shared.owner
+              ? 'This deletes it from this device and stops sharing it. The others keep their own copy.'
+              : 'This deletes it from this device and you leave the project. The others keep working on it.',
           'Delete',
-          () {
+          () async {
+            if (shared != null) {
+              try {
+                await LiveSync.leave(p.id);
+              } catch (e) {
+                if (mounted) toast(context, Account.explain(e), long: true);
+                return;
+              }
+            }
             store.deleteProjectPhotos(p);
             store.projects.remove(p);
             store.save();
@@ -550,6 +588,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     ],
                   ),
                 ),
+                if (Account.enabled)
+                  IconButton(
+                    tooltip: LiveSync.isShared(p.id) ? 'Shared: members' : 'Share this project',
+                    onPressed: () => _openSharing(p),
+                    icon: Icon(
+                      LiveSync.isShared(p.id) ? Icons.group : Icons.group_add_outlined,
+                      color: LiveSync.isShared(p.id) ? C.green : C.greyLight,
+                    ),
+                  ),
                 const Icon(Icons.chevron_right, color: C.navy, size: 28),
               ],
             ),
@@ -610,6 +657,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ),
                 ),
                 accountBanner(context, _openAdmin),
+                if (Account.enabled && LiveSync.problem.value.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.cloud_off, size: 18, color: C.grey),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(LiveSync.problem.value, style: const TextStyle(color: C.grey, fontSize: 14)),
+                        ),
+                      ],
+                    ),
+                  ),
                 Expanded(
                   child: store.projects.isEmpty
                       ? const Center(
@@ -634,7 +694,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               right: 0,
               bottom: 20,
               child: Center(
-                child: AddPill('New project', () => _editProject(null)),
+                child: AddPill(
+                  'New project',
+                  () => Account.enabled
+                      ? menu(context, null, [
+                          SheetItem(Icons.create_new_folder_outlined, 'New project', () => _editProject(null)),
+                          SheetItem(Icons.group_add_outlined, 'Join a project', () => joinProjectDialog(context)),
+                        ])
+                      : _editProject(null),
+                ),
               ),
             ),
           ],

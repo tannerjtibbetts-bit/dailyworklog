@@ -235,8 +235,12 @@ class Store extends ChangeNotifier {
       };
 
   /// Saves in the background and tells the screens to redraw.
+  /// Called after every save (live sharing sends the changes).
+  static void Function()? onSaved;
+
   void save() {
     notifyListeners();
+    onSaved?.call();
     final json = jsonEncode(toJson());
     if (_writing != null) {
       _again = true;

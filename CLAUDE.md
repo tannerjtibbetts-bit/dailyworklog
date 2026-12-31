@@ -22,8 +22,9 @@ plain words and give exact steps.
   `https://github.com/tannerjtibbetts-bit/dailyworklog/releases/latest`. The iPhone app goes on the App Store.
 - The computer builds (`mobile/windows/`, `mobile/macos/`) swap phone-only things (camera, texts, reading
   text in photos, speech, calendar) for computer ones where `isDesktop` (`lib/ui/platform.dart`) is true.
-  Live sharing between devices is planned (`ideas/live-sharing.md`); until then work moves with
-  Backup / Restore.
+  Sign-in (since 6.1.0) and live sharing of projects (since 6.2.0) run on Supabase: `supabase/setup.sql`
+  then `supabase/sharing.sql` (run in the SQL Editor); app code in `mobile/lib/account/` and
+  `mobile/lib/share/`. Design notes in `ideas/live-sharing.md`. Backup / Restore still works.
 
 New features go into Daily Work Flow (`mobile/`) only, unless Tanner says otherwise.
 
