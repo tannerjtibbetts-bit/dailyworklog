@@ -294,6 +294,11 @@ class Account {
     MemberStatus st;
     try {
       st = await refreshStatus();
+      if (st.adminCanClaim) {
+        // The admin email from setup.sql (also when it was added after the account was made).
+        st = MemberStatus.fromJson(await api.rpc(await _live(), 'dwf_claim_admin'));
+        await _saveStatus(st);
+      }
     } on AccountError catch (e) {
       if (e.code == 'not_signed_in' || e.code == 'session_ended') return AccountNeed.signIn;
       final saved = _status;

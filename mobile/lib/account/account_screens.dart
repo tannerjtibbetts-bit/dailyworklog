@@ -305,6 +305,7 @@ class _AccountScreenState extends State<AccountScreen> {
     _button(
       'Continue',
       () => _run(() async {
+        if (_approval.text.isEmpty) return Account.need(); // the admin needs none
         await Account.redeem(_approval.text, name: _name.text, phone: _phone.text);
         return Account.need();
       }),
