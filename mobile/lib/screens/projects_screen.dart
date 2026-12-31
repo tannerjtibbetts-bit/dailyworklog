@@ -338,10 +338,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   Future<void> _restore() async {
     List<PlatformFile> picked;
     try {
-      picked = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['zip'],
-      );
+      // Any file: Google Drive and some phones grey out .zip files when only zips are allowed.
+      // Backup.inspect below checks it really is a backup.
+      picked = await FilePicker.pickFiles(type: FileType.any);
     } catch (_) {
       picked = [];
     }

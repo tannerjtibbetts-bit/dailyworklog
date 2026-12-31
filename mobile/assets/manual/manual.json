@@ -5116,7 +5116,7 @@
           "items": [
             "On the \"Projects\" screen, tap the person icon.",
             "Tap \"More…\", then \"Restore from a backup\".",
-            "Pick the backup .zip file.",
+            "Pick the backup .zip file. (If Google Drive unzipped it into a folder, open that folder and pick \"worklog.json\": your projects come back, but not the photos.)",
             "Read \"Restore this backup?\". It says whose backup it is and how many projects and photos it has.",
             "Tap \"Restore\". You see \"Backup restored\"."
           ]
@@ -5127,7 +5127,7 @@
         },
         {
           "type": "text",
-          "text": "If you see \"That file isn't a Daily Work Log or Daily Work Flow backup\", pick the right .zip file."
+          "text": "If you see \"That file isn't a Daily Work Log or Daily Work Flow backup\", pick the right .zip file (or the \"worklog.json\" inside an unzipped backup folder)."
         },
         {
           "type": "see",

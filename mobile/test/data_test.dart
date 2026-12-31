@@ -102,6 +102,18 @@ void main() {
     expect(s2again.projects.single.logs.single.tasks.single.title, 'D1716 sea can');
   });
 
+  test('a backup that Google Drive unzipped (just worklog.json) restores too', () async {
+    final dir = await Directory.systemTemp.createTemp('dwl3');
+    final json = File('${dir.path}/picked.json')..writeAsStringSync(androidJson);
+    final info = await Backup.inspect(json);
+    expect(info!.projects, 1);
+    final s = await Store.open(await Directory.systemTemp.createTemp('dwl4'));
+    expect(await Backup.restore(s, json), isTrue);
+    expect(s.projects.single.name, 'B44');
+    final other = File('${dir.path}/note.txt')..writeAsStringSync('hello');
+    expect(await Backup.inspect(other), isNull);
+  });
+
   group("each day's own overtime and attendance", () {
     test('a new day copies the day before; an old day keeps its own', () {
       final p = Project()..crew = ['Al', 'Bo'];
